@@ -2207,7 +2207,46 @@ def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
             ],
         )
     ]
-    for label, panels, expected in (("packets", sample(), "hold"), ("fixed", low_cost, "review")):
+    margin = 2**53
+    roster = {s: [f"{s}-0", f"{s}-1"] for s in ("left", "right", "middle")}
+    precision = [
+        dict(
+            terms=dict(
+                panel="Exact accounting test",
+                unit="units",
+                valuation="An illustrative fractional charge on a large value.",
+                scope="precision",
+                price=0.125,
+                minimum_net=margin,
+                assignments=roster,
+                direct_controls=["private/control"],
+                public_arms={"private/control": "Fixed"},
+            ),
+            outcomes=[
+                dict(
+                    scope="precision",
+                    stream=s,
+                    arm=a,
+                    changes=dict.fromkeys(jobs, gain),
+                    evaluations=0 if a == "private/control" else 2,
+                    other_cost=1.75 if a == "private/control" else 0,
+                    job_evaluations=dict.fromkeys(jobs, 0) if a == "private/control" else None,
+                )
+                for s, jobs in roster.items()
+                for a, gain in (
+                    ("recursive", margin),
+                    ("original", 0),
+                    ("reinvest", 0),
+                    ("private/control", 1),
+                )
+            ],
+        )
+    ]
+    for label, panels, expected in (
+        ("packets", sample(), "hold"),
+        ("fixed", low_cost, "review"),
+        ("precision", precision, "hold"),
+    ):
         path = home / label
         inp = path.with_suffix(".json")
         inp.write_text(json.dumps(panels))
@@ -2252,7 +2291,7 @@ def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
                 expect(decision.locator(".forestRow")).to_have_count(4)
                 raw = decision.locator(".forestRow").last
                 expect(raw).to_contain_text("Send raw bytes")
-                raw.locator("summary").focus()
+                raw.locator(":scope > summary").focus()
                 page.keyboard.press("Enter")
                 expect(raw).to_contain_text("Higher charges")
                 expect(raw).to_contain_text("0 / 0 / 12")
@@ -2262,7 +2301,7 @@ def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
                 expect(decision.first).to_contain_text("Counter packets")
                 expect(decision.last).to_contain_text("Uncorrelated")
                 resize(page, 360)
-                decision.last.locator(".sensitivity summary").click()
+                decision.last.locator(".sensitivity > summary").click()
                 expect(decision.last).to_contain_text(
                     "Even free learning misses the target against Send raw bytes"
                 )
@@ -2290,6 +2329,30 @@ def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
                 assert early["usage"]["assessments"] == 1 and early["outcome"] is None
                 assert "Uncorrelated bytes" not in text and "violations 48" not in text
                 assert data["events"][3]["evidence"]["evidence_root"] not in json.dumps(early)
+            elif label == "precision":
+                expect(hero).to_contain_text("Keep the current approach")
+                expect(decision).to_contain_text("No surcharges were supplied")
+                expect(hero).to_contain_text("≈")
+                expect(decision).not_to_contain_text("Higher charges")
+                section = decision.locator(".sensitivity")
+                section.locator("summary").click()
+                line = section.locator("dl > div")
+                expect(line.nth(0)).to_contain_text(f"Exact ratio {8 * margin + 1}/8")
+                expect(line.nth(0)).not_to_contain_text("Still short")
+                expect(line.nth(2)).to_contain_text(f"Still short · Exact ratio {8 * margin - 1}/8")
+                resize(page, 360)
+                shot(page, folder, "pilot-price-precision")
+                click(page, "Costs & models")
+                first = page.locator("#traceDetail details[open]").first
+                first.get_by_text("Exact ratios", exact=True).click()
+                expect(first).to_contain_text(f"{8 * margin - 1}/8")
+                shot(page, folder, "pilot-bill-precision")
+                data, report = exports(page)
+                assert (
+                    f"Exact ratio {8 * margin + 1}/8" in report
+                    and "private/control" not in json.dumps(data)
+                )
+                assert data["events"][2]["evidence"]["schema"] == "librsi.reuse-comparison/v2"
             else:
                 expect(hero).to_contain_text("Review the bounded pilot")
                 expect(decision).to_contain_text("Supported for this horizon")

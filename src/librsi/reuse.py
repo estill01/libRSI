@@ -169,6 +169,17 @@ def _summary(values: list[Fraction], alpha: float, comparisons: int) -> dict[str
     return result
 
 
+def _amounts(values: Mapping[str, Fraction]) -> tuple[dict[str, float], dict[str, list[int]]]:
+    """Preserve a ratio only when the published decimal cannot reproduce the bill."""
+    amounts = {key: _reported(value) for key, value in values.items()}
+    ratios = {
+        key: [value.numerator, value.denominator]
+        for key, value in values.items()
+        if _amount(amounts[key]) != value
+    }
+    return amounts, ratios
+
+
 def _accounting(
     panel: Mapping[str, Mapping[str, ReuseOutcome]],
     invoices: Sequence[Mapping[str, tuple[Fraction, Fraction]]],
@@ -177,6 +188,7 @@ def _accounting(
     price: Fraction,
     minimum: Fraction,
     jobs: int,
+    stress_ratios: dict[str, list[int]],
 ) -> FrozenMap:
     """Decompose the existing bills. This diagnostic never enters the decision."""
     totals = {}
@@ -192,15 +204,21 @@ def _accounting(
         adverse = sum((bill[name][1] for bill in invoices), Fraction()) / count
         gross = net + cost
         stressed = net - adverse
+        amounts, ratios = _amounts(
+            dict(
+                gross=gross,
+                other_cost=fees,
+                cost=cost,
+                stress_cost=cost + adverse,
+                net=net,
+                stress_net=stressed,
+            )
+        )
         totals[name] = dict(
             evaluations=evaluations,
             setup=sum(r.setup for r in rows),
-            gross=_reported(gross),
-            other_cost=_reported(fees),
-            cost=_reported(cost),
-            stress_cost=_reported(cost + adverse),
-            net=_reported(net),
-            stress_net=_reported(stressed),
+            **amounts,
+            **({"ratios": ratios} if ratios else {}),
         )
         if name == "recursive":
             recursive_gross = gross
@@ -216,14 +234,17 @@ def _accounting(
         alternatives=alternatives,
         minimum_net=minimum,
     )
+    upper, limits = _amounts(limit.upper_per_job)
     return FrozenMap(
         dict(
             schema="librsi.reuse-accounting/v1",
             total_jobs=jobs,
             arms=totals,
+            **({"stress_mean_ratios": stress_ratios} if stress_ratios else {}),
             zero_cost=dict(
                 evidence_root=limit.evidence_root,
-                upper={k: _reported(v) for k, v in limit.upper_per_job.items()},
+                upper=upper,
+                **({"ratios": limits} if limits else {}),
                 blockers=list(limit.blockers),
             ),
         )
@@ -265,7 +286,8 @@ def assess_reuse(
     stream's nominal receipts. It can veto a pilot, never waive any check.
 
     Set include_accounting to report aggregate evaluation and setup counts,
-    per-job gains, charges and net values. The descriptive zero_cost limit
+    per-job gains, charges and net values. Rounded decimal amounts have
+    companion numerator/denominator pairs in ratios. The zero_cost limit
     waives every recursive charge while billing each control at its stressed
     price. It holds all observed choices fixed, grants no permission, and
     cannot change the decision or turn a negative result into support.
@@ -372,6 +394,7 @@ def assess_reuse(
                 ):
                     reasons.append("outside-bounds/" + k)
                     break
+    stress_ratios = {}
     for control in (*arms[1:], "unchanged"):
         differences, adverse = [], []
         for bill in invoices:
@@ -391,6 +414,8 @@ def assess_reuse(
             # Preserve historical v2/v3 decisions and their stress-mean screen.
             stressed = mean(adverse)
             result["stress"] = _reported(stressed)
+            if include_accounting and _amount(result["stress"]) != stressed:
+                stress_ratios[control] = [stressed.numerator, stressed.denominator]
             stress_failed = stressed <= minimum or result["stress"] <= minimum_net
         effects[control] = result
         if _bound(result, "lower") <= minimum or result["lower"] <= minimum_net:
@@ -424,7 +449,13 @@ def assess_reuse(
         capped,
         direct,
         accounting=_accounting(
-            panel, invoices, root=root, price=tariff, minimum=minimum, jobs=horizon * len(roster)
+            panel,
+            invoices,
+            root=root,
+            price=tariff,
+            minimum=minimum,
+            jobs=horizon * len(roster),
+            stress_ratios=stress_ratios,
         )
         if include_accounting
         else None,

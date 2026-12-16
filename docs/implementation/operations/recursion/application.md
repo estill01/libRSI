@@ -47,6 +47,30 @@ recomputes the aggregates and host decision.
   should be absent. [Check the exported bytes](../downloads.md)
   separately from reproducing the host's arithmetic.
 
+## When the displayed values look tied
+
+A charge as small as one eighth can change the decision on a large
+ledger. **≈** marks a rounded display. Expand **Exact ratios** to
+recover a fraction that a decimal could not preserve. These fractions
+reconstruct the arithmetic. Student intervals still estimate uncertainty.
+When the decision depends on finer precision than the browser can draw,
+the text gives the recorded values and the chart omits that range.
+
+At a threshold of 9,007,199,254,740,992, two possible upper limits can
+look exactly the same after rounding. The [regression](../../../../tests/test_observe_economics.py)
+uses 72,057,594,037,927,937 / 8 and 72,057,594,037,927,935 / 8.
+The second falls short. The distinct limits and the original decisions
+survive JSON export, verification and the text report.
+
+New `librsi.reuse-comparison/v2` events encode these extra numerators
+and denominators as strings. They also distinguish a different charge
+schedule from a repeated calculation at the same rate. A surcharge on
+an unrelated policy does not increase both prices in every comparison.
+The separate allowance for stress intervals stays intact. The reader
+and verifier still accept explicitly marked v1 projections with their
+original fields. They cannot reconstruct omitted precision without the
+host records. A v2 event missing required data fails verification.
+
 ## Reconcile the packet result
 
 The generator uses 12 separately seeded histories. It measures four

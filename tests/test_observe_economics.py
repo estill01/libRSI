@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from dataclasses import replace
+from fractions import Fraction
 
 import pytest
 
 from librsi.observatory import Context, record_reuse, verify_reuse
 from librsi.observatory._report_evidence import event
+from librsi.observatory.contracts import digest
+from librsi.reuse import ReuseOutcome, assess_reuse
 from tests import test_reuse_ceiling as ceilings
 from tests.test_reuse_decision import ASSIGNMENTS, SCOPE, decide, pilot
 from tests.test_reuse_direct import _direct
@@ -37,6 +40,102 @@ def _record(tmp_path, rows, **terms):
     return actual, data, "\n".join(event(dict(plan=dict(key="host"), mode="live"), item))
 
 
+def _large_panel(learned: int, control: int) -> list[ReuseOutcome]:
+    return [
+        ReuseOutcome(SCOPE, stream, arm, dict.fromkeys(jobs, gross), 2)
+        for stream, jobs in ASSIGNMENTS.items()
+        for arm, gross in (("recursive", learned), ("original", control), ("reinvest", control))
+    ]
+
+
+def test_rounded_bills_recover_the_full_unit_advantage_and_verify_old_receipts(tmp_path):
+    terms = {
+        **BASE,
+        "price": 0.125,
+        "valuation": "Measured batches. One eighth of a point per evaluation.",
+    }
+    base = 2**53
+    rows = _large_panel(base + 1, base)
+    detailed, data, text = _record(tmp_path, rows, **terms)
+    original = assess_reuse(rows, scope=SCOPE, assignments=ASSIGNMENTS, price=0.125)
+    public = detailed.to_dict()
+    account = public.pop("accounting")
+    assert original.to_dict() == public
+    assert account["arms"]["recursive"]["ratios"]["net"] == [base * 8 + 7, 8]
+    assert data["supported"] and data["stress_applied"] is False
+    assert data["schema"] == "librsi.reuse-comparison/v2"
+    assert not data["stress_intervals"] and "No surcharges were supplied" in text
+    learned, baseline, direct, unchanged = data["arms"]
+    assert learned["bill"]["net"] == baseline["bill"]["net"] == direct["bill"]["net"] == base
+    for field in ("net", "stress_net"):
+        actual = Fraction(*map(int, learned["bill"]["ratios"][field]))
+        assert actual == base + Fraction(7, 8)
+        for other in (baseline, direct):
+            reference = Fraction(*map(int, other["bill"]["ratios"][field]))
+            assert actual - reference == other["estimate"]["mean"] == 1
+    assert unchanged["ratios"]["stress_mean"] == unchanged["estimate"]["ratios"]["mean"]
+    for field in ("net", "mean", "lower", "upper", "stress mean"):
+        assert f"Rounded {field}  Exact ratio {base * 8 + 7}/8" in text
+    assert f"Rounded stress net  Exact ratio {base * 8 - 1}/8" in text
+    changed = deepcopy(data)
+    del changed["arms"][0]["bill"]["ratios"]["net"]
+    with pytest.raises(ValueError, match="differs"):
+        verify_reuse(changed, rows, **terms)
+
+    # Fingerprint from the original projection at 0a9adfe. It already
+    # contained interval ratios, but no companion bills or surcharge flag.
+    prior = deepcopy(data)
+    del prior["stress_applied"]
+    for arm in prior["arms"]:
+        arm.get("bill", {}).pop("ratios", None)
+        arm.pop("ratios", None)
+    item = dict(kind="experiment", source="librsi.reuse.assess_reuse", evidence=prior)
+    run = dict(mode="live", plan=dict(key="host"))
+    assert "Incomplete reuse assessment" in "\n".join(event(run, item))
+    with pytest.raises(ValueError, match="differs"):
+        verify_reuse(prior, rows, **terms)
+    prior["schema"] = "librsi.reuse-comparison/v1"
+    assert digest(prior) == "d3180f91ecb9e82e28f3bcd477c508b5cb3a38b52921cb80381678b99bbbe797"
+    verify_reuse(prior, rows, **terms)
+    assert "Older receipt" in "\n".join(event(run, item))
+    assert not event(run, dict(item, source="other"))
+    prior["arms"][0]["bill"]["net"] = base - 1
+    with pytest.raises(ValueError, match="differs"):
+        verify_reuse(prior, rows, **terms)
+
+
+def test_free_limits_can_round_to_the_same_margin_on_opposite_sides(tmp_path):
+    margin = 2**53
+    rows = _large_panel(margin, 0) + _direct(EXTRA, gain=1, setup=0, counts=(0, 0), other_cost=1.75)
+    terms = dict(
+        BASE,
+        price=0.125,
+        valuation="Measured batches. One eighth of a point per evaluation.",
+        minimum_net=margin,
+        direct_controls=(EXTRA,),
+        public_arms={EXTRA: "Fixed"},
+    )
+    decision, data, text = _record(tmp_path, rows, **terms)
+    assert data["stress_intervals"] and not data["stress_applied"] and data["comparisons"] == 8
+    assert not data["supported"]
+    _, baseline, _, fixed, unchanged = data["arms"]
+    assert (
+        baseline["upper_if_free"] == fixed["upper_if_free"] == unchanged["upper_if_free"] == margin
+    )
+    assert not baseline["price_blocker"] and fixed["price_blocker"] and unchanged["price_blocker"]
+    for arm, direction in ((baseline, 1), (fixed, -1)):
+        numerator = 8 * margin + direction
+        assert arm["ratios"]["upper_if_free"] == [str(numerator), "8"]
+        assert f"Rounded upper if free  Exact ratio {numerator}/8" in text
+    assert decision.accounting["zero_cost"]["ratios"][EXTRA] == (8 * margin - 1, 8)
+    assert "ratios" not in unchanged
+    assert fixed["stress_estimate"]["ratios"]["mean"] == [str(4 * margin - 1), "4"]
+    assert EXTRA not in text + json.dumps(data)
+    fixed["ratios"]["upper_if_free"] = baseline["ratios"]["upper_if_free"]
+    with pytest.raises(ValueError, match="differs"):
+        verify_reuse(data, rows, **terms)
+
+
 def test_matched_charges_and_exact_held_controls_are_public_but_identities_stay_local(tmp_path):
     rows = pilot() + _direct(EXTRA, gain=11, other_cost=0.5, stress_cost=0.5)
     terms = dict(**BASE, public_arms={EXTRA: "Local table"}, direct_controls=(EXTRA,), settings=3)
@@ -45,7 +144,11 @@ def test_matched_charges_and_exact_held_controls_are_public_but_identities_stay_
         decision.evidence_root == decide(rows, direct_controls=(EXTRA,), settings=3).evidence_root
     )
     assert not data["supported"] and data["total_jobs"] == 6 and data["comparisons"] == 24
+    assert data["stress_applied"] is True
+    assert text.count("No surcharges for this comparison") == 3
     recursive, original, reinvest, direct, unchanged = data["arms"]
+    assert original["same_charges"] and reinvest["same_charges"] and unchanged["same_charges"]
+    assert "same_charges" not in direct
     assert recursive["bill"]["net"] == 10 - 24 * 0.25 / 6
     assert original["estimate"]["mean"] == 3.5 and reinvest["estimate"]["wins"] == 3
     assert direct["zero_call_jobs"] == 3 and direct["bill"]["setup"] == 6

@@ -681,11 +681,16 @@
         "K38",
         "K49"
       ],
-      "state": "active",
+      "state": "checked",
       "acceptance": "When a displayed decimal loses information, a host can audit exact net values and the price limit that explain the native paired advantage. Preserve integer values, old records and bounded aggregate disclosure.",
       "verify": "Use matched gains one unit apart beyond binary precision and fractional charges. Verify the original decision and roots, text and browser disclosures, and replay of historical receipts.",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Two price limits one eighth above and below the same margin recovered distinct ratios in Python, JSON, text and mobile inspection. Eleven focused tests passed. Replayed an original v1 receipt and checked that same-price scenarios were labeled honestly.",
+      "evidence": [
+        "docs/implementation/operations/recursion/application.md",
+        "tests/test_observe_economics.py::test_rounded_bills_recover_the_full_unit_advantage_and_verify_old_receipts",
+        "tests/test_observe_economics.py::test_free_limits_can_round_to_the_same_margin_on_opposite_sides",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "C21",

@@ -141,7 +141,11 @@ print(bill["zero_cost"]["upper"]["reinvest"])  # 6 - (7 - 1.5) = 0.5
 `total_jobs`, `evaluations` and `setup` are counts across all streams.
 Setup is included in evaluations. Other amounts are in the host's
 utility units per job. `cost` includes `other_cost`. `stress_cost` is the
-entire bill under stress, including the surcharge. Each `zero_cost` upper
+entire bill under stress, including the surcharge. For a value that cannot
+be represented exactly in the reported decimal, read the corresponding
+numerator and denominator in `ratios` on its bill or `zero_cost`. Pilots
+using a stress mean without a second interval can include
+`stress_mean_ratios` keyed by the control. Each `zero_cost` upper
 limit subtracts a control's stressed net from the learned gross. A control
 in `blockers` means even free learning would fail the strict margin on
 these fixed observations. An empty list leaves the question open.

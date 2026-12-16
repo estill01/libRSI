@@ -7,6 +7,7 @@ from typing import Any
 from .comparisons import SCHEMA as PAIRED
 from .comparisons import SOURCE as MEASUREMENT
 from .contracts import Document
+from .reuse import LEGACY as LEGACY_REUSE
 from .reuse import SCHEMA as REUSE
 from .reuse import SOURCE as PILOT
 
@@ -862,10 +863,30 @@ def _paired(lines: list[str], row: Document) -> None:
     _roots(lines, row, "contract assessment")
 
 
+def _reuse_ratios(lines: list[str], source: Document, fields: str) -> None:
+    """Disclose exact arithmetic for rounded aggregates only."""
+    ratios = source.get("ratios")
+    if not isinstance(ratios, dict):
+        return
+    for field in fields.split():
+        pair = ratios.get(field)
+        if (
+            isinstance(pair, list)
+            and len(pair) == 2
+            and all(type(v) is str for v in pair)
+            and pair[0].removeprefix("-").isdigit()
+            and pair[1].isdigit()
+            and not pair[1].startswith("0")
+        ):
+            lines.append(f"Rounded {field.replace('_', ' ')}  Exact ratio {pair[0]}/{pair[1]}")
+
+
 def _reuse(lines: list[str], row: Document) -> None:
     arms = row.get("arms")
     if (
-        not isinstance(arms, list)
+        (row.get("schema") == REUSE and type(row.get("stress_applied")) is not bool)
+        or (row.get("schema") == LEGACY_REUSE and "stress_applied" in row)
+        or not isinstance(arms, list)
         or not arms
         or not all(
             isinstance(a, dict)
@@ -882,6 +903,12 @@ def _reuse(lines: list[str], row: Document) -> None:
     lines.append(
         "Positive advantage favors learning. Setup is included in evaluations. Pilot bills are separate from this operation's usage."
     )
+    if row.get("stress_applied") is False:
+        lines.append(
+            "No surcharges were supplied. The stress calculation repeats the original charges."
+        )
+    if row["schema"] == LEGACY_REUSE:
+        lines.append("Older receipt. Bills and price limits may be rounded without exact ratios.")
     for arm in arms:
         _row(lines, "Option", arm, "name role violations zero_call_jobs")
         _row(
@@ -890,18 +917,27 @@ def _reuse(lines: list[str], row: Document) -> None:
             arm.get("bill"),
             "evaluations setup gross other_cost cost net stress_cost stress_net",
         )
+        _reuse_ratios(
+            lines, arm.get("bill", {}), "gross other_cost cost net stress_cost stress_net"
+        )
+        if arm.get("same_charges") is True:
+            lines.append(
+                "No surcharges for this comparison. Both calculations use the same charges."
+            )
         for entry, name in (
             ("estimate", "Advantage"),
             ("stress_estimate", "Advantage under stress"),
         ):
             _row(lines, name, arm.get(entry), "n method alpha mean lower upper wins ties losses")
+            _reuse_ratios(lines, arm.get(entry, {}), "mean lower upper")
         if "stress_estimate" not in arm:
             _row(lines, "Stress price screen", arm, "stress_mean")
         _row(lines, "Fixed choices only", arm, "upper_if_free price_blocker")
+        _reuse_ratios(lines, arm, "stress_mean upper_if_free")
         if arm["holds"]:
             lines.append("Held by  " + ", ".join(_value(reason) for reason in arm["holds"]))
     lines.append(
-        "The price check gives learning all its costs back and charges each alternative the higher rate. No inference or permission follows."
+        "The price check gives learning all its costs back and applies each alternative's stress bill. No inference or permission follows."
     )
     _roots(lines, row, "evidence_root price_root ceiling_root")
     lines.append("Recompute with verify_reuse and the retained inputs, plan and public labels.")
@@ -920,7 +956,9 @@ def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
     ):
         _paired(lines, row)
     elif (
-        item.get("source") == PILOT and row.get("schema") == REUSE and item["kind"] == "experiment"
+        item.get("source") == PILOT
+        and row.get("schema") in (REUSE, LEGACY_REUSE)
+        and item["kind"] == "experiment"
     ):
         _reuse(lines, row)
     elif (key == "network" and example) or (

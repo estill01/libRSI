@@ -11,7 +11,8 @@ from .contracts import Context, Costs, Document, canonical, evidence_map, label,
 if TYPE_CHECKING:
     from ..reuse import ReuseCeiling, ReuseDecision, ReuseOutcome
 
-SCHEMA = "librsi.reuse-comparison/v1"
+LEGACY = "librsi.reuse-comparison/v1"
+SCHEMA = "librsi.reuse-comparison/v2"
 SOURCE = "librsi.reuse.assess_reuse"
 _NAMES = {
     "recursive": "Learn a search policy",
@@ -55,6 +56,8 @@ def _interval(estimate: Mapping[str, Any]) -> Document:
 
 def _assess(
     outcomes: Sequence[ReuseOutcome],
+    legacy: bool = False,
+    /,
     *,
     panel: str,
     unit: str,
@@ -112,8 +115,11 @@ def _assess(
 
     violations: Counter[str] = Counter()
     skips: Counter[str] = Counter()
+    surcharged = set()
     for row in rows:
         violations[row.arm] += len(row.violations)
+        if row.stress_cost > 0:
+            surcharged.add(row.arm)
         if row.job_evaluations is not None:
             skips[row.arm] += sum(n == 0 for n in row.job_evaluations.values())
 
@@ -136,6 +142,12 @@ def _assess(
                     "stress_net",
                 )
             }
+            if not legacy and "ratios" in invoice:
+                arm["bill"]["ratios"] = {
+                    field: [str(n) for n in invoice["ratios"][field]]
+                    for field in arm["bill"]
+                    if field in invoice["ratios"]
+                }
             arm["violations"] = violations[key]
             if role == "direct":
                 arm["zero_call_jobs"] = skips[key]
@@ -149,6 +161,23 @@ def _assess(
             )
             if "stress_effect" in effect:
                 arm["stress_estimate"] = _interval(effect["stress_effect"])
+            if not legacy:
+                # One arm's surcharge cannot make another comparison a
+                # higher-price test. Do not infer this from rounded bills.
+                if surcharged and "recursive" not in surcharged and key not in surcharged:
+                    arm["same_charges"] = True
+                # Native keys can be private control IDs. Select each pair by
+                # key, then expose it under a fixed, public quantity name.
+                ratios = {
+                    name: [str(n) for n in values[key]]
+                    for name, values in (
+                        ("upper_if_free", limit.get("ratios", {})),
+                        ("stress_mean", account.get("stress_mean_ratios", {})),
+                    )
+                    if key in values
+                }
+                if ratios:
+                    arm["ratios"] = ratios
         # A control ID can itself contain slashes. Never publish the suffix.
         arm["holds"] = [
             reason.partition("/")[0] for reason in result.reasons if reason.partition("/")[2] == key
@@ -156,7 +185,7 @@ def _assess(
         arms.append(arm)
     evidence = evidence_map(
         dict(
-            schema=SCHEMA,
+            schema=LEGACY if legacy else SCHEMA,
             panel=panel,
             unit=unit,
             valuation=valuation,
@@ -170,6 +199,7 @@ def _assess(
             * len(roles.keys() - {"recursive"})
             * (2 if result.direct_controls else 1),
             stress_intervals=bool(result.direct_controls),
+            **({} if legacy else {"stress_applied": bool(surcharged)}),
             total_jobs=account["total_jobs"],
             violations=result.violations,
             supported=result.supports(scope, jobs=result.jobs),
@@ -222,8 +252,12 @@ def verify_reuse(
     Raises on changed prices, roster, labels, costs, scope or estimates.
     This cannot authenticate the observations or certify a future benefit.
     """
-    _, expected = _assess(outcomes, **terms)
+    published = evidence_map(evidence)
+    # Original v1 receipts had interval ratios but no bill ratios or
+    # surcharge flag. Reproduce their exact projection and 16 KiB bound.
+    require(published.get("schema") in (LEGACY, SCHEMA), "Unsupported reuse assessment")
+    _, expected = _assess(outcomes, published["schema"] == LEGACY, **terms)
     require(
-        canonical(expected) == canonical(evidence_map(evidence)),
+        canonical(expected) == canonical(published),
         "Reuse assessment differs from the supplied observations or terms",
     )
