@@ -341,7 +341,7 @@ function showMode(next) {
   if (next === "chain") branch = selected;
   sync(keys);
   $("scroller").scrollTop = 0;
-  if (dialog.open) dialog.close();
+  if (dialog.open) closeDetails();
   else focusNode();
 }
 function visit() {
@@ -382,7 +382,7 @@ document.addEventListener("click", (e) => {
     clearFilters();
     $("query").value = d.related;
     filters();
-    if (dialog.open) dialog.close();
+    if (dialog.open) closeDetails();
     else focusNode();
   } else if (d.reset !== undefined || button.id === "clear") {
     reset();
@@ -397,13 +397,20 @@ $("query").addEventListener("keydown", (e) => {
   }
 });
 $("trace").onclick = () => showMode("direct");
-$("back").onclick = () => dialog.close();
-dialog.addEventListener("close", () => {
+function closeDetails() {
+  // Restore focus as part of the action, before a later key press can
+  // move to a different control. The native close event is asynchronous.
+  dialog.close();
   $("slot").append(details);
   focusNode();
+}
+$("back").onclick = closeDetails;
+dialog.addEventListener("cancel", (e) => {
+  e.preventDefault();
+  closeDetails();
 });
 mobile.onchange = () => {
-  if (dialog.open) dialog.close();
+  if (dialog.open) closeDetails();
   requestAnimationFrame(arcs);
 };
 window.onhashchange = visit;
