@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import secrets
 import sqlite3
@@ -53,6 +54,19 @@ def _unique(pairs: list[tuple[str, Any]]) -> Document:
     if len(data) != len(pairs):
         raise RequestError("Repeated field.")
     return data
+
+
+def _snapshot(run: Document, *, download: bool = False) -> Response:
+    """Bind the download to this exact read. A later host poll may see more work."""
+    data = canonical(run)
+    exported = data
+    if "event_count" in run:
+        # Only the browser's timeline needs the length of the full journal.
+        exported = canonical({k: v for k, v in run.items() if k != "event_count"})
+    headers = {"X-libRSI-Export-SHA256": hashlib.sha256(exported).hexdigest()}
+    if download:
+        headers["Content-Disposition"] = f'attachment; filename="{run["id"]}-{run["seq"]}.json"'
+    return Response(data, media_type="application/json", headers=headers)
 
 
 def _error(text: str, status: int = 400) -> Response:
@@ -182,8 +196,10 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         through: int | None = None,
         revision: str | None = None,
         include_count: bool = False,
-    ) -> Document:
-        return service.read(run_id, through=through, revision=revision, include_count=include_count)
+    ) -> Response:
+        return _snapshot(
+            service.read(run_id, through=through, revision=revision, include_count=include_count)
+        )
 
     @app.get("/api/runs/{run_id}/report")
     def export(
@@ -192,12 +208,12 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         run = service.read(run_id, through=through, revision=revision)
         if style not in ("text", "json"):
             raise RequestError("Choose text or JSON.")
-        ext = "txt" if style == "text" else "json"
-        content = report(run) if style == "text" else canonical(run)
+        if style == "json":
+            return _snapshot(run, download=True)
         return Response(
-            content,
-            media_type="text/plain" if style == "text" else "application/json",
-            headers={"Content-Disposition": f'attachment; filename="{run_id}-{run["seq"]}.{ext}"'},
+            report(run),
+            media_type="text/plain",
+            headers={"Content-Disposition": f'attachment; filename="{run_id}-{run["seq"]}.txt"'},
         )
 
     @app.post("/api/runs")
@@ -206,8 +222,9 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         return {"id": run_id}
 
     @app.post("/api/runs/{run_id}/control")
-    async def control(run_id: str, request: Request) -> Document:
-        return await run_in_threadpool(service.control, run_id, await _body(request))
+    async def control(run_id: str, request: Request) -> Response:
+        payload = await _body(request)
+        return await run_in_threadpool(lambda: _snapshot(service.control(run_id, payload)))
 
     @app.get("/api/{kind}")
     def resource(kind: str, request: Request) -> Document:

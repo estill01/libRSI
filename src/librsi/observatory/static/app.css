@@ -1968,3 +1968,9 @@ dialog:has(.reviewFoot) {
 .panelValues progress::-webkit-progress-value {background:var(--fill);border-radius:4px}
 .panelValues progress::-moz-progress-bar {background:var(--fill);border-radius:4px}
 .panelValues .candidate {font-weight:600}
+
+
+#exportCheck {display: grid; gap: 8px; min-width: 0; font-size: 13px}
+#exportCheck code, #exportCheck pre {user-select: all; overflow-wrap: anywhere; white-space: pre-wrap}
+#exportCheck summary {font-weight: 600; color: #4b38ce; cursor: pointer; padding: 5px 0}
+#exportCheck p {color: var(--sub); margin-top: 5px}

@@ -263,6 +263,9 @@ function fault(message = "") {
   if (info) host();
 }
 class ApiError extends Error {}
+// Preserve the server's byte digest separately. Re-serializing JS numbers
+// can change their spelling or lose precision. This map does not retain views.
+const exportHashes = new WeakMap();
 async function api(path, payload) {
   if (offline) throw new ApiError("This recording is read-only.");
   let response;
@@ -292,6 +295,8 @@ async function api(path, payload) {
     .catch(() => null);
   if (!response.ok || !data)
     throw new ApiError(data?.error || "The service could not confirm this operation.");
+  const sha = response.headers.get("X-libRSI-Export-SHA256");
+  if (/^[0-9a-f]{64}$/.test(sha || "") && typeof data === "object") exportHashes.set(data, sha);
   return data;
 }
 function show(title, html) {
@@ -1273,6 +1278,35 @@ function tour() {
   );
 }
 let exported;
+async function showExportCheck(r, target) {
+  let hash = exportHashes.get(r);
+  if (offline && globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(exportText(r));
+    hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+  }
+  if (!target.isConnected) return;
+  if (!hash) {
+    target.textContent =
+      "Fingerprint unavailable. Use the original journal to check the downloaded JSON.";
+    return;
+  }
+  const where =
+    r.mode === "native"
+      ? "Add --watch with the original profile and the same --labels file if used. A later journal revision needs a new export."
+      : offline
+        ? "This copy can check file bytes and event links. The temporary workspace is no longer available."
+        : r.mode === "example"
+          ? "The checker also compares this example with the packaged recording."
+          : "Add --workspace with the original history directory to compare this step with the source.";
+  target.innerHTML = `<strong>JSON file · SHA-256</strong>
+    <code id="exportHash">${esc(hash)}</code>
+    <details><summary>Check this file</summary>
+    <p>Keep the fingerprint separately. Run this command from the download directory with libRSI installed.</p>
+    <pre>librsi verify-export ${esc(r.id)}-${r.seq}.json --sha256 ${esc(hash)}</pre>
+    <p>${where} The check does not repeat the experiment.</p></details>`;
+}
 function exportRun() {
   const r = run;
   exported = r;
@@ -1298,8 +1332,13 @@ function exportRun() {
       ["Run", r.id],
       ["As of", r.updated],
     ])}
+    <section id="exportCheck" aria-live="polite">Reading the JSON fingerprint…</section>
     <div class="actions foot">${offline ? "" : action("text", "Text report")}${action("json", "JSON snapshot")}</div>`,
   );
+  const target = $("#exportCheck");
+  showExportCheck(r, target).catch(() => {
+    target.textContent = "Fingerprint unavailable. Check the original record.";
+  });
 }
 function recording(id, n) {
   const full = offlineRuns.find((r) => r.id === id);
@@ -1446,6 +1485,7 @@ async function navigate() {
           : await api(dataPath(id) + "?through=" + seq + "&include_count=true");
         if (version !== generation) return;
         const { event_count, ...view } = snapshot;
+        if (exportHashes.has(snapshot)) exportHashes.set(view, exportHashes.get(snapshot));
         if (view.seq !== seq) throw new ApiError("This step is unavailable.");
         latest = { id, seq: offline ? recording(id).seq : event_count, revision: view.revision };
         run = view;

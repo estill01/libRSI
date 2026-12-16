@@ -99,6 +99,17 @@ def _bodies(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[bytes]:
     _verify(count == row["seq"])
 
 
+def _check_link(event: Document, seq: int, previous: str, old: str) -> str:
+    """The event transition contract is shared by the writer's reader and file exports."""
+    _verify(
+        type(event.get("seq")) is int and event["seq"] == seq and event.get("previous") == previous
+    )
+    state = event.get("state")
+    _verify(isinstance(state, str) and (state == old or state in STATE_CHANGES.get(old, ())))
+    _verify((state == "completed") == ("outcome" in event))
+    return str(state)
+
+
 def _events(
     db: sqlite3.Connection, row: sqlite3.Row, *, capture: list[bytes] | None = None
 ) -> Iterator[Document]:
@@ -112,10 +123,7 @@ def _events(
     size = 0
     for count, body in enumerate(_bodies(db, row), 1):
         event = _load(body)
-        _verify(event.get("seq") == count and event.get("previous") == previous)
-        state = event.get("state")
-        _verify(state == old or state in STATE_CHANGES.get(old, ()))
-        _verify((state == "completed") == ("outcome" in event))
+        state = _check_link(event, count, previous, old)
         previous = hashlib.sha256(body).hexdigest()
         if capture is not None:
             size += len(body)
@@ -125,7 +133,7 @@ def _events(
                 capture.clear()
                 capture = None
         yield {**event, "revision": previous}
-        old = str(state)
+        old = state
     _verify(old == row["state"] and previous == row["tail"])
 
 

@@ -491,6 +491,32 @@
       ]
     },
     {
+      "id": "C13",
+      "title": "Verify a downloaded application or journal export",
+      "needs": [
+        "B4",
+        "C4",
+        "E4"
+      ],
+      "capabilities": [
+        "K48",
+        "K49",
+        "K52",
+        "K53",
+        "K55"
+      ],
+      "acceptance": "Give the operator a separate fingerprint for the exact downloaded JSON. Check the recorded prefix, counters and outcome and, on request, compare to the same supervisor or native journal without acquiring write authority. Distinguish a file check from source agreement and independent measurement.",
+      "verify": "Exercise a live application, a native journal, demonstrations, partial and interrupted work. Reject altered inputs, wrong file identities, unmatched captions, changed native revisions and wrong owners. Confirm exports in the browser at two widths.",
+      "state": "checked",
+      "effect": "Four browser downloads matched the displayed digest and the original host or native profile. A rewritten decision with recomputed links passed internal consistency alone. Both anchored checks rejected it. Nine focused cases included interrupted dispatch and pending costs.",
+      "evidence": [
+        "docs/implementation/operations/downloads.md",
+        "docs/implementation/operations/browser.py",
+        "src/librsi/observatory/verification.py",
+        "tests/test_observe_export.py"
+      ]
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -856,6 +882,29 @@
       ]
     },
     {
+      "id": "F6",
+      "title": "Reconcile current and historical offline recordings",
+      "needs": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "C13"
+      ],
+      "capabilities": [
+        "K49",
+        "K54",
+        "K55",
+        "K58"
+      ],
+      "acceptance": "Build a portable read-only catalog from fresh installed investigations. Independently check every prefix, its limits, the linked reports, recorded studies and historical receipt. Retain the older pinned catalog separately.",
+      "verify": "Check complete and altered sets with a standard library reader. Load a current gallery without network access and recover the inspected prefix byte-for-byte. Count all recordings, prevent submission, inspect both archived model studies and reports.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "G1",
       "title": "Connect an ordinary application",
       "needs": [
@@ -1191,7 +1240,9 @@
         "D6",
         "G7",
         "C10",
-        "F5"
+        "F5",
+        "C13",
+        "F6"
       ],
       "capabilities": [
         "K40",

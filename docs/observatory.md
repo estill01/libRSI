@@ -167,6 +167,31 @@ a previous owner is marked interrupted. Treat the last confirmed total as a
 lower bound. Check provider receipts and host state before starting another
 study. A cancelled or interrupted investigation is never restarted by replay.
 
+## Check a download
+
+Choose **Export evidence → JSON snapshot** or export the step you are reviewing.
+Save the SHA-256 shown in **Check this file** separately. That panel gives
+the exact command for your file. From the download directory you can also
+compare the report with the application's history.
+
+```sh
+librsi verify-export study.json --sha256 "$FILE_SHA256"
+librsi verify-export study.json --workspace /path/to/history
+librsi verify-export pass.json --watch /path/to/profile --labels approved.json
+```
+
+Use the same captions as the original view. Omit `--labels` for an unlabeled
+profile. Combine `--sha256` with either source check. The command reads UTF-8
+JSON up to 64 MiB. It never opens a writer or dispatches work. Look for
+`matched_sha256` and `matched_source`. Without a source or a trusted file
+fingerprint, a consistent chain can still carry a rewritten result. Native
+projections require at least one of those anchors. A newer native revision
+may prevent a comparison. Preserve the original download and its fingerprint.
+
+Read [what the receipt establishes](implementation/operations/downloads.md)
+before interpreting its result. For an actual replication rerun the relevant
+experiment or apply the host's verifier to retained observations.
+
 ## Use an agent over loopback
 
 Start `librsi observe`. From a second terminal in the checkout, run this
@@ -212,7 +237,8 @@ a stale plan, stale record or full queue. Read the current state before
 deciding whether the previous approval still applies. A 403 can mean lost
 authority or a restarted server. Never retry with broader permissions.
 
-If the browser loses the launch response, inspect **Investigations** first.
+If the browser loses the launch response, inspect **Investigations** for an
+application job or **Demonstrations → Demonstration history** for an example.
 A retry with the same request in that tab reuses its pending submission ID.
 Tab storage holds a request digest and a random ID until receipt. When
 storage is disabled, this protection lasts only until the tab reloads.

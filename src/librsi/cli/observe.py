@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from ..observatory.native import Native
     from ..observatory.service import Service
     from ..observatory.supervisor import Observatory
 
@@ -25,6 +26,21 @@ if TYPE_CHECKING:
 def parsers(commands: Any) -> None:
     launch = commands.add_parser("observe", help="Launch the local libRSI Observatory")
     demo = commands.add_parser("demo", help="Run an isolated demonstration and save its report")
+    check = commands.add_parser(
+        "verify-export", help="Check a saved Observatory JSON file without dispatching work"
+    )
+    check.add_argument("file", type=Path, help="Local UTF-8 JSON snapshot")
+    check.add_argument("--sha256", help="Exact file SHA-256 from the export window")
+    source = check.add_mutually_exclusive_group()
+    source.add_argument(
+        "--watch", type=Path, help="Match an original native profile at the same revision"
+    )
+    source.add_argument(
+        "--workspace", type=Path, help="Match an original live or demonstration journal"
+    )
+    check.add_argument(
+        "--labels", type=Path, help="Use the same approved captions as the native view"
+    )
     for parser in (launch, demo):
         parser.add_argument(
             "--workspace",
@@ -198,12 +214,8 @@ def _factory(key: str, flag: str) -> Any:
         raise _Configuration(f"Check the import and startup configuration for {flag}.") from None
 
 
-def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack) -> Service:
-    from ..observatory.goals import Goals
+def _watch(args: argparse.Namespace) -> Native | None:
     from ..observatory.native import Native
-    from ..observatory.network import Network
-    from ..observatory.service import Service
-    from ..providers.connections import Connections, Provider, load_providers
 
     watch = args.watch or Path(args.data_dir)
     if args.watch is not None and not watch.is_dir():
@@ -230,6 +242,42 @@ def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack
             ) from None
     elif watch.is_dir():
         native = Native(watch.expanduser())
+    return native
+
+
+def _verify_export(args: argparse.Namespace) -> int:
+    from ..observatory import Observatory, verify_export
+    from ..observatory.verification import MAX_EXPORT_BYTES
+
+    if args.labels is not None and args.watch is None:
+        raise _Configuration("Use --labels with the original --watch directory.")
+    if args.file.is_symlink() or not args.file.is_file():
+        raise _Configuration("Choose a local JSON snapshot file.")
+    with args.file.open("rb") as stream:
+        raw = stream.read(MAX_EXPORT_BYTES + 1)
+    with ExitStack() as stack:
+        source: Native | Observatory | None = None
+        if args.workspace is not None:
+            source = stack.enter_context(Observatory(args.workspace, readonly=True))
+        elif args.watch is not None:
+            source = _watch(args)
+            if source is None:
+                raise _Configuration("Cannot read the specified journal.")
+        try:
+            receipt = verify_export(raw, expected_sha256=args.sha256, source=source)
+        except ValueError as exc:
+            raise _Configuration(str(exc)) from exc
+    print(json.dumps(receipt, sort_keys=True))
+    return 0
+
+
+def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack) -> Service:
+    from ..observatory.goals import Goals
+    from ..observatory.network import Network
+    from ..observatory.service import Service
+    from ..providers.connections import Connections, Provider, load_providers
+
+    native = _watch(args)
     if args.read_only and any(
         (
             args.project,
@@ -395,8 +443,10 @@ def _launch(path: Path, args: argparse.Namespace) -> int:
 def execute(args: argparse.Namespace) -> int:
     from ..observatory.journal import Conflict, CorruptHistory
 
-    path = (args.workspace or workspace()).expanduser().absolute()
     try:
+        if args.command == "verify-export":
+            return _verify_export(args)
+        path = (args.workspace or workspace()).expanduser().absolute()
         return _launch(path, args) if args.command == "observe" else _demonstrate(path, args)
     except KeyboardInterrupt:
         return 130

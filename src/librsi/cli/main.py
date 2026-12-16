@@ -185,7 +185,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
 def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
-        if args.command in ("demo", "observe"):
+        if args.command in ("demo", "observe", "verify-export"):
             from .observe import execute
 
             return execute(args)

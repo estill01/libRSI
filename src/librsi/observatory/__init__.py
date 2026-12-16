@@ -3,6 +3,7 @@
 from .comparisons import record_comparison, verify_comparison
 from .contracts import Context, Demo, Investigation, Outcome
 from .supervisor import Observatory
+from .verification import verify_export
 
 __all__ = [
     "Context",
@@ -12,4 +13,5 @@ __all__ = [
     "Outcome",
     "record_comparison",
     "verify_comparison",
+    "verify_export",
 ]

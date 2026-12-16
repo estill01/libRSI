@@ -9,6 +9,7 @@ interpreter, a dedicated directory and no configured providers.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -471,6 +472,10 @@ def exports(page: Page, label="Export evidence") -> tuple[dict, str]:
         assert link and "revision=" in link and "through=" in link
         result = page.request.get(link)
         assert result.ok
+        if name == "JSON snapshot":
+            expect(page.locator("#exportHash")).to_have_text(
+                hashlib.sha256(result.body()).hexdigest()
+            )
         data.append(result.text())
     page.keyboard.press("Escape")
     return json.loads(data[0]), data[1]
@@ -1974,6 +1979,71 @@ def controls(page: Page, binary: Path, home: Path, folder: Path) -> None:
         )
 
 
+def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Check actual downloaded bytes through the installed entry point."""
+    labels = home / "display.json"
+    watched = learning_profile(binary, home, labels)
+    workspace = home / "application"
+    host = home / "application.py"
+    host.write_bytes((ROOT / "examples/observatory_payloads.py").read_bytes())
+    env = {"HOME": str(home), "PATH": os.defpath, "LC_ALL": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"}
+    app = json.loads(
+        subprocess.check_output(
+            [str(binary.with_name("python")), "-IB", str(host), "--workspace", str(workspace)],
+            env=env,
+            cwd=home,
+        )
+    )
+    live = ["--workspace", str(workspace)]
+    native = ["--watch", str(watched), "--labels", str(labels)]
+    before = snapshot(workspace), snapshot(watched)
+    with serve(binary, home, "--read-only", *live, *native) as url:
+        history = journal(page, url, "learning")
+        for source, key, n, size in (
+            (native, history["id"], None, 1360),
+            (native, history["id"], 2, 375),
+            (live, app["id"], None, 1360),
+            (live, app["id"], 3, 375),
+        ):
+            resize(page, size)
+            visit(page, url, "run/" + key + (f"?at={n}" if n else ""))
+            click(page, f"Export through step {n}" if n else "Export evidence")
+            expect(page.locator("#exportHash")).to_be_visible()
+            dialog = page.get_by_role("dialog")
+            dialog.get_by_text("Check this file", exact=True).click()
+            prefix = key.split("-")[0]
+            sha = page.locator("#exportHash").inner_text()
+            assert len(sha) == 64
+            with page.expect_download() as downloaded:
+                dialog.get_by_role("link", name="JSON snapshot").click()
+            download = downloaded.value
+            output = home / download.suggested_filename
+            download.save_as(output)
+            raw = output.read_bytes()
+            doc = json.loads(raw)
+            assert hashlib.sha256(raw).hexdigest() == sha
+            assert doc["id"] == key and doc["seq"] == (n if n else len(doc["events"]))
+            assert bool(doc["outcome"]) == (n is None)
+            command = ["verify-export", output.name, "--sha256", sha]
+            expect(dialog.locator("pre")).to_have_text("librsi " + " ".join(command))
+            text = subprocess.check_output([str(binary), *command, *source], env=env, cwd=home)
+            receipt = json.loads(text)
+            assert (
+                receipt["through"] == doc["seq"]
+                and receipt["matched_sha256"]
+                and receipt["revision"] == doc["revision"]
+            )
+            assert receipt["matched_source"] == ("workspace" if source == live else "native")
+            assert receipt["event_hashes"] == (0 if source == native else doc["seq"])
+            assert dialog.evaluate("d=>d.scrollWidth<=d.clientWidth")
+            shot(page, folder, f"check-{prefix}-{size}")
+            page.keyboard.press("Escape")
+    assert before == (snapshot(workspace), snapshot(watched))
+    print(
+        "Matched four native and supervised downloads to the displayed SHA-256 and the unchanged original journals"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1996,6 +2066,7 @@ def main() -> None:
             "comparisons",
             "observations",
             "panels",
+            "downloads",
             "controls",
             "branches",
             "trials",
@@ -2026,6 +2097,7 @@ def main() -> None:
                 comparisons,
                 observations,
                 panels,
+                downloads,
                 controls,
                 branches,
                 trials,
