@@ -1597,6 +1597,133 @@ def targets(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def comparisons(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    with serve(binary, home, "--workspace", str(home / "comparisons")) as url:
+        main = page.locator("main")
+        for key in ["recursion", "reuse", "cartons", "network"]:
+            resize(page, 1360)
+            payload = demonstration(page, url, key)
+            run = "run/" + payload["id"]
+            downloaded, text = exports(page)
+            assert payload == downloaded
+            events = payload["events"]
+            expect(main).not_to_contain_text("undefined")
+            shot(page, folder, key + "-evidence")
+            if key == "reuse":
+                assert text.count("Net advantage · ") == 40 and "declined setup calls 504" in text
+                archived = [e for e in events if e.get("evidence", {}).get("aggregate_root")]
+                for event in archived:
+                    row = event["evidence"]
+                    page.locator("#traffic").select_option(row["regime"])
+                    for price in ("nominal", "stress"):
+                        page.locator("#prices").select_option(price)
+                        measures = page.locator(".forestRow")
+                        expect(measures).to_have_count(10)
+                        for i, name in enumerate(
+                            (
+                                "original",
+                                "reinvest",
+                                "expert",
+                                "leader",
+                                "pair",
+                                "cover",
+                                "nearest",
+                                "neighbors",
+                                "neighbors3",
+                                "unchanged",
+                            )
+                        ):
+                            entry = row["contrasts"][name][price]
+                            shown = measures.nth(i)
+                            numbers = shown.locator(".forestScore")
+                            assert (
+                                abs(float(numbers.locator("b").inner_text()) - entry["mean"])
+                                <= 0.00051
+                            )
+                            endpoints = list(
+                                map(float, numbers.locator("small").inner_text().split(" to "))
+                            )
+                            assert all(
+                                abs(x - entry[k]) < 0.00051
+                                for x, k in zip(endpoints, ("lower", "upper"), strict=True)
+                            )
+                            verdict = (
+                                "Cleared"
+                                if entry["lower"] > 0.25
+                                else "Alternative won"
+                                if entry["upper"] < 0
+                                else "Held"
+                            )
+                            expect(numbers).to_contain_text(verdict)
+                            assert shown.locator("summary svg[aria-hidden=true]").count() >= 1
+                page.reload()
+                expect(page.locator("#prices")).to_have_value("stress")
+                expect(page.locator("#traffic")).to_have_value("shifted")
+                page.locator(".forest").evaluate(
+                    "el=>window.scrollBy(0,el.getBoundingClientRect().top-172)"
+                )
+                shot(page, folder, "all-controls")
+                resize(page, 360)
+                entry = page.locator(".forestRow").nth(3)
+                entry.locator("summary").press("Enter")
+                expect(entry).to_contain_text("4,032 including 0")
+                shot(page, folder, "one-cheap-control")
+                position = archived[0]["seq"]
+                visit(page, url, run + f"?at={position}&traffic=shifted")
+                expect(page.locator("#traffic option")).to_have_count(1)
+                expect(page.locator("#traffic")).to_have_value("ordinary")
+                _, early = exports(page, f"Export through step {position}")
+                assert (
+                    early.count("Net advantage · ") == 20
+                    and archived[1]["evidence"]["aggregate_root"] not in early
+                )
+            elif key == "network":
+                assert payload["usage"]["evaluations"] == 3308
+                assert text.count("Cumulative window") >= 4
+                assert "revoked yes" in text and "renewal denied yes" in text
+                assert "external reports 0" in text and "advice permitted yes" in text
+                expect(main).to_contain_text("After the shift")
+                expect(main).to_contain_text("-91.58 pp")
+                expect(main).to_contain_text("Advised · Value per weight")
+                expect(main).to_contain_text("Fallback · Highest value")
+                page.locator("button[data-act=exchanges]").click()
+                expect(page.locator("dialog")).to_contain_text("A withdrew the lesson")
+                page.keyboard.press("Escape")
+                resize(page, 360)
+                click(page, "Measurements")
+                expect(main).to_contain_text("Prepaid measurements")
+                shot(page, folder, key + "-charges")
+                grant = next(
+                    e["seq"] for e in events if e.get("evidence", {}).get("advice_permitted")
+                )
+                visit(page, url, run + "?at=" + str(grant))
+                expect(page.locator(".traceHero")).to_contain_text("Advice only")
+                expect(main).not_to_contain_text("-91.58")
+                expect(main).not_to_contain_text("Fallback · Highest value")
+            elif key == "recursion":
+                assert "checks 0 · max checks 48" in text and "first -0.2" in text
+                assert text.count("Search study  ") == 4 and payload["usage"]["evaluations"] == 122
+                expect(main).to_contain_text("Over a single check")
+                expect(main).to_contain_text("Estimated future uses")
+                expect(main).to_contain_text("0 of 48")
+                resize(page, 360)
+                click(page, "Costs & models")
+                expect(main).to_contain_text("Count the original history once")
+            elif key == "cartons":
+                assert text.count("Construction  route") == 4 and "duplicates 8" in text
+                assert "selected offset 5" in text and "undo checked yes" in text
+                assert "original checks 6" in text
+                expect(main).to_contain_text("Restoration checked")
+                expect(main).to_contain_text("No search generated it")
+                expect(main).to_contain_text("96 units")
+                resize(page, 360)
+                click(page, "Measurements")
+                main.get_by_text("What each stage cost").nth(1).press("Enter")
+                expect(main).to_contain_text("Stage charges are included")
+            shot(page, folder, key + "-evidence-mobile")
+            print("Compared journal, report and mobile evidence for", key)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1616,6 +1743,7 @@ def main() -> None:
             "targets",
             "decisions",
             "intelligence",
+            "comparisons",
             "branches",
             "trials",
             "followup",
@@ -1642,6 +1770,7 @@ def main() -> None:
                 targets,
                 decisions,
                 intelligence,
+                comparisons,
                 branches,
                 trials,
                 followup,

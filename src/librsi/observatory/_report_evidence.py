@@ -632,13 +632,138 @@ def decision(run: Document) -> list[str]:
     return lines
 
 
+def _window(lines: list[str], data: Document) -> None:
+    _row(
+        lines,
+        "Cumulative window",
+        data,
+        "window stage prepaid_evaluations cost_usd prepaid_scenario_usd entered returned failed outstanding suppressed observer_errors withdrawn stop_reason",
+    )
+    if data.get("stage") == "stopped":
+        lines.append(
+            "A prepaid call can be suppressed. Withdrawal, an in-flight return and stopping new work are separate events."
+        )
+    if data.get("entered") == 0:
+        lines.append("Checkpoints share one charge per window. Never add the cumulative rows.")
+
+
+def _exchange(lines: list[str], row: Document, item: Document, *, live: bool) -> None:
+    if live:
+        if item.get("source") not in {
+            "Recipient.trial · MeasurementProgress",
+            "Recipient.trial",
+            "Recipient.review",
+        }:
+            return
+        if item["kind"] == "experiment" and row.get("replayed") is True:
+            lines.append("A saved trial was reused. No new measurement or charge.")
+        if row.get("measurement") and item.get("source") != "Recipient.review":
+            _window(lines, row["measurement"])
+    elif item.get("source") == "MeasurementProgress":
+        _window(lines, row)
+    elif item.get("source") == "Sessions.replay · Discovery":
+        _row(lines, "Local search", row, "phase method exchange_advice audit_supported")
+        _row(lines, "Simulated charge", row.get("charges"), "evaluations dollars")
+        _row(
+            lines,
+            "Chosen experiment",
+            (row.get("decision") or {}).get("selected"),
+            "kind basis level origin advice expected_gain quoted_dollars",
+        )
+    study = row.get("observed") or row.get("study")
+    if isinstance(study, dict):
+        _row(lines, "Local observations", study, "basis groups failures breaches")
+        if study.get("groups"):
+            _row(lines, "Gain in original units", study, "gain")
+            _row(lines, "Bounds in original units", row, "lower upper")
+        else:
+            lines.append("No complete pair established a gain.")
+        _roots(lines, study, "cohort")
+    _row(
+        lines,
+        "Transfer decision",
+        row,
+        "phase comparator status forecast_gain forecast_net_scenario_usd conditional_net_usd advice_permitted deployed revoked renewal_denied external_reports internal_reports",
+    )
+    if row.get("reasons"):
+        lines.append("Review reasons  " + " · ".join(map(str, row["reasons"])))
+
+
+def _comparison_demo(lines: list[str], key: str, item: Document, row: Document) -> None:
+    source = item.get("source")
+    if key == "reuse" and source == "assess_reuse" and row.get("contrasts"):
+        _row(
+            lines, "Archived histories", row, "regime jobs independent_streams minimum_net_per_job"
+        )
+        lines.append(
+            "Points per job, learned minus alternative. Paired observations are whole histories. Costs overlap across scenarios."
+        )
+        _roots(lines, row, "archive_root aggregate_root")
+        for alternative, bill in row["arms"].items():
+            _row(
+                lines,
+                f"Archived bill · {alternative}",
+                bill,
+                "calls setup switches restorations first_losses gross cost net stress cpu_ns",
+            )
+        for alternative, prices in row["contrasts"].items():
+            for price, interval in prices.items():
+                _row(
+                    lines,
+                    f"Net advantage · {alternative} · {price}",
+                    interval,
+                    "mean lower upper n wins ties losses",
+                )
+    elif key == "reuse" and source == "Archived qualification and confirmation":
+        _row(
+            lines,
+            "Included declines",
+            row,
+            "streams adopted declined proposal_attempts setup_calls declined_setup_calls declined_setup_points",
+        )
+    elif key == "recursion" and source == "optimize_contextual":
+        _row(
+            lines,
+            "Search study",
+            row,
+            "forecast_uses forecast_net checks max_checks illustrative_cost stop",
+        )
+        _row(
+            lines,
+            "Development comparisons",
+            row.get("development_differences"),
+            "first grid unchanged",
+        )
+        for name, detail in (row.get("opened") or {}).items():
+            _row(lines, f"{name.capitalize()} panel", detail, "checks seal")
+            _row(lines, "Paired gain", row.get(name), "mean lower upper n wins ties losses")
+        _roots(lines, row, "revision study")
+    elif key == "cartons" and source == "Discovery · settled session" and row.get("construction"):
+        _row(lines, "Construction", row, "route audit_count")
+        _row(
+            lines,
+            "Preparation",
+            row["construction"],
+            "attempts invalid duplicates measured selected_offset mandatory_checks undo_checked original_checks",
+        )
+        _row(lines, "Work including preparation", row.get("usage"), "evaluations compute_units")
+        _row(lines, "Closing check", row.get("decision"), "audit_supported target_met application")
+        for stage, charge in row["decision"]["invoice"]["by_stage"].items():
+            _row(lines, f"Included · {stage}", charge, "evaluations compute_units")
+
+
 def event(run: Document, item: Document) -> list[str]:
     """Use explicit workflow fields. Free-form metadata stays outside the text view."""
     row = item.get("evidence") or {}
     lines: list[str] = []
     key = run["plan"]["key"]
     native = run["mode"] == "native"
-    if native and key == "native-learning":
+    example = run["mode"] in {"demo", "example"}
+    if (key == "network" and example) or (key == "network-verification" and run["mode"] == "live"):
+        _exchange(lines, row, item, live=not example)
+    elif example and key in {"reuse", "recursion", "cartons"}:
+        _comparison_demo(lines, key, item, row)
+    elif native and key == "native-learning":
         _learn_stage(lines, row)
     elif run["mode"] in {"demo", "example"} and key == "adaptive" and "pass_number" in row:
         _learn_stage(lines, row)

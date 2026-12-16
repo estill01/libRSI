@@ -232,7 +232,10 @@ const offline = document.getElementById("recordings")
 function exportText({ id, seq }) {
   const source = offline.runs.find((r) => r.id === id);
   return (
-    source.frames[seq - 1].slice(0, -1) + ',"events":[' + source.events.slice(0, seq).join(",") + "]}"
+    source.frames[seq - 1].slice(0, -1) +
+    ',"events":[' +
+    source.events.slice(0, seq).join(",") +
+    "]}"
   );
 }
 const offlineRuns = (offline?.runs || []).map((r) =>
@@ -414,7 +417,11 @@ const findings = (events) =>
   events.filter(
     (e, i) =>
       isFinding(e) &&
-      !(e.kind === "result" && events[i - 1]?.kind === "finding" && events[i - 1]?.title === e.title),
+      !(
+        e.kind === "result" &&
+        events[i - 1]?.kind === "finding" &&
+        events[i - 1]?.title === e.title
+      ),
   );
 const measurements = (r) => r.events.filter((e) => e.sample && Number.isFinite(e.sample.value));
 function spendRows(r) {
@@ -519,7 +526,10 @@ function stats(r) {
         pct >= 0 ? "Size reduction" : "Size increase",
         ico(pct >= 0 ? "down" : "up") + fmt(Math.abs(pct), 1) + "%",
         "",
-        fmt(Math.abs(scores.mean) / 1000, 2) + " kB " + (pct >= 0 ? "saved" : "added") + " per file",
+        fmt(Math.abs(scores.mean) / 1000, 2) +
+          " kB " +
+          (pct >= 0 ? "saved" : "added") +
+          " per file",
         pct >= 0 ? "good" : "danger",
       ) +
       checks;
@@ -534,7 +544,13 @@ function stats(r) {
         fmt(r.seq) + " recorded events",
       ) +
       (usage.scenario_usd != null || limit.scenario_usd != null
-        ? stat("coin", "Illustrative cost", money(usage.scenario_usd), "", "Synthetic price schedule")
+        ? stat(
+            "coin",
+            "Illustrative cost",
+            money(usage.scenario_usd),
+            "",
+            "Synthetic price schedule",
+          )
         : usage.prepaid_usd != null || limit.prepaid_usd != null
           ? stat("coin", "Prepaid cost", money(usage.prepaid_usd), "", "Host valuation")
           : usage.compute_units != null || limit.compute_units != null
@@ -545,7 +561,13 @@ function stats(r) {
                 limit.compute_units ? " / " + fmt(limit.compute_units) : "",
                 limit.compute_units ? "Authorized ceiling" : "Reported by host",
               )
-            : stat("chart", "Measurements", fmt(measurements(r).length), "", "Plotted comparisons")) +
+            : stat(
+                "chart",
+                "Measurements",
+                fmt(measurements(r).length),
+                "",
+                "Plotted comparisons",
+              )) +
       (evals == null && limit.evaluations == null
         ? time
         : usage.cost_usd == null && limit.cost_usd == null
@@ -665,7 +687,8 @@ function chart(r) {
     footer = archive
       ? "Mean of 10 development files per level. Lower is better. The dashed line is level 1."
       : m
-        ? (m.direction === "min" ? "Lower" : "Higher") + " is better · Observations in recorded order"
+        ? (m.direction === "min" ? "Lower" : "Higher") +
+          " is better · Observations in recorded order"
         : "Recorded observations";
   }
   const modes =
@@ -813,7 +836,8 @@ function draw() {
       const selected = i === points.length - 1;
       const name = label.length > (w < 520 ? 7 : 11) ? "#" + p.event.seq : label;
       const spacing = archive && !invoice ? 28 : 58;
-      const showLabel = selected || (!(i % skip) && tx > lastLabel + spacing && tx < right - spacing);
+      const showLabel =
+        selected || (!(i % skip) && tx > lastLabel + spacing && tx < right - spacing);
       if (showLabel) lastLabel = tx;
       return `<g class="point" data-act="event" data-v="${p.event.seq}" tabindex="0" role="button" aria-label="${esc(p.caption + " · " + p.text)}">
       ${!line ? `<path d="M${tx} ${y(Math.min(hi, Math.max(lo, 0)))}V${ty}" stroke="#dfdbfd" stroke-width="${Math.min(((right - left) / points.length) * 0.36, 30)}"/>` : ""}
@@ -840,7 +864,10 @@ function hover(point) {
   tip.style.left =
     Math.max(
       4,
-      Math.min(parent.width - tip.offsetWidth - 4, pos.left - parent.left - tip.offsetWidth / 2 + 10),
+      Math.min(
+        parent.width - tip.offsetWidth - 4,
+        pos.left - parent.left - tip.offsetWidth / 2 + 10,
+      ),
     ) + "px";
   tip.style.top = Math.max(4, pos.top - parent.top - tip.offsetHeight - 5) + "px";
 }
@@ -1217,7 +1244,8 @@ function recording(id, n) {
   return readSnapshot(exportText({ id, seq: n }));
 }
 async function getRun(id, n) {
-  const pin = n && id.startsWith("native-") ? "&revision=" + encodeURIComponent(latest.revision) : "";
+  const pin =
+    n && id.startsWith("native-") ? "&revision=" + encodeURIComponent(latest.revision) : "";
   return offline ? recording(id, n) : api(dataPath(id) + (n ? "?through=" + n + pin : ""));
 }
 async function getHistory(mode = "live", limit = 101, before = null) {
@@ -1611,7 +1639,8 @@ document.addEventListener("input", (e) => {
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.id === "goalForm") goalsView.preview(e).catch(problem);
-  if (["choiceForm", "policyForm"].includes(e.target.id)) modelView.save(e.target.id).catch(problem);
+  if (["choiceForm", "policyForm"].includes(e.target.id))
+    modelView.save(e.target.id).catch(problem);
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "target") {
@@ -1622,6 +1651,8 @@ document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.id === "comparison" && route === "retrieval") study.compare(el.value);
   if (route === "workers") workerStudy.changed(el);
+  if (route === "run" && ["traffic", "prices"].includes(el.id))
+    return comparisonView.changed(el, run);
   if (el.dataset.pageGroup) return trace.changePage(el);
   if (el.id === "metric") {
     metric = el.value;

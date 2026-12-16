@@ -44,13 +44,15 @@ rules by predicting each past search from the remaining eleven.
    Restoring LRU on all 1,049 prevented further exposure. The first
    losses remain charged. A switch could also lose on the second window.
 
-The chart shows **learned strategy minus alternative**. Positive values
-favor learning. Each point compares against a different alternative or
-traffic regime. The order of points carries no time information. Open
-the evidence for each traffic stage to inspect all bills under `arms`,
-the paired bounds and win counts under `contrasts`, and the checks that
-failed under `reasons`. The unchanged LRU policy has zero incremental
-value. Both regimes share tuning decisions, so never add their bills.
+Open **Decision path** or **Measurements** and change **Traffic** and
+**Costs**. The chart shows **learned strategy minus alternative** in
+points per job. Each dot shows a paired mean. The line spans its adjusted
+interval. Positive values favor learning. The vertical marks locate zero
+and the 0.25 margin. The row order carries no time information. Expand a
+row for matched histories and charges. The unchanged LRU policy has zero
+incremental value. The two traffic scenarios share tuning decisions, so
+never add their bills. The address retains both selections. A link to an
+earlier step can only select panels that were already available.
 
 The decision is **hold**. The registered rule required an adjusted
 lower bound above 0.25 points per job against *every* control at both
@@ -101,3 +103,36 @@ cancellation, rejection of altered inputs, journal recovery and
 separation from live history. The [independent checker](verify.py)
 regenerates the simulator outcomes and reconstructs all 80 intervals
 from the full archive. No replay can verify the original host clocks.
+
+## Related operator checks
+
+The [browser driver](../browser.py) (`--only comparisons`) launched
+four fresh local examples through the installed command. It reconciled
+each run with the JSON and text reports and inspected desktop and
+360 px layouts.
+
+* The cache comparison exposed 40 adjusted means and bounds from two
+  traffic patterns, ten alternatives and two prices. Each row matched
+  the event to within half the last displayed decimal. The first
+  traffic panel exposed only its 20 contrasts.
+* The selector learned from 24 checks of eight prior searches. Its four
+  studies used 0, 48, 20 and 30 new checks. A projected benefit of 92
+  units still led to a stop when a single direct test beat the proposal
+  by 0.2 units per search. The original selector remained active.
+* [Carton construction](../invention.md) compared four routes on the same
+  closing cases. The supplied rule was cheapest at 96 compute units.
+  The other routes consumed 380, 185 and 321. Computation totals include
+  invalid preparation and comparison work. No change was deployed.
+* In [transfer](../../../../tests/test_observe_network_demo.py), the
+  recipient independently measured +24.10 percentage points, allowed
+  research advice, then measured −91.58 with changed orders. The prior
+  grant snapshot exposed no later observation or fallback. The two
+  applications used 3,308 evaluations and $16.54 at illustrative rates.
+  Both used one local registry. This is an integration check.
+
+The [live Exchange checks](../../../../tests/test_observe_network.py)
+also cover the text record when one outstanding callback returns after
+a revocation. It distinguishes the 512 prepaid calls, one return and 511
+suppressed calls. A full comparison with 512 returns has 256 pairs.
+A study withdrawal can prevent additional callbacks while an operation
+already running still finishes.

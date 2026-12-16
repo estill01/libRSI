@@ -785,10 +785,13 @@
       ],
       "acceptance": "Relate the recursive and multi-instance examples to the relevant local controls, actual bills and later reversals. Keep negative findings visible.",
       "verify": "Reconcile the displayed selector and recipient example with original journals. Show the cheaper control and the final active state.",
-      "state": "active",
-      "effect": "The local cache reanalysis reproduces 40 contrasts on archived streams. Both fallback and withdrawal are exercised. Browser evidence pending.",
+      "state": "checked",
+      "effect": "Four new browser runs and exports matched 40 archive contrasts, 122 checks in a fresh selector investigation, four construction bills and the 3,308-evaluation loopback example. Matched grid veto, conditional repayment and governed changes in separate watched investigations. No cross-organization effect established.",
       "evidence": [
         "docs/implementation/operations/recursion/demo.md",
+        "docs/implementation/operations/recursion/targets.md",
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_network.py::test_action_revoked_with_one_call_outstanding_observes_the_return_and_suppression",
         "tests/test_observe_reuse.py",
         "tests/test_observe_network_demo.py"
       ]

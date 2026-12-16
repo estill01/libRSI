@@ -26,6 +26,7 @@ from librsi.exchange import (
     Registry,
     requirements,
 )
+from librsi.observatory import _report_evidence
 from librsi.observatory import network as adapter
 from librsi.observatory._packing import SETTINGS, TASK, _loopback, observe, panel, register
 from librsi.observatory.contracts import Context
@@ -225,6 +226,11 @@ def test_read_only_until_opt_in_then_independent_verification_once(
     assert settled == connection.view()["verification"]["measurement"]
     assert settled["stage"] == "settled" and settled["returned"] == settled["entered"] == 512
     assert settled["cost_usd"] == 2.56 and not settled["suppressed"]
+    view = {"mode": "live", "plan": plan.describe()}
+    log = "\n".join(line for item in events for line in _report_evidence.event(view, item))
+    assert "stage settled" in log and "returned 512" in log and "suppressed 0" in log
+    assert "Checkpoints share one charge" in log and "groups 256" in log
+    assert "No complete pair" not in log and "withdrawn yes" not in log
     assert lab.calls == 512 and lab.trial.ledger.remaining_evaluations == 0
     for private in ("private-input", lab.key, str(lab.path)):
         assert private not in json.dumps([events, outcome])
@@ -440,6 +446,11 @@ def test_action_revoked_with_one_call_outstanding_observes_the_return_and_suppre
     assert events[-1]["evidence"]["measurement"] == stopped
     assert events[-1]["usage"] == {"evaluations": 512, "prepaid_usd": 2.56}
     assert "local-private-reason" not in json.dumps(events)
+    record = {"mode": "live", "plan": {"key": "network-verification"}}
+    text = "\n".join(_report_evidence.event(record, events[-1]))
+    assert "stage stopped" in text and "stop reason withdrawn" in text
+    assert "returned 1" in text and "suppressed 511" in text
+    assert "prepaid evaluations 512" in text and "local-private-reason" not in text
 
 
 def test_disconnect_stops_future_callbacks_and_invalidates_queued_plan(

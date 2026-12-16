@@ -181,6 +181,8 @@ const trace = (() => {
     if (r.mode === "live" && r.plan.key === "application-opportunity") return trialView.read(r);
     if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
       return networkView.verification(r);
+    if (["recursion", "reuse", "cartons", "network"].includes(r.plan.key) && teaching.lesson(r))
+      return comparisonView[r.plan.key](r);
     if (r.plan.key === "matching" && teaching.lesson(r)) return controllerView.matches(r);
     if (r.mode === "native" && r.plan.key === "native-investigation") return targetView.read(r);
     if (r.mode === "native" && r.plan.key === "native-runtime") return runtimeView.read(r);
@@ -192,7 +194,8 @@ const trace = (() => {
   function detail(e, r) {
     const evidence = e.evidence || {};
     const owner = r.mode === "native";
-    const prior = owner && evidence.predecessor_input && link(evidence.predecessor, "Previous pass");
+    const prior =
+      owner && evidence.predecessor_input && link(evidence.predecessor, "Previous pass");
     const child =
       owner && evidence.child?.run_root && link(evidence.child?.journal, "Open child history");
     const labels =
