@@ -69,7 +69,8 @@ notification rule](../../intelligence-demand.md#learn-which-leads-merit-attentio
 from explicit positive and negative development labels. In the
 [two-window notification study](intelligence/opportunities/README.md)
 the learned rule beat arrival order but trailed two simple controls.
-[Compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
+[Value an imperfect measurement](../../intelligence-demand.md#what-could-a-new-observation-change),
+[compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
 and [learn from measured actions](../../intelligence-demand.md#learn-from-a-measured-action)
 using separate price and evidence records. A [service studying its own
 ranking and storage](intelligence/improvement/README.md) can chain a

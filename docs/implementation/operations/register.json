@@ -2976,9 +2976,16 @@
       ],
       "acceptance": "Price an imperfect measurement over the owner's complete scenarios and observable answers. Preserve strong direct choices, the alternative of stopping and uncertainty about unpriced effects.",
       "verify": "Use exact weights and a common horizon. Check indistinguishable cases, an adverse observation, an unavailable estimate, resolution bounds, ordering and the price against direct action.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A private weighted scenario comparison prices observable answers exactly. In 36 small menus it agreed with exhaustive response search. Unknowns withhold the estimate and a changed forecast invalidates the prior offer approval.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "src/librsi/intelligence/demand/_information.py",
+        "tests/test_intelligence_demand_information.py::test_imperfect_answer_is_worth_less_than_learning_the_hidden_case",
+        "tests/test_intelligence_demand_information.py::test_values_equal_an_independent_search_over_every_observable_response_rule",
+        "tests/test_intelligence_demand_information.py::test_unknown_payoff_stays_unknown_and_changing_the_input_cannot_reprice_it",
+        "tests/test_intelligence_demand_information.py::test_equal_means_under_new_assumptions_need_a_new_appraisal_and_selection"
+      ]
     },
     {
       "id": "M19",

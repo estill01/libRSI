@@ -33,10 +33,13 @@ class Alternative:
     leads: tuple[Lead, ...] = ()
     assessment: Assessment | None = None
     downside: float | None = None
+    forecast: str | None = None
 
     def __post_init__(self) -> None:
         _pin(self.demand)
         _expiry(self.expires_at)
+        if self.forecast is not None:
+            _pin(self.forecast)
         if type(self.offer) is not Offer:
             raise TypeError("use an owner-priced Offer")
         if type(self.leads) not in (tuple, list) or any(
@@ -72,7 +75,7 @@ class Alternative:
 
     @property
     def root(self) -> str:
-        return digest(
+        route = digest(
             [
                 "librsi.alternative/v1",
                 self.demand,
@@ -82,6 +85,9 @@ class Alternative:
                 self.downside,
             ]
         )
+        if self.forecast is None:
+            return route
+        return digest(["librsi.priced-forecast/v1", route, self.forecast])
 
 
 def _screen(demand: Demand, item: Alternative, permit: Permit, now: int) -> Offer:

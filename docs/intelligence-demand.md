@@ -233,6 +233,59 @@ as a whole. The calculation omits any learned override. Never treat the
 result as a bid, negotiating instruction or permission to accept a
 different quote. Recheck the actual new commitments in a fresh comparison.
 
+## What could a new observation change?
+
+Before commissioning a test, compare acting now with the best response
+to each **observable answer**. Supply the private model of plausible
+cases and their relative weights. The same test can pass on both a
+good method and a poor one. The recipient cannot distinguish them from
+that answer alone.
+
+```python
+from dataclasses import replace
+from librsi.intelligence.demand import Scenario, information
+
+possible = [
+    Scenario(case="fit", answer="pass", weight=3, net={"apply": 20, "pilot": 4}),
+    Scenario(case="false-positive", answer="pass", weight=1, net={"apply": -8, "pilot": 4}),
+    Scenario(case="misfit", answer="hold", weight=2, net={"apply": -18, "pilot": 4}),
+]
+value = information(need, possible, basis=digest("check-v1 and price assumptions"))
+assert (value.fixed_action, value.fixed) == ("pilot", 4)
+assert (value.informed, value.perfect, value.gain) == (10, 12, 6)
+
+lab = replace(lead, intent="commission", item="check", terms=digest("lab quote"))
+ask = Alternative(
+    demand=need.root, expires_at=180, leads=(lab,), forecast=value.root,
+    offer=Offer("ask", "research", (lab.root,), benefit=10, cost=4, delay=1),
+)
+grants.update({Check(need.root, "inspect", lab.root),
+               Check(need.root, "appraise", ask.root)})
+study = compare(need, [trial, ask], now=113, available=6, delay_price=1,
+                permit=grants.__contains__)
+assert study.choice == "ask" and study.estimates["ask"]["net"] == 5
+```
+
+Use signed integer ticks in the owner's currency for the same horizon
+and feasible actions throughout. Include downstream costs in each net
+amount. Stopping has value zero. Specify missing estimates as `None`.
+An inconclusive answer with known consequences can instead be a shared
+answer group. The returned expectations are exact fractions. A missing
+payoff withholds the estimate. The private basis binds the operation,
+prices, population and assumptions. Retain the input model alongside
+`value.root` and the quote. Pin the underlying model with `forecast` on
+the alternative. Even a change that leaves prices and averages unchanged
+then invalidates a previous appraisal. The owner checks the model and
+the conversion from ticks before approving that appraisal.
+
+Here the offer's whole expected benefit is 10. Deducting 4 for the test
+and 1 for delay leaves 5, one unit above the direct pilot. Using the
+increment of 6 as the whole benefit would subtract the alternative twice.
+The perfect-information bound of 12 assumes access to the hidden case.
+The actual test cannot provide it. Recheck feasibility, evidence, cash
+and authority for each later action. This analysis neither predicts the
+weights nor reserves money for future work.
+
 ## Request a commission
 
 Use `commission(need, menu, plan, signal, now=..., available=..., permit=...)`
