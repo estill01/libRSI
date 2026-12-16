@@ -189,7 +189,12 @@ existing local watch and the current catalog read remain separate.
    [rescan](intelligence-demand.md#notice-a-new-lead) even on first
    connection, an empty result or a change to local interests. Resolve
    the actual current revisions separately. A change hint confers no
-   rights and carries no knowledge. Use stable event IDs for retry
+   rights and carries no knowledge. For a complete history starting from
+   an empty subscription, call `batch.reconcile(after, previous, current)`
+   with the last committed cursor and both subject-to-revision maps.
+   The first cursor is `Cursor.initial(scope)`. This checks every transition
+   and the exact head against the separately authenticated inventory.
+   Use stable event IDs for retry
    deduplication. Store the accepted snapshot and `batch.head` atomically,
    conditional on the original cursor and current authority. A failed
    rescan leaves the old checkpoint intact.

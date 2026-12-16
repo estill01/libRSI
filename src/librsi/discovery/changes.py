@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import secrets
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Self
 
@@ -108,6 +108,36 @@ class Batch:
 
     head: Cursor
     events: tuple[tuple[str, Notice], ...]
+
+    def reconcile(
+        self,
+        after: Cursor,
+        previous: Mapping[str, str],
+        current: Mapping[str, str],
+    ) -> None:
+        """Check a complete transition against independently read revision handles.
+
+        Supply the same subscription's last committed cursor and authorized
+        subject-to-revision map, then a complete fresh map. Use an initial
+        cursor and empty prior map for a new subscription. A changed catalog
+        or missed transition requires a fresh read before committing either.
+        """
+        if not after.position and (previous or after.tip != digest([_REPLY, after.subscription])):
+            raise ValueError("expected an empty initial snapshot")
+        if len(previous) > after.position or len(current) > self.head.position:
+            raise ValueError("more revisions than events")
+        revisions = {_id(k): _id(v) for k, v in previous.items()}
+        cursor = after
+        for event, notice in self.events:
+            cursor = cursor.advance(notice)
+            if cursor.tip != event or revisions.get(notice.subject) != notice.before:
+                raise ValueError("change does not extend the accepted snapshot")
+            if notice.after is None:
+                del revisions[notice.subject]
+            else:
+                revisions[notice.subject] = notice.after
+        if cursor != self.head or revisions != {_id(k): _id(v) for k, v in current.items()}:
+            raise ValueError("current snapshot disagrees with the authenticated changes")
 
 
 def _query(scope: Subscription, cursor: Cursor, nonce: str, sent_at: float) -> Row:

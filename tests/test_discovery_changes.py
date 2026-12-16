@@ -193,3 +193,29 @@ def test_even_authenticated_wrong_head_gap_and_fork_are_refused():
         c.pull()
     with pytest.raises(ValueError):
         replace(THIRD, after=digest("not removed"))
+
+
+def test_reconcile_requires_consistent_cursor_prior_and_fresh_complete_map():
+    channel = Channel()
+    empty = Cursor.initial(WATCH)
+    channel.pull().reconcile(empty, {}, {})
+    channel.entries = [FIRST]
+    first = channel.pull()
+    old = {SUBJECT: FIRST.after}
+    first.reconcile(empty, {}, old)
+    channel.entries.extend([SECOND, THIRD])
+    changes = channel.pull(first.head)
+    changes.reconcile(first.head, old, {})
+    for cursor, prior, latest in (
+        (first.head, {}, {}),
+        (first.head, old, old),
+        (empty, old, {}),
+        (replace(first.head, tip=digest("fork")), old, {}),
+    ):
+        with pytest.raises(ValueError):
+            changes.reconcile(cursor, prior, latest)
+    assert old == {SUBJECT: FIRST.after}
+    with pytest.raises(ValueError):
+        channel.pull(changes.head).reconcile(changes.head, {}, old)
+    with pytest.raises(ValueError):
+        first.reconcile(replace(empty, tip=digest("other")), {}, old)
