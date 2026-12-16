@@ -123,6 +123,13 @@ def gain(action, state):
 def responses(need, t, name, price, allowed):
     # Check total worst-case cash per branch, including the test itself.
     actions = [a for a in C.ACTIONS if allowed[a] and price[a][0] + price[name][0] <= t.cash]
+    basis = digest([name, asdict(t), price, allowed])
+    if not actions:
+        # No feasible change after paying the fee. Every reply leads to stop.
+        labels = ["head", "tail"] + (["none"] if C.MODEL[name][2] else [])
+        return SimpleNamespace(
+            informed=0, responses=dict.fromkeys(labels, "stop"), root=digest(["stop-only", basis])
+        )
     rows = []
     for state, other, weight in (("head", "tail", 8 - t.tail), ("tail", "head", t.tail)):
         net = {a: gain(a, state) - price[a][0] for a in actions}
@@ -136,7 +143,7 @@ def responses(need, t, name, price, allowed):
                         net=net,
                     )
                 )
-    return information(need, rows, basis=digest([name, asdict(t), price, allowed]))
+    return information(need, rows, basis=basis)
 
 
 def forecast(t):
