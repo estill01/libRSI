@@ -103,6 +103,9 @@ lineage and recorded inputs. The host must establish authenticity,
 measurement coverage, true independence, the uncertainty method, current
 rights and applicability. A recipient still needs a new local test.
 
+For multiple sources, [combine the records](intelligence-composition.md)
+under fresh grants, detect shared cases and trace subsequent corrections.
+
 ## Add a computational check when one exists
 
 Use [the native review](intelligence-understanding.md) at capture time.

@@ -33,6 +33,10 @@ checks hypotheses and keeps the underlying observation and authority separate.
 [Record a finding](../../intelligence-production.md) with the matched observations,
 source identities, conditions, reasoning, failure and measurement uncertainty.
 An optional representation can add a separate conditional check.
+[Check a multi-source pack](../../intelligence-composition.md) for independent
+support and current rights, trace a correction to downstream decisions and
+reopen earlier reviews without consulting the issuers. An original and a
+locally measured derivative need separate approval for each destination.
 [Reproduce the metered inference controls](intelligence/metered/README.md)
 to see a synthetic publication, an adverse forecast and a recipient trial
 whose favorable fee change cannot override its quality floor.

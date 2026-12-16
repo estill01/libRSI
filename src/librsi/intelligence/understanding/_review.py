@@ -6,7 +6,16 @@ from collections.abc import Mapping
 from dataclasses import InitVar, dataclass, field
 from typing import Literal
 
-from ...exchange.contracts import Record, Release, Row, decode, fingerprint, symbol, timestamp
+from ...exchange.contracts import (
+    Record,
+    Release,
+    Row,
+    decode,
+    fingerprint,
+    nested,
+    symbol,
+    timestamp,
+)
 from ...exchange.portable import Fact, Knowledge, Publication, Receipt, evaluate, scoped
 from ...identity import FrozenMap, canonical_json, digest
 from ...records import RecordRef
@@ -159,6 +168,7 @@ class Understanding:
     kind: Kind = field(init=False)
     receipt: Receipt | scoped.Evaluation = field(init=False, repr=False)
     publication_root: str | None = field(init=False)
+    valid_until: int | None = field(init=False)
     previous: str | None = field(init=False)
     changed: tuple[str, ...] = field(init=False)
     _assessment: _Assessment = field(init=False, repr=False)
@@ -215,6 +225,7 @@ class Understanding:
             publication_root = digest(publication.to_dict())
         kind: Kind
         receipt: Receipt | scoped.Evaluation
+        deadlines: list[int] = []
         if isinstance(document, Knowledge):
             if not isinstance(observations, Mapping):
                 raise TypeError("portable graphs require local facts")
@@ -223,7 +234,15 @@ class Understanding:
             kind = "published" if publication else "attached" if document.package else "portable"
             if ledger is not None:
                 ledger.charge(evaluations=1)
-            receipt = evaluate(document, observations, release=release, now=self.now)
+            # Cache tolerance cannot extend a fact, package or replication lifetime.
+            snapshot = {key: nested(Fact, fact) for key, fact in observations.items()}
+            receipt = evaluate(document, snapshot, release=release, now=self.now)
+            deadlines.extend(f.expires_at for f in snapshot.values() if f.expires_at is not None)
+            if release is not None:
+                deadlines.append(release.package.expires_at)
+                deadlines.extend(
+                    row.expires_at for row in release.replications if row.expires_at is not None
+                )
             assessment = _portable(receipt)
         else:
             if release is not None or not isinstance(observations, scoped.Mapping):
@@ -235,6 +254,7 @@ class Understanding:
             assessment = _scoped(document, observations, receipt)
         if ledger is not None:
             ledger.check()
+        object.__setattr__(self, "valid_until", min(deadlines, default=None))
         object.__setattr__(self, "kind", kind)
         object.__setattr__(self, "receipt", receipt)
         object.__setattr__(self, "_assessment", assessment)

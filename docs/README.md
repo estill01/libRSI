@@ -132,6 +132,7 @@ or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](ser
 - [Check computational claims](intelligence-understanding.md), identify a test
   that distinguishes two hypotheses and retain contrary evidence.
 - [Save a replayable finding](intelligence-production.md) from an ordinary trial, with optional interpretation.
+- [Combine independent findings](intelligence-composition.md), check permissions and follow changes to their sources.
 
 ## Share knowledge across applications
 

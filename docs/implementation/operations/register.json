@@ -2262,9 +2262,21 @@
       ],
       "acceptance": "Identify the members and origins of each combination. Track conditional agreement, contradiction, missing premises, shared evidence, limitations and derived findings.",
       "verify": "Check reference vectors with overlapping cases and transitive ancestry. Refuse independent credit for dependent evidence and hold claims lacking a complete representation. Reject altered workload or version pins. Distinguish a matched observation from a verified implication. Retain the measurement basis. Opposing results cannot gain credit through aliases. A replay window cannot extend a premise lifetime.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Cold replay accepted measured observations without graphs. Two aliases of one trial contributed only one group. Missing premises, opposing evidence, unsupported projections, version drift and expired inputs withheld a recommendation. Identity alone cannot prove empirical independence.",
+      "evidence": [
+        "docs/intelligence-composition.md",
+        "src/librsi/intelligence/composition/_pack.py",
+        "src/librsi/intelligence/composition/_review.py",
+        "tests/test_intelligence_composition.py::test_independence_requires_distinct_ancestry_and_an_explicit_joint_claim",
+        "tests/test_intelligence_composition.py::test_counterevidence_and_incompatible_proposals_survive_a_positive_mean",
+        "tests/test_intelligence_composition.py::test_manifest_is_canonical_and_requires_exact_measured_members",
+        "tests/test_intelligence_composition.py::test_opaque_lossy_missing_and_stale_sources_never_create_applicability",
+        "tests/test_intelligence_composition.py::test_measurement_only_reuse_needs_a_matching_workload_and_explicit_evidence_basis",
+        "tests/test_intelligence_composition.py::test_version_pins_and_conflicting_results_in_one_family_cannot_inflate_support",
+        "tests/test_intelligence_composition.py::test_reuse_window_never_extends_fact_or_release_lifetime_or_ignores_package_withdrawal",
+        "tests/test_intelligence_composition.py::test_superseded_semantic_mapping_invalidates_joint_interpretation_only"
+      ]
     },
     {
       "id": "L18",
@@ -2284,9 +2296,19 @@
       ],
       "acceptance": "Keep adaptation, composition, inspection, contribution and onward disclosure under independent owner and source grants. Re-evaluate conclusions on upstream change.",
       "verify": "Deny unauthorized redistribution, stale grants and superseded parents. Check correction and withdrawal across restarts, including a derived result with two ancestors. Check each original and derivative holder at delivery, including live issuer expiry, native issuer vetoes and correction of a source case or publication. Bind the exact output, audience and purpose. Recheck after callbacks.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Fresh authority fenced originals, combined results, historic summaries and derivatives. Correction propagated through reopened descendants. Callback checks include late expiry and exact output holders. Hosts still own source authentication and atomic effects across issuers.",
+      "evidence": [
+        "docs/intelligence-composition.md",
+        "src/librsi/intelligence/composition/_rights.py",
+        "tests/test_intelligence_composition.py::test_extra_holder_consent_is_per_action_per_purpose_and_cannot_be_embedded",
+        "tests/test_intelligence_composition.py::test_derivative_needs_every_input_grant_fresh_measurements_and_own_catalog_share",
+        "tests/test_intelligence_composition.py::test_reopening_after_correction_invalidates_only_affected_descendants",
+        "tests/test_intelligence_composition.py::test_recheck_issuer_lifetime_after_other_sources_and_authority_before_returning_bytes",
+        "tests/test_intelligence_composition.py::test_original_delivery_pinned_retrieval_and_revocation_during_fetch",
+        "tests/test_intelligence_composition.py::test_derivative_release_never_ignores_output_rights_or_source_aliases",
+        "tests/test_intelligence_composition.py::test_archived_assessment_finds_affected_outputs_and_requires_new_disclosure_authority"
+      ]
     },
     {
       "id": "L19",
@@ -2309,7 +2331,7 @@
       ],
       "acceptance": "Show the independent producer, acquisition, composition, recipient trial, outcome and upstream reconsideration in the core and operating view.",
       "verify": "Compare the live and saved application view with owner evidence. Test redaction, stale and absent rights, duplicate support, incomplete projections and independent replay of versioned records. Keep the measurement basis, source groups, permission failures and trial identity visible without disclosing member bodies. Confirm that inspecting an old result never recontacts an issuer.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -2400,7 +2422,7 @@
       ],
       "acceptance": "Install public wheels in separate processes and stores. Check exchange of knowledge, issuer refresh and derivative restrictions using stable contract vectors.",
       "verify": "Rebuild from an exact revision, check installation, produce trusted digests and compare fresh consumers after the source changes. Record the public verification procedure separately from any third-party release approval. Retain a version matrix, public positive and refusal vectors and the exact procedures for checking a clean second installation. Include an unavailable issuer, changed assumptions, replays and a rejected derivative.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
