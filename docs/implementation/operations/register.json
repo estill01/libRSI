@@ -2228,9 +2228,20 @@
       ],
       "acceptance": "Carry a finding, reasoning, procedure, assumptions, contrary cases, paired measurements, uncertainty and open questions across a versioned boundary. Support voluntary enrichment. A measured result must travel without a computational engine. Preserve richer originals alongside each projection.",
       "verify": "Replay positive and negative records, require a trusted pin, separate observations from claims, implications and forecasts. Verify incomplete projections stay incomplete.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Cold replay preserved family-weighted, negative, failed and mixed results and a measurement with no graph. Optional interpretation kept the original body and declared losses. Historical computation alone does not verify an empirical claim.",
+      "evidence": [
+        "docs/intelligence-production.md",
+        "tests/test_intelligence_production.py::test_an_ordinary_native_measurement_replays_without_a_graph_provider_or_synthetic_premise",
+        "tests/test_intelligence_production.py::test_paired_family_gain_is_reproducible_and_distinct_from_hypothesis_and_return",
+        "tests/test_intelligence_production.py::test_negative_mixed_failed_and_inconclusive_outcomes_survive_replay",
+        "tests/test_intelligence_production.py::test_data_ancestry_is_bound_to_the_real_protected_panel_in_both_directions",
+        "tests/test_intelligence_production.py::test_bound_counterexamples_and_full_revision_history_are_rechecked",
+        "tests/test_intelligence_production.py::test_decimal_ties_do_not_manufacture_evidence_at_the_uncertainty_margin",
+        "tests/test_intelligence_production.py::test_later_comparisons_retain_both_label_and_hash_aliases_of_the_same_evidence",
+        "tests/test_intelligence_production_representation.py::test_enrichment_is_reversible_and_the_native_subset_retains_every_loss",
+        "tests/test_intelligence_production_representation.py::test_withdrawal_before_dispatch_during_dispatch_and_on_read"
+      ]
     },
     {
       "id": "L17",
@@ -2251,7 +2262,7 @@
       ],
       "acceptance": "Identify the members and origins of each combination. Track conditional agreement, contradiction, missing premises, shared evidence, limitations and derived findings.",
       "verify": "Check reference vectors with overlapping cases and transitive ancestry. Refuse independent credit for dependent evidence and hold claims lacking a complete representation.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

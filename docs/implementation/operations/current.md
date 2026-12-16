@@ -27,6 +27,9 @@ use the worker queue and an independent local judge.
 [Source selection](../../intelligence-selection.md) compares routes with
 stopping and can consult a qualified research policy. [Conditional review](../../intelligence-understanding.md)
 checks hypotheses and keeps the underlying observation and authority separate.
+[Record a finding](../../intelligence-production.md) with the matched observations,
+source identities, conditions, reasoning, failure and measurement uncertainty.
+An optional representation can add a separate conditional check.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled
