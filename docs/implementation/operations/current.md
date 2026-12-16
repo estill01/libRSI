@@ -57,7 +57,8 @@ after one upstream grant changes while direct access remains.
 The [operator worksheet](intelligence/qualification/operators.md)
 describes the independent evidence still required for L14 and L15.
 
-For opportunities discovered before a product is known, follow the
+For opportunities discovered before a product is known, [derive a private
+need and rescan incoming leads](../../intelligence-demand.md). Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from

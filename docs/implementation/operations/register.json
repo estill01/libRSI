@@ -2537,9 +2537,14 @@
       ],
       "acceptance": "Tie a request to a recipient, purpose, objective, baseline, target revision, desired change, horizon and explicit evidence. Support deliberate exploration without fabricating a measured shortfall.",
       "verify": "Use measured activity, observed outcomes and explicit requests. Exercise both directions, guard violations, missing support, a met objective and private data isolation.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "Equal-group development measures and per-use activity distinguished repair, unresolved demand, explicit exploration, shortfall and an adequate baseline.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "src/librsi/intelligence/demand/_needs.py",
+        "tests/test_intelligence_demand.py::test_gap_uses_equal_group_weights_and_exact_objective",
+        "tests/test_intelligence_demand.py::test_ranked_activity_is_measured_per_outer_use_not_inferred_savings"
+      ]
     },
     {
       "id": "M2",
@@ -2556,9 +2561,13 @@
       ],
       "acceptance": "Separate a voluntary, narrow projection from private requirements. Consider new and existing metadata, including an initial miss, without acquiring restricted knowledge or disclosing objectives by default.",
       "verify": "Check empty searches, first matches, corrections, removal, repeat snapshots, changing rights, broad discovery, expiry, denial and rejoining across isolated recipients.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A local full rescan found the first eligible lead, suppressed duplicates and lost stale access. Only separately approved metadata was projected.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_leads.py",
+        "tests/test_intelligence_demand.py::test_interest_is_a_separately_authorized_projection_without_private_commitments",
+        "tests/test_intelligence_demand.py::test_first_match_correction_and_loss_recompute_against_a_full_snapshot"
+      ]
     },
     {
       "id": "M3",
