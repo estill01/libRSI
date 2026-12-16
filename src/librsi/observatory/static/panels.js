@@ -157,7 +157,7 @@ const panelView = (() => {
     );
   }
   function details(event) {
-    if (!known(event)) return "";
+    if (!known(event)) return economicsView.details(event);
     const d = event.evidence;
     const line = (lo, hi) =>
       [lo, hi].map((v) => (v == null ? "Unavailable" : exact(v))).join(" to ");
@@ -212,14 +212,26 @@ const panelView = (() => {
   }
 
   function read(r) {
-    const events = r.events.filter(known);
+    const events = r.events.filter((e) => known(e) || economicsView.known(e));
     if (!events.length) return null;
     const latest = events.at(-1);
     const d = latest.evidence;
-    const primary = d.criteria.find((c) => c.primary);
-    const failed = d.criteria.filter((c) => c.hard_failed);
+    const pilot = economicsView.known(latest);
+    const pilots = events.filter(economicsView.known);
+    const primary = !pilot && d.criteria.find((c) => c.primary);
+    const failed = !pilot && d.criteria.filter((c) => c.hard_failed);
+    const render = (e) => (economicsView.known(e) ? economicsView.panel(e) : panel(e));
     const row = (e) => {
       const item = e.evidence;
+      if (economicsView.known(e))
+        return trace.item(
+          e,
+          item.panel,
+          trace.count(item.streams, "history", "histories") +
+            " · " +
+            trace.count(item.total_jobs, "job"),
+          tag(e.disposition, item.supported ? "green" : "orange"),
+        );
       return trace.item(
         e,
         item.panel,
@@ -229,42 +241,53 @@ const panelView = (() => {
     };
     const last = r.events.at(-1);
     return {
-      facts:
-        trace.fact("Comparisons", trace.num(events.length), "In this history") +
-        trace.fact("Latest check", cap(d.status), cap(d.stage)) +
-        trace.fact(
-          "Primary gain",
-          effectText(primary, d.active ? primary.increment : primary.gain),
-          "vs " + (d.active || d.reference),
-        ) +
-        trace.fact(
-          "Failed rules",
-          trace.num(failed.length),
-          trace.count(d.criteria.length, "criterion", "criteria") + " in latest check",
-        ),
+      facts: pilot
+        ? economicsView.facts(d)
+        : trace.fact("Comparisons", trace.num(events.length), "In this history") +
+          trace.fact("Latest check", cap(d.status), cap(d.stage)) +
+          trace.fact(
+            "Primary gain",
+            effectText(primary, d.active ? primary.increment : primary.gain),
+            "vs " + (d.active || d.reference),
+          ) +
+          trace.fact(
+            "Failed rules",
+            trace.num(failed.length),
+            trace.count(d.criteria.length, "criterion", "criteria") + " in latest check",
+          ),
       caution: !r.outcome
         ? last.limitation || "A panel result alone grants no authority to change the application."
         : "",
-      main: panel(latest),
+      main: render(latest),
       side: trace.card(
         "Evidence in order",
         "layers",
         trace.table("panel steps", events, row, trace.rows, latest) +
-          `<small>${esc(obj(preferences, d.preference, "See measurement policy"))}. The host supplies the cases and decides how to act.</small>`,
+          `<small>${pilot ? "Pilot support applies only to the observed horizon" : esc(obj(preferences, d.preference, "See measurement policy"))}. The host supplies the cases and decides how to act.</small>`,
       ),
       get measure() {
         return (
           trace.table(
             "panels",
             events,
-            panel,
+            render,
             (items) => `<div class="pairedPanels">${items.join("")}</div>`,
             latest,
           ) + (measurements(r).length ? chart(r) : "")
         );
       },
       get cost() {
-        return Object.keys(r.usage).length ? chart(r, true) : "";
+        return (
+          (pilots.length
+            ? trace.table(
+                "pilot costs",
+                pilots,
+                economicsView.bills,
+                (items) => items.join(""),
+                pilots.at(-1),
+              )
+            : "") + (Object.keys(r.usage).length ? chart(r, true) : "")
+        );
       },
     };
   }

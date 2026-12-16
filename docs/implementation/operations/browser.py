@@ -2181,6 +2181,133 @@ def interrupted(page: Page, binary: Path, home: Path, folder: Path) -> None:
     assert before == snapshot(path)
 
 
+def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    from .recursion.packet_pilot import sample
+
+    program = home / "inspect_pilot.py"
+    program.write_bytes((ROOT / "examples/reuse_observer.py").read_bytes())
+    low_cost = [
+        dict(
+            terms=dict(
+                panel="Fixed test observations",
+                unit="credits",
+                valuation="Illustrative scores at one credit per call.",
+                scope="one-test",
+                price=1,
+                assignments={k: [k] for k in ("left", "right", "middle")},
+            ),
+            outcomes=[
+                dict(scope="one-test", stream=s, arm=a, changes={s: v}, evaluations=n, setup=setup)
+                for s in ("left", "right", "middle")
+                for a, v, n, setup in (
+                    ("recursive", 10, 2, 1),
+                    ("original", 1, 1, 0),
+                    ("reinvest", 4, 2, 0),
+                )
+            ],
+        )
+    ]
+    for label, panels, expected in (("packets", sample(), "hold"), ("fixed", low_cost, "review")):
+        path = home / label
+        inp = path.with_suffix(".json")
+        inp.write_text(json.dumps(panels))
+
+        def client(*flags, path=path, inp=inp):
+            return json.loads(
+                subprocess.check_output(
+                    [
+                        str(binary.with_name("python")),
+                        "-IB",
+                        str(program),
+                        "--workspace",
+                        str(path),
+                        "--receipts",
+                        str(inp),
+                        *flags,
+                    ],
+                    cwd=home,
+                    text=True,
+                    env={
+                        "HOME": str(home),
+                        "PATH": os.defpath,
+                        "LC_ALL": "C.UTF-8",
+                        "OPENBLAS_NUM_THREADS": "1",
+                    },
+                )
+            )
+
+        result = client()
+        assert result["decision"] == expected
+        before = snapshot(path)
+        assert client("--verify") == dict(result, verified=True)
+        with serve(binary, home, "--workspace", str(path), "--read-only") as url:
+            route = "run/" + result["id"]
+            resize(page, 1400)
+            visit(page, url, route)
+            hero = page.locator(".traceHero")
+            decision = page.locator(".comparisonPanel")
+            if label == "packets":
+                expect(hero).to_contain_text("Keep the current approach")
+                expect(decision).to_contain_text("48 protected losses")
+                expect(decision.locator(".forestRow")).to_have_count(4)
+                raw = decision.locator(".forestRow").last
+                expect(raw).to_contain_text("Send raw bytes")
+                raw.locator("summary").focus()
+                page.keyboard.press("Enter")
+                expect(raw).to_contain_text("Higher charges")
+                expect(raw).to_contain_text("0 / 0 / 12")
+                shot(page, folder, "pilot-limits")
+                click(page, "Measurements")
+                expect(decision).to_have_count(2)
+                expect(decision.first).to_contain_text("Counter packets")
+                expect(decision.last).to_contain_text("Uncorrelated")
+                resize(page, 360)
+                decision.last.locator(".sensitivity summary").click()
+                expect(decision.last).to_contain_text(
+                    "Even free learning misses the target against Send raw bytes"
+                )
+                shot(page, folder, "pilot-sensitivity")
+                click(page, "Inspect pilot · 4")
+                proof = page.locator("dialog")
+                expect(proof).to_contain_text("verify_reuse")
+                expect(proof).to_contain_text("Matched histories12")
+                shot(page, folder, "pilot-terms")
+                page.keyboard.press("Escape")
+                click(page, "Costs & models")
+                expect(page.locator(".budget")).to_contain_text("2 / 2")
+                expect(page.locator("#traceDetail")).to_contain_text("Of which setup48")
+                shot(page, folder, "pilot-bills")
+                data, report = exports(page)
+                assert data["revision"] == result["revision"] and data["usage"] == dict(
+                    assessments=2, evaluations=0, model_calls=0
+                )
+                assert "violations 48" in report and "pilot bills" in report.lower()
+                assert "device-" not in json.dumps(data) and "channel-" not in report
+                visit(page, url, route + "?at=3")
+                expect(hero).to_contain_text("Counter packets")
+                expect(page.locator("main")).not_to_contain_text("Uncorrelated bytes")
+                early, text = exports(page, "Export through step 3")
+                assert early["usage"]["assessments"] == 1 and early["outcome"] is None
+                assert "Uncorrelated bytes" not in text and "violations 48" not in text
+                assert data["events"][3]["evidence"]["evidence_root"] not in json.dumps(early)
+            else:
+                expect(hero).to_contain_text("Review the bounded pilot")
+                expect(decision).to_contain_text("Supported for this horizon")
+                expect(decision).to_contain_text("checks the mean only")
+                expect(decision.locator(".forestRow.win")).to_have_count(3)
+                shot(page, folder, "pilot-supported")
+                resize(page, 360)
+                click(page, "Inspect pilot · 3")
+                expect(page.locator("dialog")).to_contain_text("Mean only")
+                page.keyboard.press("Escape")
+                data, report = exports(page)
+                assert data["outcome"]["active"] == "No change" and "supported yes" in report
+        assert before == snapshot(path)
+    print(
+        "Verified retained host pilots, price limits, protected veto, scoped exports and support without deployment"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2205,6 +2332,7 @@ def main() -> None:
             "comparisons",
             "observations",
             "panels",
+            "economics",
             "downloads",
             "controls",
             "branches",
@@ -2238,6 +2366,7 @@ def main() -> None:
                 comparisons,
                 observations,
                 panels,
+                economics,
                 downloads,
                 controls,
                 branches,

@@ -149,6 +149,16 @@ This diagnostic has no uncertainty interval and grants no authority.
 The [cache study](https://github.com/estill01/libRSI/tree/main/docs/implementation/operations/recursion#can-cheaper-computation-close-the-gap)
 shows how to check it against raw observations.
 
+## Inspect a pilot in Observatory
+
+Use `librsi.observatory.record_reuse` inside a host investigation to
+assess the same rows and publish approved names and aggregate bills.
+`verify_reuse` recomputes the public event from your private records.
+[Walk through a measured packet example](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/recursion/application.md)
+or supply your own file to [the consumer](../examples/reuse_observer.py).
+The consumer separately reports its assessment count and the original
+pilot costs. It opens no network connection.
+
 ## Let a direct rule return unused calls
 
 Use `capped_controls` for a direct rule that can finish early. Freeze its

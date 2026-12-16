@@ -38,6 +38,25 @@ const trace = (() => {
   const rows = (items) => `<div class="traceRows">${items.filter(Boolean).join("")}</div>`;
   const line = (title, note = "", extra = "") => `<div class="between traceLine">
     <span class="grow"><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ""}</span>${extra}</div>`;
+  function interval(estimate, threshold, lo, hi) {
+    const { mean, lower, upper } = estimate;
+    // Values outside the plotting range stay in the text and exact export.
+    if (
+      ![mean, lower, upper, threshold, lo, hi, hi - lo].every(Number.isFinite) ||
+      hi <= lo ||
+      lower > mean ||
+      upper < mean
+    )
+      return "<small>See values</small>";
+    const x = (value) => 6 + 288 * ((value - lo) / (hi - lo));
+    return `<svg viewBox="0 0 300 30" aria-hidden="true">
+          <path class="range" d="M6 15H294"/>
+          <path class="zero" d="M${x(0)} 1V29"/>
+          <path class="floor" d="M${x(threshold)} 1V29"/>
+          <path class="interval" d="M${x(lower)} 15H${x(upper)}"/>
+          <circle cx="${x(mean)}" cy="15" r="5"/>
+        </svg>`;
+  }
   // Use this only for known, bounded counts on a common denominator.
   function bar(label, value, maximum, kind = "") {
     if (
@@ -257,6 +276,7 @@ const trace = (() => {
     signed,
     meters,
     bar,
+    interval,
     state,
     pairs,
     line,

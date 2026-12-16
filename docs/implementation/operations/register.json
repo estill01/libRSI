@@ -658,9 +658,17 @@
       ],
       "acceptance": "Give an ordinary application the same decision evidence as a demo for recursive versus direct alternatives. Distinguish paid, hypothetical and unmeasured quantities. Preserve protected case IDs, declared valuation, price stress and uncertainty. No proposal dispatch or live changes.",
       "verify": "Replay an application receipt with independent arithmetic. Reject changed inputs, prices and labels. Inspect hold, support and protected vetoes, normal and last-visible prefixes, keyboard and two widths in the installed UI.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Six focused checks and two browser widths. The learned encoder saved 777.292 bytes per generated counter packet over extra direct work, yet lost 2 against a fixed rule after illustrative setup prices. All 48 shifted packets expanded. Earlier exports and read-only restart preserved the correct scope. A separate favorable fixture only requested review.",
+      "evidence": [
+        "src/librsi/observatory/reuse.py",
+        "examples/reuse_observer.py",
+        "docs/implementation/operations/recursion/application.md",
+        "src/librsi/observatory/static/economics.js",
+        "tests/test_observe_economics.py::test_generated_packets_preserve_the_pilots_after_restart_and_in_prefixes",
+        "tests/test_observe_economics.py::test_matched_charges_and_exact_held_controls_are_public_but_identities_stay_local",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "D1",

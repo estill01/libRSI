@@ -82,7 +82,6 @@ const comparisonView = (() => {
     });
     const hi = Math.max(...bounds, threshold + 1),
       lo = Math.min(...bounds, -1);
-    const x = (value) => 6 + (288 * (value - lo)) / (hi - lo);
     const rows = controls
       .map((key) => {
         const c = d.contrasts[key][cost],
@@ -94,13 +93,7 @@ const comparisonView = (() => {
         const altNet = key === "unchanged" ? 0 : alt[plan];
         return `<details class="forestRow ${role}">
         <summary><span><b>${esc(names[key])}</b><small>${fmt(alt?.calls ?? 0)} evaluations · ${display(altNet)} net</small></span>
-        <svg viewBox="0 0 300 30" aria-hidden="true">
-          <path class="range" d="M6 15H294"/>
-          <path class="zero" d="M${x(0)} 1V29"/>
-          <path class="floor" d="M${x(threshold)} 1V29"/>
-          <path class="interval" d="M${x(c.lower)} 15H${x(c.upper)}"/>
-          <circle cx="${x(diff)}" cy="15" r="5"/>
-        </svg>
+        ${trace.interval(c, threshold, lo, hi)}
         <span class="forestScore"><b>${sign(diff)}</b> · ${verdict}<small>${display(c.lower)} to ${display(c.upper)}</small></span>${ico("right")}</summary>
         <div class="studySplit">
           <div class="stack"><h4>Learning vs this alternative</h4>

@@ -96,7 +96,7 @@ include = ["librsi*"]
 [tool.setuptools.package-data]
 librsi = ["README.md", "py.typed", "conformance/*.json", "providers/*.json"]
 "librsi.exchange" = ["static/index.html", "static/app.css", "static/app.js"]
-"librsi.observatory" = ["static/index.html", "static/network.js", "static/models.js", "static/workspace.js", "static/reuse.json", "static/lessons.js", "static/retrieval.json", "static/studies.js", "static/trace.js", "static/learning.js", "static/controllers.js", "static/runtime.js", "static/trials.js", "static/followup.js", "static/project.js", "static/workers.js", "static/workers.json", "static/targets.js", "static/contrasts.js", "static/panels.js", "static/history.js", "static/goals.js", "static/app.css", "static/app.js", "static/example.json"]
+"librsi.observatory" = ["static/index.html", "static/network.js", "static/models.js", "static/workspace.js", "static/reuse.json", "static/lessons.js", "static/retrieval.json", "static/studies.js", "static/trace.js", "static/learning.js", "static/controllers.js", "static/runtime.js", "static/trials.js", "static/followup.js", "static/project.js", "static/workers.js", "static/workers.json", "static/targets.js", "static/contrasts.js", "static/panels.js", "static/economics.js", "static/history.js", "static/goals.js", "static/app.css", "static/app.js", "static/example.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

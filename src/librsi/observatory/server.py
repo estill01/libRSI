@@ -41,6 +41,7 @@ ASSETS = {
     "targets.js": "text/javascript",
     "contrasts.js": "text/javascript",
     "panels.js": "text/javascript",
+    "economics.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",
