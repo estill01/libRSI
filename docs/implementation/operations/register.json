@@ -1920,12 +1920,19 @@
       ],
       "acceptance": "Pass selected reasoning and retrieval into existing applications and compare outcomes locally. Support a host that operates without a provider and one that requires a verifier.",
       "verify": "Exercise native proposals, interpretation and revision, inquiry, delegated work, bounded fallback and independent result checks through public interfaces.",
-      "state": "active",
-      "effect": "All nine structured tasks retained the host's request lineage. A scoped model session reported its charge once. Inquiry and commissioned work still need integration checks.",
+      "state": "checked",
+      "effect": "Nine structured stages retained host lineage. A native session used a measured reference once and declined an ineffective one. An isolated worker answered a bounded question, and a local holdout rejected the fitted forecast. Credentials and service enforcement stay with each host.",
       "evidence": [
         "docs/intelligence-adapters.md",
         "tests/test_intelligence_adapters.py::test_all_structured_stages_rebind_to_the_owner_only_after_validation",
-        "tests/test_intelligence_adapters.py::test_native_connections_charge_one_real_session_to_one_request"
+        "tests/test_intelligence_adapters.py::test_native_connections_charge_one_real_session_to_one_request",
+        "docs/intelligence-inquiry.md",
+        "docs/intelligence-delegation.md",
+        "tests/test_intelligence_inquiry.py::test_session_acquires_once_and_independently_checks_the_handle",
+        "tests/test_intelligence_inquiry.py::test_unbound_reply_preserves_full_hold_until_validated_after_restart",
+        "tests/test_intelligence_delegation.py::test_independent_process_uses_the_worker_protocol_without_the_queue",
+        "tests/test_intelligence_delegation.py::test_worker_proposal_is_bound_once_and_can_lose_local_comparison",
+        "tests/test_intelligence_delegation.py::test_no_implicit_retry_after_ambiguous_worker_delivery"
       ]
     },
     {

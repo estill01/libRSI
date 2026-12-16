@@ -123,6 +123,8 @@ or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](ser
 
 - [Try a governed consultation](intelligence.md) and [trace the decision](observatory-intelligence.md).
 - [Connect an existing reasoning backend](intelligence-adapters.md) with a scoped request.
+- [Look up a reference in Discovery](intelligence-inquiry.md) or
+  [commission a bounded experiment](intelligence-delegation.md).
 - [Compare sources after costs](intelligence-selection.md), learn from outcomes
   and qualify the next selection policy.
 - [Request structured advice](intelligence-contracts.md) or

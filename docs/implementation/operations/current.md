@@ -20,7 +20,9 @@ advice and [request review](../../intelligence-opportunities.md) for locally
 approved experiments. An incoming request cannot set prices or grant access.
 [Structured adapters](../../intelligence-adapters.md) feed an ordinary reasoning
 workflow. [Inspect the live and recorded charges](../../observatory-intelligence.md)
-alongside the host's later decisions.
+alongside the host's later decisions. [Native inquiries](../../intelligence-inquiry.md)
+settle on the session budget. [Delegated experiments](../../intelligence-delegation.md)
+use the worker queue and an independent local judge.
 [Source selection](../../intelligence-selection.md) compares routes with
 stopping and can consult a qualified research policy. [Conditional review](../../intelligence-understanding.md)
 checks hypotheses and keeps the underlying observation and authority separate.
