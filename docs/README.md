@@ -136,6 +136,7 @@ or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](ser
 ## Share knowledge across applications
 
 [Record a discovery](discovery.md) for reuse in your application.
+[Refresh grants from another installation](discovery-issuer.md) when using someone else's findings.
 [Exchange](exchange.md) lets another application check a finding against
 its own objective, inputs, and alternatives. Start with the
 [two-application walkthrough](observatory-network.md).

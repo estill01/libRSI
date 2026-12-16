@@ -17,6 +17,7 @@ from ._comparison import compare, preflight
 from ._journal import Data, Journal, Row, context, pins
 from ._policy import Episode
 from ._principles import Finding, Principle, Template, _components, infer
+from .issuer import LiveIssuer
 from .lineage import research_key, source_fingerprints
 from .records import Discovery, label, labels, number, subset
 
@@ -37,6 +38,19 @@ _MANIFEST = "discovery.manifest.v1"
 # Keep a bounded prefix so scans larger than the cache still benefit.
 _SCREEN_ROWS = 2048
 _SCREEN_BYTES = 4 * 1024 * 1024
+
+
+def _manifest(source: str, destination: str, rows: Sequence[Finding]) -> str:
+    if not rows:
+        raise ValueError("empty manifest")
+    return canonical_json(
+        dict(
+            schema=_MANIFEST,
+            source=source,
+            destination=destination,
+            records=[item.to_dict() for item in rows],
+        )
+    )
 
 
 def _eligible(
@@ -98,11 +112,19 @@ class Catalog(Journal):
         *,
         profile: str,
         clock: Callable[[], float] = time.time,
-        owners: Sequence[Catalog] = (),
+        owners: Sequence[Catalog | LiveIssuer] = (),
     ) -> None:
         super().__init__(path, profile=profile, clock=clock)
-        self._owners = {o.profile: o for o in owners}
+        self._owners = {self._authority(o): o for o in owners}
         self._screen_cache: dict[str, Finding] = {}
+
+    @staticmethod
+    def _authority(owner: Catalog | LiveIssuer) -> tuple[str, str | None]:
+        if isinstance(owner, LiveIssuer):
+            return owner.profile, owner.grant.root
+        if not isinstance(owner, Catalog):
+            raise TypeError("supply a catalog or authenticated live issuer")
+        return owner.profile, None
 
     def close(self) -> None:
         with self._lock:
@@ -236,6 +258,7 @@ class Catalog(Journal):
         sharing: str | None = None,
         retiring: str | None = None,
         screening: bool = False,
+        unavailable: set[str] | None = None,
     ) -> tuple[dict[str, Finding], dict[str, Finding]]:
         """Return the source graph and eligible subset from the same snapshot.
 
@@ -250,19 +273,32 @@ class Catalog(Journal):
             if retiring is not None:
                 withdrawn.add(retiring)
             revoked = self._rows(db, "revocations") if sharing else {}
-        # Check each trusted issuer once per operation, outside our own
-        # transaction. Never cache authorizations between reads. Preserve
-        # the recipient's import order even when issuers are interleaved.
-        requested: dict[str, list[str]] = defaultdict(list)
+        # Check each authority once per operation, outside our own transaction.
+        # Separate grants remain independent even when the issuer is the same.
+        # A plain catalog cannot stand in for an imported authenticated scope.
+        requested: dict[tuple[str, str | None], list[str]] = defaultdict(list)
         authorized: dict[str, Finding] = {}
         if sharing is None:
             for key, ref in imports.items():
                 if key not in withdrawn:
-                    requested[ref["source"]].append(key)
-            for issuer, keys in requested.items():
-                owner = self._owners.get(issuer)
-                if owner is not None:
-                    authorized.update(owner._shared(keys, self.profile, strict=False))
+                    requested[(ref["source"], ref.get("grant"))].append(key)
+            for authority, keys in requested.items():
+                owner = self._owners.get(authority)
+                if owner is None:
+                    if unavailable is not None:
+                        unavailable.update(keys)
+                    continue
+                if isinstance(owner, LiveIssuer) and self._now() >= owner.grant.expires_at:
+                    continue
+                try:
+                    current = owner.admitted(keys, destination=self.profile)
+                except PermissionError:
+                    if not isinstance(owner, LiveIssuer):
+                        raise
+                    if unavailable is not None:
+                        unavailable.update(keys)
+                    continue
+                authorized.update((row.root, row) for row in current)
 
         now = self._now()
         invalid: set[str] = set()
@@ -284,10 +320,13 @@ class Catalog(Journal):
         blocked = set()
         for name, ref in imports.items():
             shared = authorized.get(name)
-            if shared is not None:
+            if shared is not None and now < ref.get("grant_expires_at", math.inf):
                 if digest(shared.to_dict()) != ref["finding"]:
-                    raise ValueError("imported observation changed")
-                if shared.expires_at is not None and now < shared.expires_at:
+                    # An authenticated issuer can replace its catalog, but
+                    # changed provenance never replaces a pinned recipient copy.
+                    if "grant" not in ref:
+                        raise ValueError("imported observation changed")
+                elif shared.expires_at is not None and now < shared.expires_at:
                     entries[name] = shared
                     continue
             # Even an unavailable issuer leaves identity fingerprints. Match
@@ -295,6 +334,16 @@ class Catalog(Journal):
             blocked.add(digest(name))
             blocked.update(ref["fingerprints"])
 
+        if blocked:
+            # A local wrapper can preserve an imported run alias even if it
+            # omits an explicit parent. Do not revoke an issuer's own live
+            # source just because its ID occurs in a withdrawn derivative.
+            invalid.update(
+                key
+                for key, row in entries.items()
+                if row.discovery.context == self.profile
+                and not blocked.isdisjoint(source_fingerprints(research_key(row.discovery.run_id)))
+            )
         return entries, _eligible(entries, invalid, blocked, sharing=sharing is not None)
 
     def history(self, *, historical: bool = False) -> tuple[Finding, ...]:
@@ -495,6 +544,10 @@ class Catalog(Journal):
                 raise ValueError("require independent discovery findings")
         return selected
 
+    def admitted(self, roots: Sequence[str], *, destination: str) -> tuple[Finding, ...]:
+        """Return the currently curated and authorized subset in one snapshot."""
+        return tuple(self._shared(labels(roots), label(destination), strict=False).values())
+
     def shared(
         self, roots: Sequence[str], *, destination: str, require_independent: bool = False
     ) -> tuple[Finding, ...]:
@@ -515,17 +568,20 @@ class Catalog(Journal):
         )
 
     def export(self, roots: Sequence[str], *, destination: str) -> str:
-        selected = [row.to_dict() for row in self.shared(roots, destination=destination)]
-        if not selected:
-            raise ValueError("empty manifest")
-        return canonical_json(
-            dict(schema=_MANIFEST, source=self.profile, destination=destination, records=selected)
-        )
+        return _manifest(self.profile, destination, self.shared(roots, destination=destination))
 
-    def import_bundle(self, text: str, *, owner: Catalog, expected_digest: str) -> tuple[str, ...]:
+    def import_bundle(
+        self, text: str, *, owner: Catalog | LiveIssuer, expected_digest: str
+    ) -> tuple[str, ...]:
         """Verify both an out-of-band commitment and a current grant from the trusted issuer."""
         if digest(text) != expected_digest:
             raise ValueError("archive digest mismatch")
+        authority = self._authority(owner)
+        scope: Row = {}
+        if isinstance(owner, LiveIssuer):
+            if owner.grant.destination != self.profile or self._now() >= owner.grant.expires_at:
+                raise PermissionError("incorrect destination or expired grant")
+            scope = dict(grant=owner.grant.root, grant_expires_at=owner.grant.expires_at)
         body = json.loads(text)
         if (
             body["destination"] != self.profile
@@ -542,7 +598,9 @@ class Catalog(Journal):
             for item in items:
                 if not prior.isdisjoint(map(research_key, item.ids)):
                     raise ValueError("protected observation cannot be imported")
-                if item.expires_at is None or self._now() >= item.expires_at:
+                if item.expires_at is None or self._now() >= min(
+                    item.expires_at, scope.get("grant_expires_at", math.inf)
+                ):
                     raise PermissionError("expired share")
                 self._append(
                     db,
@@ -552,9 +610,10 @@ class Catalog(Journal):
                         source=owner.profile,
                         finding=digest(item.to_dict()),
                         fingerprints=sorted(digest(k) for k in item.ids),
+                        **scope,
                     ),
                 )
-        self._owners[owner.profile] = owner
+        self._owners[authority] = owner
         return roots
 
     def _valid(
@@ -671,12 +730,15 @@ class Catalog(Journal):
             if restriction is None:
                 # Check current local and issuer permissions, including ancestry.
                 # No journal transaction spans a host call.
+                unavailable: set[str] = set()
                 try:
-                    _, readable = self._snapshot(screening=True)
+                    _, readable = self._snapshot(screening=True, unavailable=unavailable)
                 except Exception:
                     restriction = "source_unavailable"
                     raise
-                if not sources.issubset(readable):
+                if not sources.isdisjoint(unavailable):
+                    restriction = "source_unavailable"
+                elif not sources.issubset(readable):
                     restriction = "withdrawn_during_assessment"
             if restriction is not None:
                 # compare accounts for every quoted slot, including missing scores.

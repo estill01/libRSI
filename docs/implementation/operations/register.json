@@ -2332,9 +2332,19 @@
       ],
       "acceptance": "Support a separately installed issuer with a public authenticated snapshot. Bind origin, recipient, purpose, exact roots, ancestry, revision, expiry and freshness to each request.",
       "verify": "Check new challenges, changed recipient or grant, replay, issuer disconnection, revoked share and parent withdrawal after restart. Refuse onward sharing. Preserve unrelated grants.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Fresh signed queries survived a process boundary. Replays, a wrong destination, an unavailable issuer and withdrawn ancestry withheld affected findings on reopen. Independent grants remained usable. Separate installed environments are tracked under L22.",
+      "evidence": [
+        "docs/discovery-issuer.md",
+        "tests/test_discovery_issuer.py::test_live_screen_uses_one_snapshot_and_keeps_local_vetoes",
+        "tests/test_discovery_issuer.py::test_restart_cannot_substitute_scope_or_legacy_catalog",
+        "tests/test_discovery_issuer.py::test_no_onward_sharing_through_aliases_or_incidental_copy",
+        "tests/test_discovery_issuer.py::test_every_use_authenticates_exact_challenge_and_records",
+        "tests/test_discovery_issuer.py::test_fresh_interpreter_can_issue_from_an_independently_opened_catalog",
+        "tests/test_discovery_issuer.py::test_canonical_empty_snapshot_vector",
+        "tests/test_discovery_issuer.py::test_partial_grant_cannot_authorize_atomic_import_or_suppress_surviving_parent",
+        "tests/test_discovery_issuer.py::test_live_transfer_stops_before_second_callback_but_preserves_quoted_bill"
+      ]
     },
     {
       "id": "L21",
@@ -2356,9 +2366,16 @@
       ],
       "acceptance": "Bind a hypothesis, procedure, distinguishing observation or proposed design to a local trial. Preserve the owner's objective, permissions and independent alternatives.",
       "verify": "Exercise all four proposal forms. Check exact pins, host ranking and withdrawal. Measure a proposal through an established local workflow and retain the result.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "All four suggestion forms reached local checks. Host selection, refusal, independent controls and evidence links survived a native trial. The caller supplies issuer authentication and semantic mapping.",
+      "evidence": [
+        "docs/intelligence-opportunities.md",
+        "tests/test_intelligence_suggestions.py::test_independent_parser_can_pin_exact_bytes_and_reject_unknown_authority",
+        "tests/test_intelligence_suggestions.py::test_one_native_proposal_and_all_input_roots_reach_an_independent_trial",
+        "tests/test_intelligence_suggestions.py::test_distinguishing_observation_requires_conflicting_predictions_and_local_data",
+        "tests/test_intelligence_suggestions.py::test_content_cannot_set_criteria_or_self_approve_and_negative_evidence_is_retained",
+        "tests/test_intelligence_suggestions.py::test_alternative_or_revoked_work_cannot_borrow_another_completed_measurement"
+      ]
     },
     {
       "id": "L22",

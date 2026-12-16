@@ -90,13 +90,13 @@ def test_exchange_batch_issuer_scans_recheck_and_restart(tmp_path: Path) -> None
         items = [_put(a, f"a-{i}") for i in range(5)]
         other = _put(b, "b-0")
         with Catalog(path, profile="recipient", clock=lambda: 1) as reader:
-            with patch.object(a, "_rows", wraps=a._rows) as scans:
+            with patch.object(a, "_read_stream", wraps=a._read_stream) as scans:
                 first = _send(a, reader, *items[:4])
                 # One export and one live issuer check at import, independent of batch size.
                 assert sum(call.args[1] == "catalog" for call in scans.call_args_list) == 2
             middle = _send(b, reader, other)
             last = _send(a, reader, items[4])
-            with patch.object(a, "_rows", wraps=a._rows) as scans:
+            with patch.object(a, "_read_stream", wraps=a._read_stream) as scans:
                 assert tuple(row.root for row in reader.history()) == first + middle + last
                 assert sum(call.args[1] == "catalog" for call in scans.call_args_list) == 1
             child = _put(reader, "derivative", lineage=("a-0",), share_with=("third",))
@@ -329,7 +329,7 @@ def test_independent_manifest_tracks_unselected_connections_in_one_scan() -> Non
         for pair in ([first.root, last.root], [sibling.root, last.root]):
             assert len(owner.shared(pair, destination="recipient")) == 2
             with (
-                patch.object(owner, "_rows", wraps=owner._rows) as scans,
+                patch.object(owner, "_read_stream", wraps=owner._read_stream) as scans,
                 pytest.raises(ValueError, match="independent"),
             ):
                 owner.shared(pair, destination="recipient", require_independent=True)

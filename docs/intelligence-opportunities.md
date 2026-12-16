@@ -7,6 +7,9 @@ has a useful experiment queued. Which comparison is worth running?
 your prepared trials to the [ordinary activity ranking](activity.md#choose-one-trial-by-expected-value).
 You choose the data, scorer, price, protected criteria and permitted
 operations. You can ignore every request and keep the local options.
+If the sender provides a hypothesis, procedure, distinguishing observation
+or proposed experiment, [bind the complete suggestion](#bind-a-computational-suggestion)
+to the request before approving it.
 
 ## Run a local comparison
 
@@ -144,3 +147,117 @@ new decision before retrying. Retain the consumed ticket and submission ID
 across restarts to avoid duplicate work. The owner controls replay.
 No result is sent back, licensed, used for training or deployed by this
 adapter. Each further use requires its own authority.
+
+## Bind a computational suggestion
+
+An independent knowledge engine can send two documents. The signal above
+identifies the issuer, ticket, purpose and time window. Its `basis` is the
+digest of an accompanying suggestion. An authenticated sender may still
+be mistaken. Resolve the cited evidence, check assumptions and choose the
+local implementation, comparator and success conditions independently.
+
+### Check the bytes
+
+This example constructs the wire document using the standard library.
+The two fixed digests serve as compatibility checks for other encoders.
+The fixture assumes an owner has reviewed this exact ticket.
+
+```python
+import hashlib
+import json
+
+from librsi.intelligence.opportunities import Signal
+from librsi.intelligence.suggestions import Suggestion
+
+document = {
+    "schema": "librsi.research-suggestion/v1",
+    "kind": "procedure",
+    "proposal": {
+        "kind": "page-size",
+        "specification": {"width": 4},
+        "rationale": {"cause": "fewer reads"},
+        "expected_effects": {"work": "decrease"},
+    },
+    "evidence": [hashlib.sha256(b"page-study").hexdigest()],
+}
+wire = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+brief = Suggestion.from_json(wire)
+assert brief.root == hashlib.sha256(wire).hexdigest()
+assert brief.root == "f0054c39add4e0f35a2edd48086b58e6fa63f684301835af09bba8a7a27bf1ad"
+ticket = Signal("lab-a", "page-8", "advice", "record-pages", brief.root, 100, 200)
+approved = "c9e46865ba67f76eb828fe2f55a8f3ea4fa836f00413ca33bc6f6de10a12f481"
+assert ticket.root == approved
+```
+
+Use exactly the four top-level members shown above. Apply the same
+[canonical JSON and size limits](intelligence-contracts.md#implement-another-endpoint)
+as an advisory message. `evidence` lists 1 to 64 distinct lowercase SHA-256
+source identities. Preserve order. A reference identifies material for
+review and carries no implicit trust or fetch permission. `proposal` is one
+object with precisely the fields for its kind.
+
+| Kind | Fields |
+| --- | --- |
+| `hypothesis` | Nonblank `statement`, `causal_model` object, nonempty `predictions` array of objects and numeric `confidence` from zero to one |
+| `procedure` | Nonblank `kind` and objects `specification`, `rationale` and `expected_effects` |
+| `design` | Nonblank `objective`, objects `design` and `criteria`, and a nonempty array of nonblank `requested_measurements` |
+| `observation` | A hypothesis identifier, `hypothesis`, and four objects named `control`, `changes`, `predictions` and `receipts` |
+
+An observation proposes a way to distinguish models. Change at least one
+declared control. Omit unchanged settings. Name the same 2 to 16 models
+in both maps. Each prediction is Boolean and at least two must disagree.
+Each model needs a different receipt digest in `evidence`. For example,
+one model predicts that width four allows eight reads and another predicts
+it requires more. Check both predictions locally. `brief.as_contrast()`
+recovers the native [contrast](intelligence-understanding.md) for a host
+to inspect and price as a probe. No measurement has occurred yet.
+
+### Admit and measure one comparison
+
+Continue with the reader, `traffic` and `estimate` from the first example.
+The previously reviewed ticket maps to a fresh trial of an existing host
+function. No imported text, module name or procedure executes. The current
+owner sets the permit list and trial costs. Its live check can still deny
+the request at any callback.
+
+```python
+approved_trials = {approved: estimate("shipments")}
+binding = brief.bind(
+    ticket, expected=approved, estimate=approved_trials[approved],
+    revision="v2", expires_at=180, unit="work",
+)
+screen = consider(
+    traffic, [estimate("invoices")], signals=[ticket], grants=[binding],
+    verify=lambda item: item.root in approved_trials, current_revision=lambda: "v2",
+    clock=lambda: 120, permitted=["invoices", "shipments"],
+    available=512, unit="work", focus="work", maximum_calls=16,
+)
+retained = screen.root
+assert screen.receipt["selected_kind"] == "advice"
+counts = []
+screen.decision.run(checkpoint=lambda stage, n: counts.append(n))
+observed = brief.measurement(ticket, binding, screen, expected=retained)
+assert observed.data["application_calls"] == max(counts) == 16
+assert observed.data["result"]["qualification"]["mean"] == 24
+assert observed.data["result"]["realized_impact"] is None
+```
+
+Keep the pre-dispatch review root independently. After the original trial
+completes, `measurement` returns native `Evidence` with type
+`librsi.research-suggestion-measurement/v1`. Its lineage identifies the
+brief, signal, grant, review and native trial decision. Save its
+`to_dict()` and root privately alongside the original study. The result
+can include a negative finding. An alternative, interrupted or never-run
+trial cannot claim the winner's observations. The callback count is unknown
+when a trial ran without a checkpoint.
+
+For a native reasoning source use `Suggestion.from_reasoning(result, index=0)`
+to select a single hypothesis, intervention or design. The brief retains
+the result, request and input digests. Supply the original `source`, `index`
+and independently checked `target_snapshot` to `measurement` for typed
+reasoning lineage. In the other direction `brief.as_reasoning(request)`
+requires the matching stage and `brief.ref` among the host's input references.
+Use `Suggestion.from_contrast(contrast)` for an opposing pair of predictions.
+Treat all imported criteria, confidence estimates and nested text as data.
+Approval of a trial confers no authority to change an application's scorer,
+accept the sender's conclusion or deploy a result.
