@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from librsi import (
@@ -304,6 +304,7 @@ def system_scenario_input() -> SystemScenarioInput:
         initial_hypotheses=derived,
         risk_policy=request.risk_policy,
         governance_requirement=request.governance_requirement,
-        budget=request.budget,
+        # Replay the archived request under its original resource allocation contract.
+        budget=replace(request.budget, allocation_version=1),
     )
     return SystemScenarioInput(causal_request, case.admission, proposal, executor)

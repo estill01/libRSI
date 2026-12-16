@@ -84,6 +84,7 @@ def improvement_request(
     max_experiments: int = 9,
     max_resource_units: float = 10,
     max_retries: int = 1,
+    allocation_version: int = 2,
 ) -> ImprovementRequest:
     from librsi import ImprovementBudget, RiskPolicy
 
@@ -116,6 +117,7 @@ def improvement_request(
             max_retries=max_retries,
             max_resource_units=max_resource_units,
             diminishing_return_patience=patience,
+            allocation_version=allocation_version,
         ),
     )
 

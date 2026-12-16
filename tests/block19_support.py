@@ -126,13 +126,15 @@ def workflow_results() -> tuple[
     )
     improvement_context = comparison_context()
     improvement = improve(
-        improvement_request(improvement_context),
+        # Reproduce the historical budget in both the direct and nested improvement.
+        improvement_request(improvement_context, allocation_version=1),
         provider=DeterministicCycleProvider(improvement_context, (True,), aggregation="ordered-v1"),
         current_snapshot=improvement_context.baseline_snapshot,
     )
     rsi_context = comparison_context(target_kind="improvement-policy-bundle")
     rsi_request = replace(
-        self_change_request(rsi_context, aggregation="ordered-v1"), verification_version=1
+        self_change_request(rsi_context, aggregation="ordered-v1", allocation_version=1),
+        verification_version=1,
     )
     rsi = recurse(
         rsi_request,

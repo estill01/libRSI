@@ -868,7 +868,12 @@ def test_direct_iteration_result_and_runtime_state_authority_forgeries_fail_clos
                 "resource_units": 0,
             },
         )
-    forged_state = replace(completed.progress.state, resource_usage={"units": 0})
+    state = completed.progress.state
+    with pytest.raises(ValueError, match="state resource usage disagrees with completed results"):
+        replace(state, resource_usage={"units": 0})
+
+    # A well-formed state with a different event count still has to pass replay.
+    forged_state = replace(state, sequence=state.sequence + 1)
     with pytest.raises(ValueError, match="replay exactly"):
         workflow.resume(
             request,
