@@ -131,6 +131,18 @@ The [reader](../../../src/librsi/observatory/_learning_reader.py) replays the ex
 
 The reader accepts up to a 4 MiB profile, 1,024 checked artifact reads, a [64 MiB combined artifact and runtime budget per pass](performance/retained.md) within a runtime database up to 1 GiB, and the [ordinary workspace limits](../../observatory-native.md). Up to four aggregate pass displays are cached per watcher. Each reuse rechecks the saved generation of the database, bindings and touched artifacts. Concurrent writers may require a refresh. Use a trusted local directory. Content checks and hashes detect inconsistency, they do not authenticate a writer. A large host or custom store can publish its own authorized aggregates into the same operator history.
 
+An **Evaluation only** result can contain a successful shadow comparison and
+an accepted independent review. The host withheld application by design.
+The recorded plan can still name repeated cases. The view distinguishes a
+plan with no verification measurements, an interrupted comparison with
+saved calls and a completed comparison. A missing provider response can
+leave both a charge to check and no verification evidence. A missing
+receipt cannot establish that an external callback never ran.
+
+When preserving an export, record the viewer revision as well as the
+file hash. A different viewer can render new explanations from the same
+journal. Use the original viewer for exact comparisons of older exports.
+
 ## Verify the stage of a measurement
 
 The request for a new pass records `measurement_binding = "stage-v1"`.

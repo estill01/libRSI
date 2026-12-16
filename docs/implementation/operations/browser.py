@@ -604,6 +604,8 @@ def reasoning(page: Page, binary: Path, home: Path, folder: Path) -> None:
         expect(page.locator("#traceDetail")).to_contain_text("Independent review")
         expect(page.locator("#traceDetail")).to_contain_text("accepted")
         expect(page.locator("#traceDetail")).not_to_contain_text("Recorded ·")
+        expect(page.locator(".traceHero")).to_contain_text("Verification was not requested")
+        expect(page.locator(".traceHero")).not_to_contain_text("in both panels")
         expect(page.locator(".traceHero")).not_to_contain_text("Verification repeated")
         click(page, "Costs & models")
         panel = page.locator("main .modelEvidence")
@@ -626,6 +628,7 @@ def reasoning(page: Page, binary: Path, home: Path, folder: Path) -> None:
         sends = [event for event in payload["events"] if event["kind"] == "routing"]
         assert len(sends) == 2 and payload["usage"]["tokens"] == 164
         assert text.count("Token debit  ") == 3 and not payload["outcome"]["approved"]
+        assert "Verification was not requested" in text and "Matched in both panels" not in text
         assert all(e["evidence"]["request_root"] in text for e in sends)
         resize(page, 360)
         page.locator("[data-act=modelReceipt]").last.click()
@@ -647,6 +650,9 @@ def reasoning(page: Page, binary: Path, home: Path, folder: Path) -> None:
     with serve(binary, home, "--read-only", "--watch", str(fixture / "unknown")) as url:
         visit(page, url, "run/" + journal(page, url, "learning")["id"])
         expect(page.locator(".traceHero")).to_contain_text("A provider charge is uncertain")
+        expect(page.locator(".traceHero")).to_contain_text(
+            "No verification measurements are recorded"
+        )
         expect(page.locator(".traceHero")).not_to_contain_text("Verification repeated")
         click(page, "Costs & models")
         for label in [

@@ -585,13 +585,14 @@
       "acceptance": "Include saved attempts made before a gate aborted, even if no assessment exists. Attribute each once, keep planned repeats distinct from observed work and preserve private cases and prefix boundaries.",
       "verify": "Match a partial success followed by timeout against the original owner and reopening. Inspect charges, incomplete gates and rollback in both downloads and the browser. Reject altered bindings.",
       "state": "checked",
-      "effect": "Recovered 16 or 18 saved adapter attempts including one failure, with 0 or 1 of 2 repeated pairs complete. The earlier prefix reports 14 calls. Ordinary and concurrent recovery restored the baseline.",
+      "effect": "Recovered 16 or 18 saved adapter attempts including one failure, with 0 or 1 of 2 repeated pairs complete. The earlier prefix reports 14 calls. Ordinary and concurrent recovery restored the baseline. Evaluation-only and failed generation show no verification work where none was saved.",
       "evidence": [
         "docs/implementation/operations/learning.md",
         "tests/test_observe_incomplete.py::test_interrupted_verification_recovers_the_same_saved_calls",
         "tests/test_observe_incomplete.py::test_first_failed_gate_call_is_counted_without_a_criterion",
         "tests/test_observe_incomplete.py::test_partial_measurements_need_their_exact_pass_case_stage_adapter_and_failure",
-        "docs/implementation/operations/browser.py"
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_adaptive.py::test_a_completed_child_cannot_report_adoption"
       ]
     },
     {

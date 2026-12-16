@@ -69,11 +69,16 @@ def _learning(lines: list[str], data: Document) -> None:
         ),
     )
     if planned := data.get("planned_repeated_cases"):
-        lines.append(
-            f"Planned panel overlap  {_value(planned)} cases. "
-            f"Matched in both panels  {_value(data['repeated_cases'])}. "
-            "Each match needs successful baseline and candidate calls."
-        )
+        overlap = f"Planned panel overlap  {_value(planned)} cases. "
+        if data.get("reason") == "activation-disabled":
+            lines.append(overlap + "Evaluation only. Verification was not requested.")
+        elif not data.get("verification") and not data.get("repeated_cases"):
+            lines.append(overlap + "No verification result. Check for partial measurements.")
+        else:
+            lines.append(
+                overlap + f"Matched in both panels  {_value(data['repeated_cases'])}. "
+                "Each match needs successful baseline and candidate calls."
+            )
     elif "planned_repeated_cases" not in data and data.get("repeated_cases"):
         lines.append(
             f"Planned panel overlap  {_value(data['repeated_cases'])} cases. Successful matches unknown."

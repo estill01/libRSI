@@ -473,6 +473,11 @@ const learningView = (() => {
       num(latest.proposal?.evidence.candidate_roots?.length),
       final ? trace.count(final.training_measurements, "training record") : "In this pass",
     );
+    const checked = latest.events.some(
+      ({ evidence: d }) =>
+        d.stage === "verification" ||
+        (d.stage === "incomplete-comparison" && d.phase === "verification"),
+    );
     const caution = [
       final?.unknown_charges
         ? latest.events.some((e) =>
@@ -484,19 +489,23 @@ const learningView = (() => {
           : "A provider charge is uncertain. Read Costs & models before retrying."
         : "",
       final?.rolled_back ? "The earlier strategy was restored after application." : "",
-      inputs.measurement_binding === "legacy"
-        ? "Older receipts omit the stage. Matching scores on repeated cases cannot establish separate calls."
-        : final?.planned_repeated_cases > final?.repeated_cases
-          ? "Of " +
-            trace.count(final.planned_repeated_cases, "planned shadow case") +
-            ", " +
-            num(final.repeated_cases) +
-            " had a successful baseline and candidate in both panels."
-          : final?.verification && final.repeated_cases
-            ? "Verification repeated " +
-              trace.count(final.repeated_cases, "shadow case") +
-              ". This is one panel of evidence."
-            : "",
+      final?.reason === "activation-disabled"
+        ? "Verification was not requested."
+        : final?.planned_repeated_cases && !checked && !final.verification
+          ? "No verification measurements are recorded."
+          : inputs.measurement_binding === "legacy"
+            ? "Older receipts omit the stage. Matching scores on repeated cases cannot establish separate calls."
+            : final?.planned_repeated_cases > final?.repeated_cases
+              ? "Of " +
+                trace.count(final.planned_repeated_cases, "planned shadow case") +
+                ", " +
+                num(final.repeated_cases) +
+                " had a successful baseline and candidate in both panels."
+              : final?.verification && final.repeated_cases
+                ? "Verification repeated " +
+                  trace.count(final.repeated_cases, "shadow case") +
+                  ". This is one panel of evidence."
+                : "",
       r.mode === "native" ? "The record cannot establish what is running now." : "",
     ]
       .filter(Boolean)

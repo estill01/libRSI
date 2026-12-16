@@ -625,13 +625,17 @@ class _Pass:
             limitation += " A metered action lacks a confirmed result. Reconcile with the host before further work."
         if repeat:
             limitation += f" Verification repeated {_count(repeat, 'shadow case')}."
-        if planned:
+        if planned and p.measurements.get("verification"):
             limitation += " Repeats count successful baseline and candidate pairs in both panels."
+        elif planned:
+            limitation += " Panel overlap was planned. No verification measurements are recorded."
         next_step = (
             "Check outstanding effects with the host before resuming."
             if pending
             else "Confirm the host’s current strategy and monitor new cases."
             if result and result.adopted
+            else "Review the shadow evidence before authorizing a separate application and verification."
+            if code == "activation-disabled"
             else "Inspect the failed or withheld gate before scheduling more work."
         )
         verified = ""

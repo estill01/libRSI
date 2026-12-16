@@ -319,7 +319,11 @@ def test_a_completed_child_cannot_report_adoption(tmp_path, code):
     assert not receipt["active_changed"]
     assert receipt["baseline_root"] == receipt["after_root"]
     assert bool(view["approved"]) is (code == "rolled-back")
+    if not verification:
+        assert "No verification measurements are recorded" in view["limitation"]
+        assert "pairs in both panels" not in view["limitation"]
     if code == "activation-disabled":
+        assert "Review the shadow evidence" in view["next_step"]
         assert receipt["independent_review"] == "accepted"
         assert not any(e["evidence"].get("approval_root") for e in view["events"])
     assert any(e["evidence"].get("child", {}).get("status") == "completed" for e in view["events"])
