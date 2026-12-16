@@ -118,18 +118,15 @@ def receipt_stage(receipt: Document) -> tuple[str, str]:
 
 
 def _invoice(account: Document, receipts: list[Document]) -> Document:
-    from ..discovery.journal import invoice, replay
+    from ..discovery.journal import replay
     from ..discovery.lineage import development, projection_root
 
     state = account["state"]
+    bill = replay(account, receipts)["invoice"]
     if "discovery_schema" in state:
-        # Recompute the sealed choices, parallel joins and inclusive ledger.
-        bill = replay(account, receipts)["invoice"]
         require(projection_root(state) == state["projection_root"], "Changed development panel")
         for row in state["rounds"]:
             development(row)
-    else:
-        bill = invoice(account, receipts)
     return dict(
         spent=_meters(bill["spent"]),
         by_stage={k: _meters(v) for k, v in bill["by_stage"].items() if k in _STAGES},
@@ -137,59 +134,6 @@ def _invoice(account: Document, receipts: list[Document]) -> Document:
         complete=bill["complete"],
         failed=sum(r["status"] == "failed" for r in receipts),
     )
-
-
-def _check_trials(state: Document, receipts: list[Document]) -> None:
-    """Bind saved results to paid actions, including the independent closing audit."""
-    actions = {r["action_id"]: r for r in receipts}
-
-    def checked(key: str, stage: str, result: Document) -> None:
-        receipt = actions[key]
-        require(receipt["stage"] == stage, "Wrong trial stage")
-        if receipt["status"] == "failed":
-            require("error" in result and result.get("qualified") is False, "Invalid failure")
-        else:
-            body = receipt["result"]
-            expected = digest(body.get("report", body))
-            # An expired acquisition can legitimately invalidate an already
-            # measured follow-up before its commit. The saved digest still binds it.
-            observed = (
-                result.get("measurement_root")
-                if (
-                    stage == "monitoring"
-                    and result.get("error") == "information_unavailable"
-                    and result.get("inconclusive") is True
-                )
-                else digest(result)
-            )
-            require(
-                receipt["status"] == "settled" and expected == observed,
-                "Saved trial differs from receipt",
-            )
-
-    rows = state["rounds"]
-    history = [*rows, state["pending"]] if "pending" in state else rows
-    for index, row in enumerate(history):
-        require(_count(row["index"]) == index, "Missing round")
-        for stage in ("search", "confirmation", "verification"):
-            if stage not in row:
-                continue
-            if stage == "search" and row[stage].get("error") == "information_unavailable":
-                # A refused inquiry can end a round without a development trial.
-                continue
-            checked(row[stage + "_action"], stage, row[stage])
-        if index == len(rows):
-            continue
-        direct = [row.get(key, {}) for key in ("confirmation", "verification")]
-        qualified = all(check.get("qualified") is True for check in direct)
-        met = qualified and all(check.get("target_met") is True for check in direct)
-        require(row["qualified"] is qualified and row["target_met"] is met, "Invalid milestone")
-    for index, audit in enumerate(state["audits"]):
-        checked(f"audit:{index}", "audit", audit["result"])
-    for index, observation in enumerate(state["monitoring"]):
-        checked(f"monitoring:{index}", "monitoring", observation["report"])
-    first = next((i for i, row in enumerate(rows, 1) if row["target_met"]), None)
-    require(state["first_hit_round"] == first, "Milestone differs from direct checks")
 
 
 def _forecast(value: Document | None) -> Document | None:
@@ -432,7 +376,6 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
     rows, audits, checks = state["rounds"], state["audits"], state["monitoring"]
     require(len(rows) <= len(receipts) and len(audits) <= len(receipts), "Missing trial receipts")
     bill = _invoice(account, receipts)
-    _check_trials(state, receipts)
     latest = state.get("pending") or (rows[-1] if rows else None)
     best = None if state["review"] or state["best"] is None else rows[_count(state["best"])]
     require(best is None or best["qualified"], "Unqualified recommendation")

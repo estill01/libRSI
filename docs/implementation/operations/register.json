@@ -517,6 +517,51 @@
       ]
     },
     {
+      "id": "C14",
+      "title": "Bind measured stages to the correct paid round",
+      "needs": [
+        "C3",
+        "E4"
+      ],
+      "capabilities": [
+        "K12",
+        "K16",
+        "K40",
+        "K48"
+      ],
+      "state": "checked",
+      "acceptance": "A round cannot claim another trial by copying both the saved result and its action reference. At replay, reconcile the ordinal, stage, request, receipt and proposed configuration. Preserve skipped checks, refused acquisitions, parallel arms, pending work and independent audits.",
+      "verify": "Use a real multi-round session, swap or reuse references and recheck both the owner replay and viewer. Retain sensitive case boundaries and stage-specific indices. Check a parallel join, independent audit, an unfinished round and an interrupted run.",
+      "effect": "The original readers accepted substituted development evidence at the same 91-dollar total. The shared replay now rejects substitutions at search, confirmation and verification. Twenty-five focused cases passed, including interruptions and the two parallel arms.",
+      "evidence": [
+        "docs/implementation/operations/rounds.md",
+        "src/librsi/discovery/journal.py",
+        "tests/test_session_round_links.py",
+        "tests/test_observe_sessions.py::test_pre_extension_pending_intent_reopens_without_relabeling",
+        "tests/test_dsc_contracts.py::test_dsc_005_events"
+      ]
+    },
+    {
+      "id": "C15",
+      "title": "Trace every round in a long investigation",
+      "needs": [
+        "C14",
+        "C13"
+      ],
+      "capabilities": [
+        "K12",
+        "K16",
+        "K48",
+        "K49",
+        "K55"
+      ],
+      "acceptance": "Keep the bounded existing summary and include the complete recorded decision sequence in the native checkpoint. Link choices and development gains to actual receipts, retain rejected proposals, show every gate status and keep protected measurements hidden.",
+      "verify": "Inspect an early recommendation and a later rejection outside the six-item selection. Compare each row with the original owner, bill and text report. Exercise withheld data, prefix privacy, keyboard, downloaded evidence and both browser widths.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1249,7 +1294,9 @@
         "C10",
         "F5",
         "C13",
-        "F6"
+        "F6",
+        "C14",
+        "C15"
       ],
       "capabilities": [
         "K40",
