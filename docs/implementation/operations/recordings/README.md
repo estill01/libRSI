@@ -1,5 +1,9 @@
 # Read the offline investigations
 
+For the [refreshed viewer and application copies](delivery.md) use the
+[delivery receipt](delivery.json). Its study data is identical to the
+ab52039 collection. The HTML hash changes with the two updated assets.
+
 The [installed application check](../installed.md) rebuilt this catalog
 from the [ab52039 service wheel](https://github.com/estill01/libRSI/tree/ab52039e24010276354477a32cd3f89dd1a5fc97).
 Use the [operational receipt](operational.json) for that collection.
@@ -22,7 +26,7 @@ python -ISB verify_replay.py records --receipt receipt.json
 ```
 
 Compare the receipt in the extracted directory with the corresponding repository copy.
-The latest collection has these SHA-256 values.
+The ab52039 collection has these SHA-256 values.
 
 | Material | SHA-256 |
 | --- | --- |

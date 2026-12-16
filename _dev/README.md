@@ -33,7 +33,11 @@ Use the [existing agent interfaces](../docs/implementation/operations/interfaces
 for a new consumer. Reproduce the [installed application check](../docs/implementation/operations/installed.md)
 to compare an autonomous choice, explicit request and denied work. The
 same check exports two [interactive investigations](../docs/observatory.md#keep-an-investigation-offline)
-that work after the service closes. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
+that work after the service closes. On a third task the [first model-written
+ranker](../docs/implementation/operations/retrieval/guides.md) beat the
+historical reference but lost to the active comparison. Use the
+[delivery record](../docs/implementation/operations/recordings/delivery.md)
+to trace the application files and their viewer build. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
 for checked revisions and [the work graph](../docs/implementation/operations/graph.html)
 for prerequisites. A saved journal or demo outcome cannot close an independent
 field or release gate. In particular, [E2E-009](../docs/implementation/operations/recursion/README.md)

@@ -821,14 +821,16 @@
       ],
       "acceptance": "Keep a passed reference target distinct from overall eligibility. Show both gains, the policy rule and protected losses against the named controls in ordinary inspections.",
       "verify": "Review the real guide result with two failed panels per rule, the payload hold and the qualifying prefix. Inspect narrow layouts, uncertainty, adopted reference labels and unchanged byte exports. Leave past decisions intact.",
-      "state": "active",
-      "effect": "Side-by-side gains and reference-only targets explain the guide vetoes at 360 and 1,360 pixels. Checked unchanged early scope, uncertain estimates with and without a separate incumbent, the payload veto and passing earlier result. Recheck packaged assets on the revised build.",
+      "state": "checked",
+      "effect": "Separate gains explain the guide vetoes on both panels. Checked missing bounds and optional active comparators, the encoding hold and the approved target in the earlier panel. Two new installations matched all 479 files at 0d802b8. All 39 saved application steps matched their owners and all 243 example positions checked with unchanged input data.",
       "evidence": [
         "src/librsi/observatory/static/panels.js",
         "docs/implementation/operations/browser.py",
         "docs/implementation/operations/browser_profiles.py",
         "docs/implementation/operations/retrieval/guide-results.json",
-        "docs/implementation/operations/applications/panels.md"
+        "docs/implementation/operations/applications/panels.md",
+        "docs/implementation/operations/recordings/delivery.json",
+        "docs/implementation/operations/recordings/delivery.md"
       ]
     },
     {
