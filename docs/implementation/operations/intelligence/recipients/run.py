@@ -53,9 +53,9 @@ def environment(directory: Path) -> dict[str, str]:
     return {"HOME": str(directory), "PATH": "/usr/bin:/bin", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
 
 
-def inspect_installations(bins: dict[str, Path], wheel: Path, work: Path) -> dict:
+def inspect_installations(bins: dict[str, Path], wheel: Path, work: Path, version: int = 1) -> dict:
     inspect = runpy.run_path(str(HERE.parent / "transfer/run.py"))["INSPECT"]
-    pins = json.loads((HERE / "build-v1.json").read_bytes())
+    pins = json.loads((HERE / f"build-v{version}.json").read_bytes())
     roots = set()
     for role in ROLES:
         home = work / role
@@ -76,10 +76,10 @@ def inspect_installations(bins: dict[str, Path], wheel: Path, work: Path) -> dic
     return pins
 
 
-def run(bins: dict[str, Path], wheel: Path, work: Path) -> dict:
+def run(bins: dict[str, Path], wheel: Path, work: Path, version: int = 1) -> dict:
     for role in ROLES:
         (work / role).mkdir(mode=0o700)
-    pins = inspect_installations(bins, wheel, work)
+    pins = inspect_installations(bins, wheel, work, version)
     publisher = work / "source"
     pin = subprocess.check_output(
         [bins["source"], "-IB", ACTOR, "enroll"],
@@ -138,10 +138,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for option in (*ROLES, "wheel"):
         parser.add_argument("--" + option, required=True, type=Path)
+    parser.add_argument("--version", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     bins = {role: getattr(args, role).absolute() for role in ROLES}
     with tempfile.TemporaryDirectory() as tmp:
-        receipt = run(bins, args.wheel.absolute(), Path(tmp))
+        receipt = run(bins, args.wheel.absolute(), Path(tmp), args.version)
     print(json.dumps(receipt, indent=2, sort_keys=True))
 
 

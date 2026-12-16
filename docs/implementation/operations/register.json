@@ -2755,7 +2755,9 @@
         "docs/implementation/operations/intelligence/recipients/run.py",
         "docs/implementation/operations/intelligence/recipients/installed-v1.json",
         "tests/test_intelligence_recipients.py::test_recipient_rejoin_preserves_private_decisions_without_qualification",
-        "tests/test_intelligence_recipients.py::test_installed_rehearsal_rejects_shared_prefix_or_runtime_drift"
+        "tests/test_intelligence_recipients.py::test_installed_rehearsal_rejects_shared_prefix_or_runtime_drift",
+        "docs/implementation/operations/intelligence/recipients/build-v2.json",
+        "docs/implementation/operations/intelligence/recipients/installed-v2.json"
       ]
     },
     {
@@ -3010,7 +3012,9 @@
         "docs/intelligence-selection.md",
         "tests/test_intelligence_demand_participation.py::test_participation_has_no_dispatch_order_or_purchase_path",
         "tests/test_intelligence_demand_participation.py::test_participation_depends_on_current_terms_and_affordability",
-        "tests/test_intelligence_demand_participation.py::test_three_owners_can_disagree_at_the_same_price_without_losing_the_direct_option"
+        "tests/test_intelligence_demand_participation.py::test_three_owners_can_disagree_at_the_same_price_without_losing_the_direct_option",
+        "docs/implementation/operations/intelligence/recipients/build-v2.json",
+        "docs/implementation/operations/intelligence/recipients/installed-v2.json"
       ]
     },
     {

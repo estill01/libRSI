@@ -12,10 +12,11 @@ HERE = (
 )
 
 
-def test_recipient_rejoin_preserves_private_decisions_without_qualification():
+@pytest.mark.parametrize("version", [1, 2])
+def test_recipient_rejoin_preserves_private_decisions_without_qualification(version):
     script = runpy.run_path(str(HERE / "run.py"))
-    record = json.loads((HERE / "installed-v1.json").read_bytes())
-    pins = json.loads((HERE / "build-v1.json").read_bytes())
+    record = json.loads((HERE / f"installed-v{version}.json").read_bytes())
+    pins = json.loads((HERE / f"build-v{version}.json").read_bytes())
     assert record["rows"] == script["expected"]()
     assert record["wheel"] == pins["verification"]["wheel_sha256"]
     assert (record["installations"], record["operators"]) == (3, 1)

@@ -69,6 +69,18 @@ builder/bin/python -ISB "$dir/run.py" --source source/bin/python --one one/bin/p
 cmp result.json "$dir/installed-v1.json"
 ```
 
+The [second build](build-v2.json) adds information pricing and participation
+appraisals. Two clean builds matched, and [the same exercise](installed-v2.json)
+reproduced all fourteen decisions and heads. To check it in its own fresh
+directory, use these substitutions in the commands above.
+
+| Input | Second build |
+| --- | --- |
+| Source revision | `cff38ffd19378b918cc3728819d1e9e2d367179e` |
+| Source archive SHA-256 | `920fd757cc4e33933aea5a8a19b1e85ca2c095af8fcb8a6e5a140bac0642d090` |
+| Wheel SHA-256 | `2efde10dffebf63064df7d14837300ee53ad9f069e420062bb3f1734ef8267a4` |
+| Controller and comparison | Add `--version 2` after `"$dir/run.py"` and compare against `installed-v2.json` |
+
 For a fast check of the trace and two negative installation controls, run
 `python -IB -m pytest -q tests/test_intelligence_recipients.py` in the
 development checkout. Repeat the installed run when the actor, controller
