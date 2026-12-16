@@ -33,6 +33,9 @@ checks hypotheses and keeps the underlying observation and authority separate.
 [Record a finding](../../intelligence-production.md) with the matched observations,
 source identities, conditions, reasoning, failure and measurement uncertainty.
 An optional representation can add a separate conditional check.
+[Reproduce the metered inference controls](intelligence/metered/README.md)
+to see a synthetic publication, an adverse forecast and a recipient trial
+whose favorable fee change cannot override its quality floor.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled

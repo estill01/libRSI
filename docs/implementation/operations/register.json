@@ -2424,9 +2424,17 @@
       ],
       "acceptance": "Use independently authored synthetic records for 1,000 requests with a first pass and 600 forwarded. Keep scoped evaluation, graph, release and local decision separate.",
       "verify": "Check gross fee arithmetic, missing observations, conflicts, quality floor, counterexample, minimum billing, forecast versus measured costs and adverse net value. Exercise native contribution, publication and independent recipient replay.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "The source and separate reader saved 1,800 and 1,560 microUSD in fees per synthetic batch. An expensive option lost a projected 64,000 over 1,000 batches. A separate quality failure overrode the same fee reduction. These are local controls on one installation.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/metered/README.md",
+        "docs/implementation/operations/intelligence/metered/reference.py",
+        "tests/test_intelligence_metered.py::test_cross_implementation_metered_vectors",
+        "tests/test_intelligence_metered.py::test_metered_scope_witnesses_and_fresh_recipient",
+        "tests/test_intelligence_metered.py::test_metered_snapshot_requires_the_exact_release_and_publication",
+        "tests/test_intelligence_metered.py::test_metered_contribution_rechecks_local_disclosure_and_grants",
+        "tests/test_intelligence_metered.py::test_metered_stops_or_measures_once_under_a_hard_quality_floor"
+      ]
     }
   ]
 }

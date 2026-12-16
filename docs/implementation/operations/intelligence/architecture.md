@@ -104,7 +104,7 @@ parallel. A dependent check waits for its inputs.
 | L22, L13 | Installed-process evidence and matched six-arm evaluation | Record exact wheels and instructions. Freeze comparison inputs and accounting before scoring. Preserve losses, disagreements, missed gains, uncertainty and subsequent reuse. |
 | L14, L15 | Independently maintained adapters and operating sites | Exact version acceptance, independent replication and comparative value after all charges. An isolated local check cannot decide these gates. |
 
-The controlled example uses synthetic metered inference. At 1,000 requests,
+The [controlled example](metered/README.md) uses synthetic metered inference. At 1,000 requests,
 a first pass and 600 forwarded calls can reduce the gross bill. Check the
 recipient's quality constraint, minimum pricing, setup, acquisition,
 verification and ongoing overhead before spending or claiming a benefit.

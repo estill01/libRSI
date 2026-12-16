@@ -1,0 +1,2453 @@
+{
+  "schema": "librsi.metered.v1",
+  "now": 1800000000,
+  "claim": {
+    "schema_version": "librsi.claim.v1",
+    "interpretation": "A first pass on every request reduces gross metered fees for this batch and at least 950 final answers match the recipient audit.",
+    "nodes": [
+      {
+        "id": "requests",
+        "op": "input",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "a9273356380ca72941b0ea1c98cea5a72f9e9066d83a13d4da305302885d405a"
+      },
+      {
+        "id": "forwarded",
+        "op": "input",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "5a50c73240d5ba39996d9b8e8d49602445e404324a34674485c71538b9bca5bc"
+      },
+      {
+        "id": "full",
+        "op": "input",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "5827f290a92ba2131b62c035ccea15ef70a3cbbd34530128b1acd587e9d5ba49"
+      },
+      {
+        "id": "first",
+        "op": "input",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "650c20c16725798071b93ead31bf93add8314c192e9ddadac2190f9020eee9b0"
+      },
+      {
+        "id": "minimum",
+        "op": "input",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "71995d57e72dc67cd7d036fb6c76f479ca7de55d6581d77e970c4b8bf5a7c146"
+      },
+      {
+        "id": "compatible",
+        "op": "input",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "f3adf3058137b084bc738fe9f51f1e5e46cebb875742597df810614a9686bfe9"
+      },
+      {
+        "id": "correct",
+        "op": "input",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": null,
+        "concept": "aa49370acc00133192c52f93f479ae742d6aff76f6c07fbfc8763da54479d11e"
+      },
+      {
+        "id": "count",
+        "op": "literal",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": 1000
+      },
+      {
+        "id": "floor",
+        "op": "literal",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": 950
+      },
+      {
+        "id": "none",
+        "op": "literal",
+        "sort": "int",
+        "unit": "1",
+        "scale": 1,
+        "args": [],
+        "value": 0
+      },
+      {
+        "id": "free",
+        "op": "literal",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [],
+        "value": 0
+      },
+      {
+        "id": "batch",
+        "op": "eq",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "requests",
+          "count"
+        ],
+        "value": null
+      },
+      {
+        "id": "lower",
+        "op": "ge",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "forwarded",
+          "none"
+        ],
+        "value": null
+      },
+      {
+        "id": "upper",
+        "op": "le",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "forwarded",
+          "requests"
+        ],
+        "value": null
+      },
+      {
+        "id": "inRange",
+        "op": "and",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "lower",
+          "upper"
+        ],
+        "value": null
+      },
+      {
+        "id": "labels",
+        "op": "le",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "correct",
+          "requests"
+        ],
+        "value": null
+      },
+      {
+        "id": "nonnegative",
+        "op": "ge",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "correct",
+          "none"
+        ],
+        "value": null
+      },
+      {
+        "id": "audited",
+        "op": "and",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "compatible",
+          "labels",
+          "nonnegative"
+        ],
+        "value": null
+      },
+      {
+        "id": "pricedFull",
+        "op": "ge",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "full",
+          "free"
+        ],
+        "value": null
+      },
+      {
+        "id": "pricedFirst",
+        "op": "ge",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "first",
+          "free"
+        ],
+        "value": null
+      },
+      {
+        "id": "priced",
+        "op": "and",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "pricedFull",
+          "pricedFirst"
+        ],
+        "value": null
+      },
+      {
+        "id": "noMinimum",
+        "op": "eq",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "minimum",
+          "free"
+        ],
+        "value": null
+      },
+      {
+        "id": "minimumBilling",
+        "op": "not",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "noMinimum"
+        ],
+        "value": null
+      },
+      {
+        "id": "breach",
+        "op": "lt",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "correct",
+          "floor"
+        ],
+        "value": null
+      },
+      {
+        "id": "direct",
+        "op": "mul",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [
+          "requests",
+          "full"
+        ],
+        "value": null
+      },
+      {
+        "id": "passFee",
+        "op": "mul",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [
+          "requests",
+          "first"
+        ],
+        "value": null
+      },
+      {
+        "id": "forwardFee",
+        "op": "mul",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [
+          "forwarded",
+          "full"
+        ],
+        "value": null
+      },
+      {
+        "id": "cascade",
+        "op": "add",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [
+          "passFee",
+          "forwardFee"
+        ],
+        "value": null
+      },
+      {
+        "id": "gross",
+        "op": "sub",
+        "sort": "int",
+        "unit": "microUSD",
+        "scale": 1,
+        "args": [
+          "direct",
+          "cascade"
+        ],
+        "value": null
+      },
+      {
+        "id": "cheaper",
+        "op": "gt",
+        "sort": "bool",
+        "unit": "bool",
+        "scale": 1,
+        "args": [
+          "gross",
+          "free"
+        ],
+        "value": null
+      }
+    ],
+    "conclusion": "cheaper",
+    "assumptions": [
+      {
+        "id": "size",
+        "node": "batch",
+        "evidence": null
+      },
+      {
+        "id": "forwarding",
+        "node": "inRange",
+        "evidence": null
+      },
+      {
+        "id": "qualityAudit",
+        "node": "audited",
+        "evidence": null
+      },
+      {
+        "id": "fees",
+        "node": "priced",
+        "evidence": null
+      }
+    ],
+    "exceptions": [
+      {
+        "id": "minimumCharge",
+        "node": "minimumBilling",
+        "evidence": null
+      }
+    ],
+    "failures": [
+      {
+        "id": "qualityFloor",
+        "node": "breach",
+        "evidence": null
+      }
+    ],
+    "origin": "37b1cceb98ff58971c27a9037cc291347d6bda8dd825d9810e511db191702ad6"
+  },
+  "claim_id": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+  "graph": {
+    "schema": 1,
+    "package": null,
+    "version": 1,
+    "inputs": {
+      "compatible": {
+        "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+        "type": "bool",
+        "unit": "bool"
+      },
+      "correct": {
+        "definition": "Cascade answers matching the independent label in this batch",
+        "type": "int",
+        "unit": "request"
+      },
+      "first": {
+        "definition": "MicroUSD for one first pass, paid on every request",
+        "type": "int",
+        "unit": "microUSD/request"
+      },
+      "forwarded": {
+        "definition": "Requests sent to the full model after the first pass, at most once each",
+        "type": "int",
+        "unit": "request"
+      },
+      "full": {
+        "definition": "MicroUSD for one full model call, same in both arms",
+        "type": "int",
+        "unit": "microUSD/request"
+      },
+      "minimum": {
+        "definition": "Minimum billed per batch in microUSD, zero if absent",
+        "type": "int",
+        "unit": "microUSD"
+      },
+      "requests": {
+        "definition": "Requests in this complete batch",
+        "type": "int",
+        "unit": "request"
+      }
+    },
+    "nodes": {
+      "audited": [
+        "and",
+        "compatible",
+        "labelRange"
+      ],
+      "batch": [
+        "eq",
+        "requests",
+        1000
+      ],
+      "cascade": [
+        "add",
+        "passFee",
+        "forwardFee"
+      ],
+      "cheaper": [
+        "gt",
+        "gross",
+        0
+      ],
+      "direct": [
+        "mul",
+        "requests",
+        "full"
+      ],
+      "enough": [
+        "ge",
+        "correct",
+        950
+      ],
+      "forwardFee": [
+        "mul",
+        "forwarded",
+        "full"
+      ],
+      "gross": [
+        "sub",
+        "direct",
+        "cascade"
+      ],
+      "inRange": [
+        "and",
+        "lower",
+        "upper"
+      ],
+      "labelRange": [
+        "and",
+        "labels",
+        "nonnegative"
+      ],
+      "labels": [
+        "le",
+        "correct",
+        "requests"
+      ],
+      "lower": [
+        "ge",
+        "forwarded",
+        0
+      ],
+      "minimumBilling": [
+        "not",
+        "noMinimum"
+      ],
+      "noMinimum": [
+        "eq",
+        "minimum",
+        0
+      ],
+      "nonnegative": [
+        "ge",
+        "correct",
+        0
+      ],
+      "passFee": [
+        "mul",
+        "requests",
+        "first"
+      ],
+      "priced": [
+        "and",
+        "pricedFull",
+        "pricedFirst"
+      ],
+      "pricedFirst": [
+        "ge",
+        "first",
+        0
+      ],
+      "pricedFull": [
+        "ge",
+        "full",
+        0
+      ],
+      "upper": [
+        "le",
+        "forwarded",
+        "requests"
+      ]
+    },
+    "claims": [
+      {
+        "id": "size",
+        "kind": "assumption",
+        "node": "batch",
+        "statement": "One complete batch contains 1000 requests."
+      },
+      {
+        "id": "forwarding",
+        "kind": "assumption",
+        "node": "inRange",
+        "statement": "Each request may be forwarded once."
+      },
+      {
+        "id": "qualityAudit",
+        "kind": "assumption",
+        "node": "audited",
+        "statement": "The recipient accepts the audit and label count."
+      },
+      {
+        "id": "fees",
+        "kind": "assumption",
+        "node": "priced",
+        "statement": "Both unit prices are nonnegative."
+      },
+      {
+        "id": "minimumCharge",
+        "kind": "exception",
+        "node": "minimumBilling",
+        "statement": "A minimum fee changes the tariff."
+      },
+      {
+        "id": "qualityFloor",
+        "kind": "requirement",
+        "node": "enough",
+        "statement": "At least 950 final answers match the recipient audit."
+      },
+      {
+        "id": "saves",
+        "kind": "requirement",
+        "node": "cheaper",
+        "statement": "Gross reduction must be positive."
+      },
+      {
+        "id": "before",
+        "kind": "effect",
+        "node": "direct",
+        "statement": "Direct model fees per batch."
+      },
+      {
+        "id": "after",
+        "kind": "effect",
+        "node": "cascade",
+        "statement": "First pass plus forwarded model fees per batch."
+      },
+      {
+        "id": "reduction",
+        "kind": "effect",
+        "node": "gross",
+        "statement": "Gross reduction before operating overhead or fixed costs."
+      }
+    ]
+  },
+  "graph_root": "57a1fee5e68d304304ec3c122c0cd80fc86481d6f840adeaed0f2fec5f96b02e",
+  "cases": {
+    "source": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "43e9543a3ce48fe22d4222bb2b813e15de4715d2e4ddcbb928a26069dea8d124",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "5edaf6320d566edd341dd8ca7b431b6701cbb780dcfe87986eaaf74f244fb863",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "44964fcf6f17e078a5d23c4e7dbf724d215fcdbf3ceb6c26040c06e8bfe39122",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "453d4b85b7b5c1408ae9f7bb5efeea6c6668da6b45912f714725258cb683f097",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "633beed7d81ad459618e67fc9fe69900684bbc31f32ee3719adf88f955d834b4",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "4f5c444f7cfcc032a91542a2e58360938322cdafdc3ba689fdbc24f7682bfa92",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "453c59f48f236507a40824afef658576e0cfe30701803d9fc087bbec16a1fe33",
+            "scale": 1
+          }
+        ],
+        "context": "d3083707c750416e07ccf1111e548c14c99c5eacb1cddf8ffa6b361e3afd75d2"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "source",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "84060e311f4e3e0aa15e4f102609d1e2675b8f6d71fec2126a5a018974091f82",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "3009b9ca009d2218dd528aa639ceb59eb594d7dc4f58c8feec80d98ef7e86254",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "applicable",
+            "conclusion": "true",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "supported"
+        },
+        "graph": {
+          "receipt_root": "f1fbe7cafd81bdc18b758a85dcbe991acb4355ca777f5616c56e47a4318a821e",
+          "verdict": "clear",
+          "issues": {},
+          "review": "supported",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": true,
+            "saves": true,
+            "before": 12000,
+            "after": 10200,
+            "reduction": 1800
+          }
+        }
+      }
+    },
+    "missing_forwarded": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "5c58839909678d907dd9490dc29a81cddf64d6760452d002fa408eccf07e31b9",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "5ffe3c6b85057ae1fe23b85bf099cf5d6b0db9c82eaf10f4bddf3d66854289e2",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "154d1f9eaecab01dc868b9ce00ef4faff9056e0c6eb1626431054b360f0ae9fd",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "f14044e954d3c5428559a8dd7f9c7a3d541c0d7fba9fc21f894435a04c8605ac",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "f1da599084937f563b9a077ad6ef255e0f2db2fe8f2d7e480c32c4ec4ff0a9a0",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "45fb9142619f28499b783b950bc1ead9c2afc6d2cadfecebc7a0eea50c64e3e6",
+            "scale": 1
+          }
+        ],
+        "context": "9e0788ae6ddbbf084a43be6d8f7e4057cfa2955062ce536abaac7fe2a9691e62"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "missing_forwarded",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "5f34292e115cf4a609b65bd0dc7fa52ba63c21a5968f6af8d9779a5ff3942896",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "2bcd54837898029378a2cdb6acb23dd8ee8f52be3282bbfb1d8f5d69ff42751d",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "unknown"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "unknown",
+            "conclusion": "unknown",
+            "failures": [],
+            "unresolved": [
+              "forwarded"
+            ],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "unresolved"
+        },
+        "graph": {
+          "receipt_root": "ecd20be2d25ba83bf5ac887bed62b67509f6ad5e50215900f22b4353d1287a94",
+          "verdict": "unresolved",
+          "issues": {
+            "forwarded": "missing"
+          },
+          "review": "unresolved",
+          "values": {
+            "size": true,
+            "forwarding": null,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": null,
+            "saves": null,
+            "before": null,
+            "after": null,
+            "reduction": null
+          }
+        }
+      }
+    },
+    "missing_quality": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "d860076c40cdb8d9964662f53859ac6f27d58c1146a301bd136119b40907bd89",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "378ab0cb083e3082e4cb66ad5b66ab16b1d7df43fe9e1988846979a1bead5da6",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "9e774c85f77b73a26ff6a9bb14705a5f2c0ab2c4231b48ceefe3675e3803139d",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "3ea28e625b94cba0d89c16252697c5f326d26f8cef0dfb8d874c6135706e6dc9",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "1cd859bac992f163dcda4bc5669cf0fa2458378ba21b3c34e06db1da75343dc7",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "b045aaaf166267d2ad98dd3c7c89cc8f8b0b36a3ddfefd3f92a29fe3d4d55c64",
+            "scale": 1
+          }
+        ],
+        "context": "1470653ccd727ab66fa3a2e6a7cfefa6b1df6b58755a56c37a9adac9d12c43ac"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "missing_quality",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "3e2a58aa8b826567e13e9f1b7286f53f11e66ec03d53bf69c1b0d7f2a444ce2f",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "2410c5004d200f9e0f4f04dba72822039f76b55f6806d0e9b091c10231e765da",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "unknown"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "unknown"
+              }
+            ],
+            "applicability": "unknown",
+            "conclusion": "unknown",
+            "failures": [],
+            "unresolved": [
+              "correct"
+            ],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "unresolved"
+        },
+        "graph": {
+          "receipt_root": "5b676e701d97e8a57842512a5ea63caff1165c3a7b1070c8b04ef06d91ca6cbd",
+          "verdict": "unresolved",
+          "issues": {
+            "correct": "missing"
+          },
+          "review": "unresolved",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": null,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": null,
+            "saves": null,
+            "before": null,
+            "after": null,
+            "reduction": null
+          }
+        }
+      }
+    },
+    "changed_audit": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "4562f6397ad38972402d2cc8a66486a5b1b1f4241189924c412d520193e79e5b",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "3a1fde686a30b12b4c24179571486aa0dfd51f111478f0f46f39c807bb370fbe",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "5d19bd599de2b937e15d87af6c6ea4a9232842c4ef7fb5519f571b43540acfa0",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "fb19caecea1a7d747d10bffec547a6828852f8aea0d0e14083669e6c0a4e9421",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "e8a4aa522799f0c09be363b722126f1f979be809ba022ead33bbf9ebd592b74f",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": false,
+            "evidence": "667a6591fa200f4151750d222f41af621e858141c12a0cbb5db8af4c20117138",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "26b1dbf56a5d65bb590c4ca5d714b9a907ad746597c8dc46f0db92f4701312b5",
+            "scale": 1
+          }
+        ],
+        "context": "2832ca493d556fa00dff324c676af9655407293e3ef16b05b7341f9d94bd8629"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": false,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "changed_audit",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "1dcf632fd7fd00d896ac640cef02ed7bdf11e4408951ed057f1ef9509903f2aa",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "871b22c060810392e8b743de1c35c9f569941c272f94ec3da15a79682608dbc3",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "false"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "inapplicable",
+            "conclusion": "inapplicable",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "out_of_scope"
+        },
+        "graph": {
+          "receipt_root": "41c5865f979feb40d53a8f408700ae0a39da9b15043534bb8f76633469890a80",
+          "verdict": "inapplicable",
+          "issues": {},
+          "review": "out_of_scope",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": false,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": null,
+            "saves": null,
+            "before": null,
+            "after": null,
+            "reduction": null
+          }
+        }
+      }
+    },
+    "minimum_charge": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "a5678da4a4baa259eb4f5bf8da6a5b45d4001a968f69d70e01872e51153fa380",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "dc4aeae07db4be6f1e89192b30ab1d9f51e97410cceea45a983b016e382af267",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "f9cc6529b91af85af134783391f782a81ced49dec188a256b18164b5b98149ca",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "14d348a461babfc7c5b2dc4dbfed585476ebea10b3657f4e7f07d62f7d190693",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 12000,
+            "evidence": "7da16a2523f2295cd171b32aea75160471605fe6ca1b77a14b802fef702c537c",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "f1e86d523827c2b1622ba1b89ed688ed454be27e7c8487eb9d0ff5d8100d5766",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "ceb0dcc02cea910fe91d27db2d8d1980b69c115a80664d3ad62011d0558c8bc8",
+            "scale": 1
+          }
+        ],
+        "context": "fce757cc1cd408db90ad206b68c00bcbd962454577bf3024d0ff56d85169eda8"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 12000,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "minimum_charge",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "52d7e1659eca09ec22ee501a7364d1bd652f4969ea8ab78f2fbf57b1afc051ad",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "e318e1f10d9ba2a8c52f5994a04bbf302cd0dababcf253152c83744f9dda0b26",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "true"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "inapplicable",
+            "conclusion": "inapplicable",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "out_of_scope"
+        },
+        "graph": {
+          "receipt_root": "28caf23f8c33cbcd91f8b62a30920aacd879d9fa69abbde5d626c4c8e4b0212c",
+          "verdict": "inapplicable",
+          "issues": {},
+          "review": "out_of_scope",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": true,
+            "qualityFloor": null,
+            "saves": null,
+            "before": null,
+            "after": null,
+            "reduction": null
+          }
+        }
+      }
+    },
+    "conflict": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "da3096f1070470ff8520b73f81e25a7482371b9fbb58ef3408518bebb008a3da",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "18cb521f9a74c37c7ff829e851a4ed7c3f3e93c219ffe16dd2a9b6a11170ec4f",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 800,
+            "evidence": "971547f3133672da400eeea3fd4d3a0ddf517aa2e17135a96351a6883a7d3e1a",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "5ccbfccfd3ad2f4cd0bfbf7f161aa0f9c58b6d150b90addf9346f1d9a7fdc9b4",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "c9ee9cd794eeb72946b80c79ab0ff4c3daa96f84a2c8b6f93015e6ca212dbbac",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "1f620d11f5f99fc63cca84521ad051f04ce9574981a3cbacafa9f8df07c161cc",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "6f8b87738391b23e372f139c563e88017a5298a1ee9ae3da95bc73591b1730be",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "9d589efab37f1128e6363324a07f54c05ac02e46938e0be5a51ea5b36c711689",
+            "scale": 1
+          }
+        ],
+        "context": "8c103239c0a747d95bccd190f90577cb437c71df10f7f08677ebdc22b0f82171"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": null,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "conflict",
+          "status": "disputed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "conflict",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "d59b8ae7e03f12c0d3623e8837481979e8be88666f0ae7a68acd808f1c87fb8d",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "f32deb15e70c6d8aa99eba65fbf6e788d1af2638657d9584ec0f6757c2367049",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "contradictory"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "contradictory",
+            "conclusion": "contradictory",
+            "failures": [],
+            "unresolved": [
+              "forwarded"
+            ],
+            "conflicts": [
+              "forwarded"
+            ],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "conflict"
+        },
+        "graph": {
+          "receipt_root": "b42d8100fb52b65fd409eb9dfba16decf0fa1ec308af7dece92fe3ddb823e154",
+          "verdict": "unresolved",
+          "issues": {
+            "forwarded": "disputed"
+          },
+          "review": "unresolved",
+          "values": {
+            "size": true,
+            "forwarding": null,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": null,
+            "saves": null,
+            "before": null,
+            "after": null,
+            "reduction": null
+          }
+        }
+      }
+    },
+    "quality_breach": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "488a9966bd54b70df47a5713e947973d39fd167fea21c05d9bdcf3b307ed7df3",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "86f5abd628f7c4b917f124f5316a722ae044d4caefdf1e6fc27db68932a4d71b",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "fe5fd14341307548c2134c4b14525a14e39b9c7c40e95a005a661efa6a0dea1a",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "6ad45ca4de27fa52a6bd4d19c41e772225d0ef0d8c21e01b968f3b0f011d64fd",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "0ab32b38e3850df820200b88ad0ffb75c7d562400dd552eb568b781d7a236b01",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "b004d928497bda2ffb96c6de6807283e458a5be470596513dc6cc94bbb11b590",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 949,
+            "evidence": "d41c237f66f6f69b6d089d3c242676b2e5339d0b4445a12180b2ed90e4502870",
+            "scale": 1
+          }
+        ],
+        "context": "c9b249b98b2c7b366314e611e7012d4f7a1cfc618aa4caec8d472907c8263a4e"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 949,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "quality_breach",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "a495a3682e2b6ec52f9d228f1eb9ab611be2516af8fcc26d422258fd4c6d0b70",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "04b06c69277e2cc84036e19b0e3e7d9fcd8a186913be64e31e6f60e036336e85",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "true"
+              }
+            ],
+            "applicability": "applicable",
+            "conclusion": "false",
+            "failures": [
+              "qualityFloor"
+            ],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "refuted"
+        },
+        "graph": {
+          "receipt_root": "f94c9574d838c9b9c5b84491f7c4022f092190704d6128e0b3661cb036a06875",
+          "verdict": "violated",
+          "issues": {},
+          "review": "refuted",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": false,
+            "saves": true,
+            "before": 12000,
+            "after": 10200,
+            "reduction": 1800
+          }
+        }
+      }
+    },
+    "falsifying_fees": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "cc7fce32d299d13f78f6d4400c480fc6d2d172c7f3e1643e71a084eb8af903e1",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "f9ff6ea67948f43510eb98d9e883e46263bb1e5da7c34167f66471e57c1e7e34",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "e8458c4086ff517299ea658231ae92dbcf01c2d660191e7d654f3ab508b982d9",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 5,
+            "evidence": "e6097d9380cc009964cd4cff8a4d95efd50e73152a7175cd4ce1f574cb0febe0",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "0eedd99e1e52716681eb291c263502245d8fa1f865e228110d4cf8ee4b22df9c",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "d5f3cac017278198bbdb57bd02748a4e59d3f957a4db3cb59fcd424ff47fa00d",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "154392487ce57d1b681824b4eb2639361723f95e3ed1f724e57cd71ba918e8f1",
+            "scale": 1
+          }
+        ],
+        "context": "ed5f747a45f49e4ba58ff131200039e5e6a2d1c9ac4f2f765b8b016658252861"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 5,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "falsifying_fees",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "36df0b0b38ccf44bbf285830bcf8bac8d79742f247a7cf1ee2a4c485aa6a54d4",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "20e5b6d71fb63c377045fe2e3af690b9b6a8b7f44147cc804c920caa02dc3896",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "applicable",
+            "conclusion": "false",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "refuted"
+        },
+        "graph": {
+          "receipt_root": "54c3b360070f523ed18fb02a87e067398e3fb534e47fedf3301f200f36ca2fe8",
+          "verdict": "violated",
+          "issues": {},
+          "review": "refuted",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": true,
+            "saves": false,
+            "before": 12000,
+            "after": 12200,
+            "reduction": -200
+          }
+        }
+      }
+    },
+    "break_even": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "2c71f6d793ab77fce50fbf683d1279652d66eb44e9016d5db6d067b3fd3262be",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 600,
+            "evidence": "07137d6fbaeb622dd5560aab95fafd92f79c8bf49fbd3891d637ff9ee57b56e6",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 10,
+            "evidence": "8a58377554be7d2aa493eefb4a0d8099a92b0deea43b85b3057342f9820f9183",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 4,
+            "evidence": "52a3000856aa78f75e70a890826cd60c8e478f17e9e6d46802a278c1e4f48692",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "870eae4677c68a9652aeb223ab900bf0cafcaf913e37114821e43c57f706e12f",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "97e922085586b2e5163fd4725fecfc1e85ff27e59a897b6c6618d0f284a757af",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 960,
+            "evidence": "48ced57938174d9b8fa0391e75bf73de14fda1e15c6848c3fe0ef65f58009653",
+            "scale": 1
+          }
+        ],
+        "context": "fefccbfa43fa86c297be88393e51840eee18ec8f49186692eae187130dcb70d2"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 600,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 10,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 4,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 960,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "break_even",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "28f213a84d6b1279683cb5dee479782328b051b6bda524c2a9b570f0a2edcca2",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "fb25f4f85e9de3818cf9e81e62671c42d28d9df8feb1e0391ee4aa2fc722148f",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "applicable",
+            "conclusion": "false",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "refuted"
+        },
+        "graph": {
+          "receipt_root": "78f104de1522285374f761d5454354f7535440f91fa645f1f41930aab09853fc",
+          "verdict": "violated",
+          "issues": {},
+          "review": "refuted",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": true,
+            "saves": false,
+            "before": 10000,
+            "after": 10000,
+            "reduction": 0
+          }
+        }
+      }
+    },
+    "recipient": {
+      "mapping": {
+        "schema_version": "librsi.mapping.v1",
+        "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+        "observations": [
+          {
+            "node": "requests",
+            "unit": "1",
+            "value": 1000,
+            "evidence": "78f4c0d6957f1255205a8fc35538fa9c5b17270528262f3ab6a0d4c3478036de",
+            "scale": 1
+          },
+          {
+            "node": "forwarded",
+            "unit": "1",
+            "value": 620,
+            "evidence": "0945f385796b2dbb2d79669d4ed9b9ab97b22afbc4b8eff04321ffb6d9e4c0c1",
+            "scale": 1
+          },
+          {
+            "node": "full",
+            "unit": "microUSD",
+            "value": 12,
+            "evidence": "810f36b692a6a5a17094561f760dbb589d7e9d7f93f27770ea7f4a594c8fafd2",
+            "scale": 1
+          },
+          {
+            "node": "first",
+            "unit": "microUSD",
+            "value": 3,
+            "evidence": "4f6182072dccd3975cd5daa66b93aaf3dc142b6d48e25e3f3766784d57530f9a",
+            "scale": 1
+          },
+          {
+            "node": "minimum",
+            "unit": "microUSD",
+            "value": 0,
+            "evidence": "40d98c96e21f64ad96f5739a9bc5af599951f9ee8d631c205a831e5fc180ba9b",
+            "scale": 1
+          },
+          {
+            "node": "compatible",
+            "unit": "bool",
+            "value": true,
+            "evidence": "3eab8220e1d779653aeeb99a25b2fbbb39446feba8b42e2361549cb93e9c3241",
+            "scale": 1
+          },
+          {
+            "node": "correct",
+            "unit": "1",
+            "value": 955,
+            "evidence": "888d1c488c43592f9fba4760eb04476f5085e1ca530417ca7331f3ad06e2d66f",
+            "scale": 1
+          }
+        ],
+        "context": "027be70f527a53309be913972a67738b01b1ecd395a9a4d362c69c7e47540ceb"
+      },
+      "facts": {
+        "requests": {
+          "value": 1000,
+          "unit": "request",
+          "definition": "Requests in this complete batch",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "forwarded": {
+          "value": 620,
+          "unit": "request",
+          "definition": "Requests sent to the full model after the first pass, at most once each",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "full": {
+          "value": 12,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one full model call, same in both arms",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "first": {
+          "value": 3,
+          "unit": "microUSD/request",
+          "definition": "MicroUSD for one first pass, paid on every request",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "minimum": {
+          "value": 0,
+          "unit": "microUSD",
+          "definition": "Minimum billed per batch in microUSD, zero if absent",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "compatible": {
+          "value": true,
+          "unit": "bool",
+          "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        },
+        "correct": {
+          "value": 955,
+          "unit": "request",
+          "definition": "Cascade answers matching the independent label in this batch",
+          "revision": "recipient",
+          "status": "observed",
+          "expires_at": null
+        }
+      },
+      "expected": {
+        "scoped": {
+          "evaluation_id": "1cfb7d122ac650c9776a9b818393a9aedd005dabe6431e02249fe1e7b0d4400f",
+          "evaluation": {
+            "schema_version": "librsi.evaluation.v1",
+            "claim": "4d9054429c66544785e210905d6ca3a2caf18c2da03c8f0c0a4be69cc34b3722",
+            "mapping": "f14689b3a73e817c0ca6158cda969db6e00d7031950f046d900e76382f218e27",
+            "conditions": [
+              {
+                "id": "size",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "forwarding",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "qualityAudit",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "fees",
+                "role": "assumption",
+                "value": "true"
+              },
+              {
+                "id": "minimumCharge",
+                "role": "exception",
+                "value": "false"
+              },
+              {
+                "id": "qualityFloor",
+                "role": "failure",
+                "value": "false"
+              }
+            ],
+            "applicability": "applicable",
+            "conclusion": "true",
+            "failures": [],
+            "unresolved": [],
+            "conflicts": [],
+            "overflow": [],
+            "effectiveness": "unmeasured",
+            "benefit": "unmeasured",
+            "authorized": false
+          },
+          "review": "supported"
+        },
+        "graph": {
+          "receipt_root": "aaa0b29b22434af94d342d504170b08f1f9af177f66756605df9d0b99ff6503c",
+          "verdict": "clear",
+          "issues": {},
+          "review": "supported",
+          "values": {
+            "size": true,
+            "forwarding": true,
+            "qualityAudit": true,
+            "fees": true,
+            "minimumCharge": false,
+            "qualityFloor": true,
+            "saves": true,
+            "before": 12000,
+            "after": 10440,
+            "reduction": 1560
+          }
+        }
+      }
+    }
+  },
+  "adverse_forecast": {
+    "batches": 1000,
+    "gross_per_batch": 1800,
+    "ongoing_per_batch": 100,
+    "setup": 1600000,
+    "evaluation": 64000,
+    "acquisition": 100000,
+    "net": -64000
+  }
+}
