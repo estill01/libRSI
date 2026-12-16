@@ -457,3 +457,87 @@ def test_permission_to_evaluate_does_not_create_an_acquisition_or_commission():
             replace(route, offer=offer, leads=(trial,), assessment=reading)
     with pytest.raises(ValueError, match="joint assessment"):
         replace(BUY, assessment=reading)
+
+
+def test_check_cannot_leave_after_expiry_or_without_assessment_authority():
+    calls = []
+
+    def unexpected(raw):
+        calls.append(raw)
+        return ANSWER.encode()
+
+    with pytest.raises(PermissionError, match="expired before dispatch"):
+        assess(
+            NEED,
+            [LEAD],
+            REQUEST,
+            permit=allow,
+            verify=verified,
+            exchange=unexpected,
+            clock=iter((20, REQUEST.expires_at)).__next__,
+        )
+    with pytest.raises(PermissionError, match="request is no longer authorized"):
+        assess(
+            NEED,
+            [LEAD],
+            REQUEST,
+            permit=lambda c: c.action != "assess",
+            verify=verified,
+            exchange=unexpected,
+            clock=lambda: 20,
+        )
+    assert not calls
+    with pytest.raises(ValueError):
+        replace(REQUEST, sources=())
+    with pytest.raises(ValueError):
+        replace(REQUEST, issued_at=REQUEST.expires_at)
+    with pytest.raises(ValueError):
+        replace(ANSWER, issued_at=ANSWER.expires_at)
+    with pytest.raises(ValueError):
+        replace(ANSWER, status="relevant")
+    with pytest.raises(ValueError):
+        replace(ANSWER, verification="endorsed")
+
+
+def test_incomplete_need_can_justify_inquiry_without_clearing_a_license():
+    need = derive(TARGET, ROWS, minimum_support=2)
+    assert need.status == "unresolved"
+    approved = Assessment(need.root, REQUEST, ANSWER)
+    buy = replace(BUY, demand=need.root, assessment=approved)
+    ask = replace(RESEARCH, demand=need.root)
+    result = compare(need, [buy, ask], now=20, available=20, permit=allow)
+    assert result.choice == "lab"
+    assert "incomplete_objective" in result.estimates["buy"]["reasons"]
+    with pytest.raises(ValueError, match="duplicate"):
+        compare(need, [ask, ask], now=20, available=20, permit=allow)
+
+
+def test_combination_cannot_alias_an_item_or_a_direct_method():
+    renamed = replace(LEAD, revision=digest("another-version"))
+    pair = Offer("bundle", "combined", (LEAD.root, renamed.root), 12, 2)
+    with pytest.raises(ValueError, match="revisions"):
+        Alternative(demand=NEED.root, offer=pair, leads=(LEAD, renamed), expires_at=120)
+    with pytest.raises(ValueError, match="combination"):
+        replace(BUY, offer=replace(BUY.offer, kind="combined"))
+    with pytest.raises(ValueError, match="direct method"):
+        replace(LOCAL, leads=(LEAD,))
+    with pytest.raises(ValueError, match="evidence"):
+        replace(LOCAL, downside=20)
+
+
+def test_local_computation_cannot_outlive_the_earliest_fact():
+    graph = _model()
+    facts = _facts()
+    facts["count"] = replace(facts["count"], expires_at=23)
+    view = review(
+        graph,
+        facts,
+        expected_root=graph.root,
+        now=15,
+        dependencies={"request": REQUEST.root, "demand": NEED.root},
+    )
+    assessment = Assessment.local(NEED, REQUEST, view, uncertainty=digest("conditional"))
+    assert assessment.evidence.expires_at == 23 < REQUEST.expires_at
+    choice = replace(BUY, assessment=assessment)
+    assert compare(NEED, [choice], now=22, available=10, permit=allow).choice == "buy"
+    assert compare(NEED, [choice], now=23, available=10, permit=allow).choice is None

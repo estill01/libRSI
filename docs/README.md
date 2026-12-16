@@ -121,6 +121,11 @@ or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](ser
 
 ## Choose optional intelligence
 
+- [Derive a need from a private objective](intelligence-demand.md), reconsider
+  a lead, [price a test](intelligence-demand.md#what-could-a-new-observation-change)
+  or accept evidence from a service supplied by your application.
+- [Resume a stream of changes](discovery-issuer.md#catch-up-after-an-empty-result)
+  after a miss and [recheck each reader's decision](implementation/operations/intelligence/recipients/README.md).
 - [Try a governed consultation](intelligence.md) and [trace the decision](observatory-intelligence.md).
 - [Connect an existing reasoning backend](intelligence-adapters.md) with a scoped request.
 - [Look up a reference in Discovery](intelligence-inquiry.md) or

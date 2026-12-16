@@ -4,6 +4,8 @@
 
 [Installed investigation](transfer/README.md) · [Six matched strategies](strategies/README.md) · [Publication correction](qualification/README.md) · [Independent operator return](qualification/operators.md)
 
+[Private demand and hosted evidence](../../../intelligence-demand.md) · [Notification comparison](opportunities/README.md) · [Service improvements](improvement/README.md) · [Reader restart](recipients/README.md) · [Measurement pricing](measurement/README.md)
+
 A provider can supply an idea, a computation or new evidence. Only the
 application knows its objective, allowable inputs, current alternative,
 actual bill and authority to act. Keep those responsibilities visible even

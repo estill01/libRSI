@@ -154,3 +154,11 @@ def test_more_useful_method_needs_approval_and_current_rights_then_monitoring_ca
         )
         assert choice(menu(), binding).choice == "try"
         selected.validate()
+
+
+def test_followup_without_the_economic_comparison_cannot_train():
+    need, routes, plan, window, observation, measured = observations("local-trial", 2)
+    with pytest.raises(ValueError):
+        replace(measured, elapsed=-1)
+    with pytest.raises(TypeError, match="explicit matched comparison"):
+        episode(need, routes, plan, window, observation, observation, now=61, permit=allow)

@@ -219,3 +219,56 @@ def test_reconcile_requires_consistent_cursor_prior_and_fresh_complete_map():
         channel.pull(changes.head).reconcile(changes.head, {}, old)
     with pytest.raises(ValueError):
         first.reconcile(replace(empty, tip=digest("other")), {}, old)
+
+
+def test_replay_needs_the_exact_accepted_prefix_and_no_extra_fields():
+    source = Channel()
+    source.entries = [FIRST]
+    saved = source.pull().head
+    # The publisher now advertises a longer history on a conflicting prefix.
+    fork = replace(FIRST, after=digest("replaced"))
+    source.entries = [fork, replace(SECOND, before=fork.after)]
+    with pytest.raises(PermissionError):
+        source.pull(saved)
+    source.entries = [FIRST]
+    page = source.pull()
+    with pytest.raises(ValueError, match="more revisions"):
+        page.reconcile(
+            Cursor.initial(WATCH), {}, {SUBJECT: digest("1"), digest("new"): digest("2")}
+        )
+    query = json.loads(source.responses[-1])["body"]["request"]
+    query["unexpected"] = "another argument"
+    with pytest.raises(PermissionError):
+        source.exchange(canonical_json(query).encode())
+    with pytest.raises(ValueError):
+        replace(saved, position=True)
+    with pytest.raises(ValueError):
+        replace(WATCH, destination=WATCH.issuer)
+    with pytest.raises(ValueError):
+        replace(WATCH, purpose="x" * 257)
+
+
+@pytest.mark.parametrize("problem", ["different tip", "extra envelope"])
+def test_verified_page_must_recompute_the_claimed_terminal_tip(problem):
+    channel = Channel()
+    channel.entries = [FIRST]
+
+    def contradictory(request):
+        reply = json.loads(channel.exchange(request))
+        if problem == "different tip":
+            reply["body"]["head"]["tip"] = digest("wrong")
+            reply["proof"] = channel.sign(canonical_json(reply["body"]).encode()).hex()
+        else:
+            reply["extra"] = "shadow"
+        return canonical_json(reply).encode()
+
+    with pytest.raises(PermissionError):
+        refresh(
+            WATCH,
+            current=channel.current,
+            verify=channel.verify,
+            exchange=contradictory,
+            clock=lambda: 100,
+        )
+    # The preceding failure does not move the next valid reader's head.
+    assert channel.pull().head == Cursor.initial(WATCH).advance(FIRST)

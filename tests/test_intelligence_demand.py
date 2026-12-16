@@ -223,3 +223,37 @@ def test_requirements_keep_repair_missing_evidence_and_exploration_distinct():
     projected = disclose(NEED, intent, destination="study", permit=allow)
     assert question.root.encode() not in projected and NEED.root.encode() not in projected
     assert "work" not in projected.decode()
+
+
+def test_outside_metadata_cannot_replace_a_local_objective_or_rewrite_the_scan():
+    for horizon in (False, 0, 2**53):
+        with pytest.raises(ValueError):
+            replace(TARGET, horizon=horizon)
+    with pytest.raises(ValueError):
+        replace(TARGET, origin="publisher")
+    with pytest.raises(ValueError):
+        derive(TARGET, ROWS, minimum_support=0)
+    private = scan(NEED, [LEAD], now=50, permit=allow)
+    assert private.root != scan(NEED, [], now=50, permit=allow).root
+    with pytest.raises(ValueError):
+        scan(NEED, [LEAD], now=50, permit=allow, intents=("all",))
+    row: Any = LEAD.to_dict()
+    for read in (
+        lambda: replace(TARGET, objective=row),
+        lambda: derive(row, ROWS),
+        lambda: derive(TARGET, [row]),
+        lambda: scan(row, [LEAD], now=50, permit=allow),
+        lambda: scan(NEED, [row], now=50, permit=allow),
+        lambda: disclose(NEED, row, destination="catalog", permit=allow),
+    ):
+        with pytest.raises(TypeError):
+            read()
+
+
+def test_nested_failure_counts_do_not_determine_the_callers_failure_rate():
+    activity = Activity(limit=1)
+    activity.record_total("reader", calls=12, elapsed_ns=8, failures=3, recursive_calls=2)
+    (hot,) = activity.rank(focus="errors")
+    issue = replace(TARGET, objective=Objective(minimize="failed"), desired=0, unit="fraction")
+    with pytest.raises(ValueError, match="outer-call failures"):
+        derive(issue, opportunity=hot)

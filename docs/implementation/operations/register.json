@@ -2545,7 +2545,8 @@
         "docs/intelligence-demand.md",
         "src/librsi/intelligence/demand/_needs.py",
         "tests/test_intelligence_demand.py::test_gap_uses_equal_group_weights_and_exact_objective",
-        "tests/test_intelligence_demand.py::test_ranked_activity_is_measured_per_outer_use_not_inferred_savings"
+        "tests/test_intelligence_demand.py::test_ranked_activity_is_measured_per_outer_use_not_inferred_savings",
+        "tests/test_intelligence_demand.py::test_nested_failure_counts_do_not_determine_the_callers_failure_rate"
       ]
     },
     {
@@ -2568,7 +2569,8 @@
       "evidence": [
         "src/librsi/intelligence/demand/_leads.py",
         "tests/test_intelligence_demand.py::test_interest_is_a_separately_authorized_projection_without_private_commitments",
-        "tests/test_intelligence_demand.py::test_first_match_correction_and_loss_recompute_against_a_full_snapshot"
+        "tests/test_intelligence_demand.py::test_first_match_correction_and_loss_recompute_against_a_full_snapshot",
+        "tests/test_intelligence_demand.py::test_outside_metadata_cannot_replace_a_local_objective_or_rewrite_the_scan"
       ]
     },
     {
@@ -2594,7 +2596,8 @@
         "src/librsi/intelligence/demand/_evidence.py",
         "tests/test_intelligence_demand_menu.py::test_native_screen_keeps_its_own_receipt_and_conditional_scope",
         "tests/test_intelligence_demand_menu.py::test_a_lucrative_forecast_cannot_override_evidence",
-        "tests/test_intelligence_understanding.py"
+        "tests/test_intelligence_understanding.py",
+        "tests/test_intelligence_demand_menu.py::test_local_computation_cannot_outlive_the_earliest_fact"
       ]
     },
     {
@@ -2619,7 +2622,9 @@
       "evidence": [
         "src/librsi/intelligence/demand/_menu.py",
         "tests/test_intelligence_demand_menu.py::test_actual_native_selection_carries_complete_bills_and_stop",
-        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members"
+        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members",
+        "tests/test_intelligence_demand_menu.py::test_incomplete_need_can_justify_inquiry_without_clearing_a_license",
+        "tests/test_intelligence_demand_menu.py::test_combination_cannot_alias_an_item_or_a_direct_method"
       ]
     },
     {
@@ -2833,7 +2838,8 @@
         "src/librsi/intelligence/demand/_evidence.py",
         "tests/test_intelligence_demand_menu.py::test_independent_wire_provider_needs_no_application_or_engine_import",
         "tests/test_intelligence_demand_menu.py::test_changed_grant_in_flight_or_during_verification_and_no_implicit_retry",
-        "docs/intelligence-demand.md"
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_menu.py::test_check_cannot_leave_after_expiry_or_without_assessment_authority"
       ]
     },
     {
@@ -2859,7 +2865,9 @@
         "docs/discovery-issuer.md",
         "tests/test_discovery_changes.py::test_empty_first_match_then_correction_withdraw_revoke_and_rejoin",
         "tests/test_discovery_changes.py::test_lost_page_does_not_advance_or_apply_and_a_moving_head_must_restart",
-        "tests/test_discovery_changes.py::test_even_authenticated_wrong_head_gap_and_fork_are_refused"
+        "tests/test_discovery_changes.py::test_even_authenticated_wrong_head_gap_and_fork_are_refused",
+        "tests/test_discovery_changes.py::test_replay_needs_the_exact_accepted_prefix_and_no_extra_fields",
+        "tests/test_discovery_changes.py::test_verified_page_must_recompute_the_claimed_terminal_tip"
       ]
     },
     {
@@ -2884,7 +2892,8 @@
         "docs/intelligence-demand.md",
         "tests/test_intelligence_demand_followup.py::test_inferred_criterion_needs_separate_confirmation_before_selecting",
         "tests/test_intelligence_demand_followup.py::test_forecast_can_fail_and_a_guard_can_outweigh_the_primary",
-        "tests/test_intelligence_demand_followup.py::test_unavailable_outcomes_and_different_measurement_contexts_cannot_be_reused"
+        "tests/test_intelligence_demand_followup.py::test_unavailable_outcomes_and_different_measurement_contexts_cannot_be_reused",
+        "tests/test_intelligence_demand_followup.py::test_measured_without_a_forecast_is_not_a_zero_error_or_an_unobserved_result"
       ]
     },
     {
@@ -2932,7 +2941,8 @@
         "docs/intelligence-demand.md",
         "tests/test_intelligence_demand_price.py::test_maximum_beats_the_next_best_choice_and_margin_strictly",
         "tests/test_intelligence_demand_price.py::test_exact_decimal_cost_and_risk_limits_match_fresh_comparisons",
-        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members"
+        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members",
+        "tests/test_intelligence_demand_price.py::test_price_limit_uses_exact_net_when_display_rounds_away_a_charge"
       ]
     },
     {
@@ -2959,7 +2969,8 @@
         "docs/intelligence-demand.md",
         "tests/test_intelligence_demand_learning.py::test_realized_comparison_requires_both_an_attribution_and_learning_permission",
         "tests/test_intelligence_demand_learning.py::test_more_useful_method_needs_approval_and_current_rights_then_monitoring_can_reverse_it",
-        "tests/test_intelligence_demand_followup.py::test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_label"
+        "tests/test_intelligence_demand_followup.py::test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_label",
+        "tests/test_intelligence_demand_learning.py::test_followup_without_the_economic_comparison_cannot_train"
       ]
     },
     {

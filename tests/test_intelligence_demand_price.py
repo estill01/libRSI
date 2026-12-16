@@ -81,3 +81,13 @@ def test_exact_decimal_cost_and_risk_limits_match_fresh_comparisons(weight):
         if plan.choice == "buy" and plan.estimates["buy"]["net"] > plan.estimates["try"]["net"]:
             wins.append(Fraction(tick, 20))
     assert result.maximum == max(wins, default=None)
+
+
+def test_price_limit_uses_exact_net_when_display_rounds_away_a_charge():
+    level = 2**52
+    item = replace(BUY, offer=replace(BUY.offer, benefit=level, cost=3.125))
+    plan = compare(NEED, [item, LOCAL], now=20, available=level, delay_price=0.5, permit=allow)
+    assert "net_ratio" in plan.estimates["buy"]
+    cap = limit(item, LOCAL, quantum=0.125, available=level)
+    assert cap.break_even == level - 10
+    assert cap.maximum == Fraction((level - 10) * 8 - 1, 8)

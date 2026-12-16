@@ -139,3 +139,25 @@ def test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_
             expected_outcome=outcome.root,
             now=90,
         )
+
+
+def test_measured_without_a_forecast_is_not_a_zero_error_or_an_unobserved_result():
+    window = replace(SCOPE, estimate=None)
+    actual = replace(RESULT, window=window.root)
+    seen = followup(
+        NEED,
+        [LOCAL],
+        PLAN,
+        window,
+        actual,
+        expected_window=window.root,
+        expected_outcome=actual.root,
+        now=window.end,
+    )
+    assert seen["signed_error"] is None and not seen["primary_met"] and seen["investigate"]
+    with pytest.raises(ValueError):
+        replace(RESULT, samples=-1)
+    with pytest.raises(ValueError):
+        replace(RESULT, samples=0)
+    with pytest.raises(ValueError):
+        replace(RESULT, status="observed", actual=None)
