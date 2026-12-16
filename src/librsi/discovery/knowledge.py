@@ -103,6 +103,26 @@ def _eligible(
     }
 
 
+# An opt-in reserved procedure binding. Native catalog routes cannot establish
+# independent approval of these additional owners by themselves.
+_PACK_INPUTS = "librsi.pack.inputs.v1"
+
+
+def _pack_mark(parents: Sequence[str]) -> str:
+    return digest([_PACK_INPUTS, sorted(parents)])
+
+
+def _pack_parameters(parents: Sequence[str]) -> dict[str, str]:
+    return {_PACK_INPUTS: _pack_mark(parents)} if parents else {}
+
+
+def _restricted(item: Finding) -> str | None:
+    parameters = item.discovery.procedure.get("parameters")
+    if isinstance(parameters, Mapping) and _PACK_INPUTS in parameters:
+        return str(parameters[_PACK_INPUTS])
+    return None
+
+
 class Catalog(Journal):
     """Keep development findings shareable and independent validation evidence private."""
 
@@ -259,6 +279,7 @@ class Catalog(Journal):
         retiring: str | None = None,
         screening: bool = False,
         unavailable: set[str] | None = None,
+        pack_inputs: Mapping[str, str] | None = None,
     ) -> tuple[dict[str, Finding], dict[str, Finding]]:
         """Return the source graph and eligible subset from the same snapshot.
 
@@ -343,6 +364,15 @@ class Catalog(Journal):
                 for key, row in entries.items()
                 if row.discovery.context == self.profile
                 and not blocked.isdisjoint(source_fingerprints(research_key(row.discovery.run_id)))
+            )
+        # A pack-controlled finding cannot escape through a generic lookup,
+        # onward manifest, publication, import or its native descendants.
+        if not historical:
+            allowed = pack_inputs or {}
+            invalid.update(
+                k
+                for k, row in entries.items()
+                if (mark := _restricted(row)) is not None and allowed.get(k) != mark
             )
         return entries, _eligible(entries, invalid, blocked, sharing=sharing is not None)
 
@@ -467,12 +497,21 @@ class Catalog(Journal):
         """Retire incompatible claims permanently, even if an old version later returns."""
         label(name)
         label(version)
+        entries, readable = self._snapshot()
+        considered = dict(readable)
+        considered.update(
+            (k, row)
+            for k, row in entries.items()
+            if row.discovery.context == self.profile and _restricted(row) is not None
+        )
         stale = tuple(
             r.root
-            for r in self.history()
+            for r in considered.values()
             if name in r.discovery.dependencies and r.discovery.dependencies[name] != version
         )
         with self._db(write=True) as db:
+            withdrawn = self._rows(db, "withdrawals")
+            stale = tuple(k for k in stale if k not in withdrawn)
             for key in stale:
                 self._append(
                     db,
@@ -522,8 +561,9 @@ class Catalog(Journal):
         *,
         strict: bool,
         require_independent: bool = False,
+        pack_inputs: Mapping[str, str] | None = None,
     ) -> dict[str, Finding]:
-        entries, readable = self._snapshot(sharing=destination)
+        entries, readable = self._snapshot(sharing=destination, pack_inputs=pack_inputs)
         selected: dict[str, Finding] = {}
         for root in roots:
             try:

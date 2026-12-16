@@ -2297,7 +2297,7 @@
       "acceptance": "Keep adaptation, composition, inspection, contribution and onward disclosure under independent owner and source grants. Re-evaluate conclusions on upstream change.",
       "verify": "Deny unauthorized redistribution, stale grants and superseded parents. Check correction and withdrawal across restarts, including a derived result with two ancestors. Check each original and derivative holder at delivery, including live issuer expiry, native issuer vetoes and correction of a source case or publication. Bind the exact output, audience and purpose. Recheck after callbacks.",
       "state": "checked",
-      "effect": "Fresh authority fenced originals, combined results, historic summaries and derivatives. Correction propagated through reopened descendants. Callback checks include late expiry and exact output holders. Hosts still own source authentication and atomic effects across issuers.",
+      "effect": "Three catalogs enforced the original rights, additional holders and output-specific permissions. An ordinary export could not bypass the bound parents. Fresh derivative grants enabled a third reader and later withdrawal fenced it across restarts. The host still owns authentication and atomic effects.",
       "evidence": [
         "docs/intelligence-composition.md",
         "src/librsi/intelligence/composition/_rights.py",
@@ -2307,7 +2307,10 @@
         "tests/test_intelligence_composition.py::test_recheck_issuer_lifetime_after_other_sources_and_authority_before_returning_bytes",
         "tests/test_intelligence_composition.py::test_original_delivery_pinned_retrieval_and_revocation_during_fetch",
         "tests/test_intelligence_composition.py::test_derivative_release_never_ignores_output_rights_or_source_aliases",
-        "tests/test_intelligence_composition.py::test_archived_assessment_finds_affected_outputs_and_requires_new_disclosure_authority"
+        "tests/test_intelligence_composition.py::test_archived_assessment_finds_affected_outputs_and_requires_new_disclosure_authority",
+        "tests/test_intelligence_composition.py::test_only_a_fully_authorized_pack_can_issue_a_derivative_across_a_third_boundary",
+        "src/librsi/discovery/knowledge.py",
+        "src/librsi/discovery/issuer.py"
       ]
     },
     {

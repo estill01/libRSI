@@ -77,6 +77,7 @@ pin one verifier and hold if unavailable.
 | Selection and consultation | Eligible alternatives, snapshot commitment and dispatch disposition | Local forecasts, checks, projections, history and the actual invoice |
 | Product v1 | Exact body digest, observations, comparison procedure, hypotheses, outcome, uncertainty, limitations and evidence ancestry | Raw inputs outside the approved data scope and live source authority |
 | Pack v1 | Canonical manifest, member roots, parent links, representation bindings and explicit cross-member mappings | Individually approved bodies, live grants, revocation journal, fresh recipient observations and independent test |
+| Derivative | Bind parent roots in `Comparison.capture` and `produce`, then register the extended pack. Use `Library.respond_derivative` for a new reader. | Original and derivative grants, additional holders and latest source status. Ordinary catalog export remains fenced. |
 | Issuer refresh | Authenticated response to a fresh, scoped request for the exact findings | Trusted verifier, current grant and origin routing |
 | Exchange | Curated contribution, exact current release, attached knowledge where present and independently bound local mapping | Recipient assessment and authorization to act |
 

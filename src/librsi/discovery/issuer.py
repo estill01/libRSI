@@ -162,6 +162,24 @@ def respond(
     Never obtain the grant or signer from the request. The native catalog
     computes the admitted subset including every ancestor in one read.
     """
+
+    def select(roots: Sequence[str], independent: bool) -> tuple[Finding, ...]:
+        if independent:
+            return owner.shared(roots, destination=grant.destination, require_independent=True)
+        return owner.admitted(roots, destination=grant.destination)
+
+    return _respond(owner, raw, grant=grant, sign=sign, select=select)
+
+
+def _respond(
+    owner: Catalog,
+    raw: bytes,
+    *,
+    grant: Grant,
+    sign: Callable[[bytes], bytes],
+    select: Callable[[Sequence[str], bool], tuple[Finding, ...]],
+) -> bytes:
+    """Validate the exact challenge before asking the relevant owner for fresh rows."""
     from .knowledge import Catalog
 
     if (
@@ -183,10 +201,7 @@ def respond(
         raise PermissionError("invalid or stale discovery challenge") from None
 
     roots = request["requested"]
-    if request["independent"]:
-        rows = owner.shared(roots, destination=grant.destination, require_independent=True)
-    else:
-        rows = owner.admitted(roots, destination=grant.destination)
+    rows = select(roots, request["independent"])
     now = _current(request, owner.clock())
     rows = tuple(row for row in rows if row.expires_at is not None and now < row.expires_at)
     if request["independent"] and len(rows) != len(roots):

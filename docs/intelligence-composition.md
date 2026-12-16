@@ -171,7 +171,10 @@ issuers withhold use. A pack cannot grant itself rights.
    Enrichment requires disclosure. Training, onward transfer and deployment
    stay separate. `disclose` exports only the authorized manifest.
 3. To contribute a derivative, measure **new local cases**. Set the product's
-   `dependencies` to all input member roots. Register the input pack and a
+   `dependencies` to all input member roots. Pass the same sorted roots as
+   `parents=` to `Comparison.capture` **before** a share can exist. This pins
+   the required parents in the native record. The ordinary catalog withholds
+   it and dependent records from reuse, export and publication. Register the input pack and a
    second pack adding the new product and preserving all input relations.
    Call `lib.contribute(input_pack.root, new_product, catalog=local,
    purpose="trial", destination="reader")`. Every origin and additional
@@ -181,7 +184,13 @@ issuers withhold use. A pack cannot grant itself rights.
    measurements are useful when qualified and permitted.
 4. Keep original restrictions in force. A derivative authorizes no copying
    of earlier bodies. A later recipient still needs its own access to every
-   required ancestor. The host must review free text, attachments and actual
+   required ancestor. To answer a live challenge for this one new product,
+   use `library.respond_derivative(input_pack.root, new_product, raw,
+   catalog=local, grant=scope, sign=sign)`. The ordinary issuer cannot attest
+   to it. This path rechecks input and output authority, emits a scoped native
+   finding and leaves the recipient responsible for registering the complete
+   chain. A legacy body without the parent binding cannot authorize a new
+   contribution. The host must review free text, attachments and actual
    disclosure content before sending anything.
 5. On authenticated notice use `retire(pin, reason="withdrawn")` or name a
    distinct `replacement` for a correction or supersession. `revoke` withdraws

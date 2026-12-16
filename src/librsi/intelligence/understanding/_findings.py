@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from math import floor
 
-from ...discovery.knowledge import Catalog, Finding
+from ...discovery.knowledge import Catalog, Finding, _pack_parameters
 from ...discovery.lineage import research_key
 from ...discovery.records import labels
 from ...exchange.contracts import STAGES, Workload, fingerprint, integer, number, one_of, symbol
@@ -36,6 +36,7 @@ def capture(
     comparison_root: str,
     failure: str | None = None,
     lineage: Sequence[str] = (),
+    parents: Sequence[str] = (),
     source: str = "development",
     share_with: Sequence[str] = (),
     expires_at: int | None = None,
@@ -85,6 +86,7 @@ def capture(
         run_id=run_id,
         method=method,
         operations=procedure,
+        parameters=_pack_parameters(tuple(fingerprint(p) for p in labels(parents))),
         gain=gain,
         uncertainty=uncertainty,
         cost=number(cost, 0),

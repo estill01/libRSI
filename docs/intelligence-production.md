@@ -114,7 +114,11 @@ Pass the same `report` as the second argument to both `trial.capture` and
 `produce`. Supply any exact `release`, `publication` and native `subject`
 used by that review. A new report with `previous=old.report` needs
 `previous=old` in `produce`. The new product preserves the full sequence
-of checks and adds the previous product root to its dependencies.
+of checks and adds the previous product root to its dependencies. When sharing a derivative,
+pass the entire set of input product pins to `trial.capture(parents=...)`
+including any preceding product. Keep the same dependencies in `produce`.
+The [derivative path](intelligence-composition.md#authority-from-origin-to-derivative)
+rechecks all parties. A revision carrying historical frames stays local.
 `new.follows(old)` checks the predecessor and history prefix together.
 
 | Product field | What can be concluded |

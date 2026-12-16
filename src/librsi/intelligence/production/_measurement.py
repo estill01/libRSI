@@ -10,7 +10,7 @@ from fractions import Fraction
 from statistics import mean
 from typing import Literal
 
-from ...discovery.knowledge import Catalog, Finding
+from ...discovery.knowledge import Catalog, Finding, _pack_parameters
 from ...discovery.lineage import _RESEARCH, research_key
 from ...discovery.records import labels
 from ...exchange.contracts import (
@@ -238,12 +238,14 @@ class Comparison(Record):
         run_id: str,
         operations: Sequence[str],
         lineage: Sequence[str] = (),
+        parents: Sequence[str] = (),
         share_with: Sequence[str] = (),
         expires_at: int | None = None,
         disclose: bool = False,
         contribute: bool = False,
     ) -> Finding:
         """Use the ordinary native catalog, including original case aliases and grants."""
+        parents = pins(parents)
         names = labels(lineage)
         # The same upstream evidence can be cited as a label or as its digest.
         # Keep canonical marks for both forms without persisting the label.
@@ -264,6 +266,7 @@ class Comparison(Record):
                 run_id=run_id,
                 method=self.method,
                 operations=tuple(symbol(k) for k in operations),
+                parameters=_pack_parameters(parents),
                 gain=self.gain,
                 uncertainty=self.uncertainty if self.failure is None else None,
                 cost=self.cost,
@@ -285,6 +288,7 @@ class Comparison(Record):
             run_id=run_id,
             operations=operations,
             lineage=tuple(inherited | set(self.lineage)),
+            parents=parents,
             gain=self.gain,
             uncertainty=self.uncertainty if self.failure is None else None,
             failure=self.failure,

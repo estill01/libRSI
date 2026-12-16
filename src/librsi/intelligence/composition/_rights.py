@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from ...discovery import issuer
 from ...discovery._journal import Journal
 from ...discovery.issuer import LiveIssuer
-from ...discovery.knowledge import Catalog
+from ...discovery.knowledge import Catalog, Finding, _pack_mark
 from ...exchange.contracts import (
     BASES,
     Record,
@@ -154,7 +155,11 @@ class Library(Journal):
                 if isinstance(binding, LiveIssuer) and binding.grant.purpose != purpose:
                     raise PermissionError("issuer purpose differs")
                 if isinstance(binding, Catalog) and origin == self.profile:
-                    rows = binding.history()
+                    parent_pins = {
+                        m.finding: _pack_mark(m.parents) for m in batch if m.finding and m.parents
+                    }
+                    _, eligible = binding._snapshot(pack_inputs=parent_pins)
+                    rows = tuple(eligible.values())
                 else:
                     rows = binding.admitted(keys, destination=self.profile)
                 current = {item.root: digest(item.to_dict()) for item in rows}
@@ -551,7 +556,13 @@ class Library(Journal):
                 )
                 for root in roots
             )
-            (native,) = catalog.shared((product.finding.root,), destination=destination)
+            if product.dependencies:
+                allowed = {product.finding.root: _pack_mark(product.dependencies)}
+                native = catalog._shared(
+                    (product.finding.root,), destination, strict=True, pack_inputs=allowed
+                )[product.finding.root]
+            else:
+                (native,) = catalog.shared((product.finding.root,), destination=destination)
             if native != product.finding:
                 raise PermissionError("independently authorize the exact local finding")
             return approvals
@@ -631,3 +642,38 @@ class Library(Journal):
             destination=destination,
             ledger=ledger,
         )
+
+    def respond_derivative(
+        self,
+        root: str,
+        product: Product,
+        raw: bytes,
+        *,
+        catalog: Catalog,
+        grant: issuer.Grant,
+        sign: Callable[[bytes], bytes],
+        ledger: Ledger | None = None,
+    ) -> bytes:
+        """Answer one fresh issuer query after reauthorizing the exact derivative.
+
+        Bind the input pack, issued product, signing function, grant and peer
+        independently of the request. This issues only the native finding.
+        The new reader must separately acquire each required input.
+        """
+        if type(grant) is not issuer.Grant or grant.roots != (product.finding.root,):
+            raise PermissionError("scope one live grant to this derivative")
+
+        def select(roots: Sequence[str], independent: bool) -> tuple[Finding, ...]:
+            if tuple(roots) != grant.roots:
+                raise PermissionError("a derivative needs an exact single-member request")
+            self.contribute(
+                root,
+                product,
+                catalog=catalog,
+                destination=grant.destination,
+                purpose=grant.purpose,
+                ledger=ledger,
+            )
+            return (product.finding,)
+
+        return issuer._respond(catalog, raw, grant=grant, sign=sign, select=select)

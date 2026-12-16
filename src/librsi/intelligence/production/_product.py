@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import InitVar, dataclass, field
 from typing import ClassVar, Self
 
-from ...discovery.knowledge import Finding
+from ...discovery.knowledge import Finding, _pack_parameters
 from ...discovery.lineage import research_key, source_fingerprints
 from ...exchange.contracts import Release, Row, Workload, decode, fingerprint, symbol
 from ...exchange.contributions import requirements
@@ -25,7 +25,9 @@ from ._measurement import Comparison, Verdict, pins
 MAX_BYTES = 2 << 20
 
 
-def _link(finding: Finding, c: Comparison, report: Understanding | None) -> tuple[str, ...]:
+def _link(
+    finding: Finding, c: Comparison, report: Understanding | None, dependencies: tuple[str, ...]
+) -> tuple[str, ...]:
     """Check capture bindings, including the ancestry outside Discovery.root."""
     w, row = c.workload, finding.discovery
     features = requirements(w, stage=c.stage)
@@ -57,7 +59,8 @@ def _link(finding: Finding, c: Comparison, report: Understanding | None) -> tupl
         or canonical_json(row.features) != canonical_json({**w.features, **features})
         or set(procedure) != {"method", "operations", "parameters"}
         or procedure["method"] != c.method
-        or procedure["parameters"] != {}
+        or procedure["parameters"] not in ({}, _pack_parameters(dependencies))
+        or (row.share_with and procedure["parameters"] != _pack_parameters(dependencies))
         or not isinstance(operations, tuple)
         or not 1 <= len(operations) <= 64
         or row.failure != c.failure
@@ -196,7 +199,11 @@ class Product:
             self.subject is None or self.report is None or not self.report.excludes(gate)
         ):
             raise ValueError("elimination requires a bound subject and refuted necessary condition")
-        object.__setattr__(self, "evidence_ids", _link(self.finding, self.comparison, self.report))
+        object.__setattr__(
+            self,
+            "evidence_ids",
+            _link(self.finding, self.comparison, self.report, self.dependencies),
+        )
         object.__setattr__(self, "claims", _claims(self.comparison, self.report, self.explanation))
         data = self.to_dict()
         if len(canonical_json(data).encode()) > MAX_BYTES:

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from librsi.discovery import issuer
 from librsi.discovery.knowledge import Catalog
 from librsi.identity import canonical_json, digest
 from librsi.intelligence.composition import Grant, Holder, Library, Member, Pack, Relation
@@ -47,6 +48,7 @@ def _record(catalog, key, *, audience=(), family=None, parents=(), lineage=(), g
         disclose=bool(audience),
         contribute=bool(audience),
         lineage=lineage,
+        parents=parents,
     )
     return produce(
         finding,
@@ -729,3 +731,80 @@ def test_superseded_semantic_mapping_invalidates_joint_interpretation_only():
         lib.retire(mapping.basis, reason="superseded", replacement=digest("new scope"))
         assert _decide(lib, combined, (a, b)).state == "stale"
         assert _decide(lib, single, (a,)).ready
+
+
+def test_only_a_fully_authorized_pack_can_issue_a_derivative_across_a_third_boundary(tmp_path):
+    first = Catalog(tmp_path / "producer", profile="first", clock=lambda: NOW)
+    second = Catalog(tmp_path / "recipient", profile="second", clock=lambda: NOW)
+    west = Catalog(tmp_path / "west", profile="west", clock=lambda: NOW)
+    a = _record(first, "a", audience=("second", "third"))
+    b = _record(west, "b", audience=("second", "third"))
+    parents = (a.root, b.root)
+    c = _record(second, "c", parents=parents, audience=("third",))
+    # Even before pack registration and after a cold reopen, a legacy route
+    # lacks authority to release this measurement or its native descendants.
+    child = _record(second, "child", lineage=(c.finding.root,), audience=("third",))
+    assert c.finding in second.history(historical=True)
+    for archive in [second, Catalog(tmp_path / "recipient", profile="second", clock=lambda: NOW)]:
+        assert not archive.history()
+        for item in (c, child):
+            assert not archive.admitted((item.finding.root,), destination="third")
+            with pytest.raises(PermissionError):
+                archive.export((item.finding.root,), destination="third")
+    with pytest.raises(ValueError):
+        replace(c, dependencies=())
+    with pytest.raises(ValueError):
+        replace(c, dependencies=(a.root,))
+    link = _Link(second, c.finding, expires_at=NOW + 50)
+    link.grant = replace(link.grant, destination="third", purpose="trial")
+    link.active = link.grant
+    scope = link.grant
+    default = issuer.LiveIssuer(scope, send=link.send, verify=link.verify, clock=lambda: NOW)
+    assert default.admitted(scope.roots, destination="third") == ()
+    with Library(
+        profile="second",
+        owner=_allow,
+        sources={"first": _allow, "west": _allow, "second": _allow},
+        catalogs=(first, west, second),
+        clock=lambda: NOW,
+    ) as intermediary:
+        inputs = _register(intermediary, (a, b))
+        chain = _register(intermediary, (a, b, c))
+        sent = intermediary.contribute(
+            inputs.root, c, catalog=second, destination="third", purpose="trial"
+        )
+        decoded = Product.from_bytes(sent, expected_root=c.root)
+
+        def answer(data):
+            return intermediary.respond_derivative(
+                inputs.root, c, data, catalog=second, grant=scope, sign=link.sign
+            )
+
+        live = replace(default, send=answer)
+        assert live.shared(scope.roots, destination="third") == (c.finding,)
+        options: dict[str, Any] = dict(
+            profile="third",
+            owner=_allow,
+            sources={"first": _allow, "west": _allow, "second": _allow},
+            clock=lambda: NOW,
+        )
+        with Library(**options, catalogs=(first, live)) as denied, pytest.raises(PermissionError):
+            _register(denied, (a, b, decoded))
+        path = tmp_path / "third"
+        with Library(path, **options, catalogs=(first, west, live)) as reader:
+            outer = _register(reader, (a, b, decoded))
+            assert outer.root == chain.root
+            assert _decide(reader, outer, (a, b, decoded)).ready
+            west.revoke(b.finding.root, destination="third")
+            assert _decide(reader, outer, (a, b, decoded)).state == "stale"
+        # The original producer separately withdraws access from the second
+        # installation, leaving the reader's own direct grant intact.
+        first.revoke(a.finding.root, destination="second")
+        assert first.admitted((a.finding.root,), destination="third")
+        with pytest.raises(PermissionError):
+            live.shared(scope.roots, destination="third")
+        with Library(path, **options, catalogs=(first, west, live)) as reader:
+            changed = _decide(reader, outer, (a, b, decoded))
+            assert changed.state == "stale" and changed.summary()["blocked"] == 2
+    assert c.finding.root in second.change_dependency("ranker", "v2")
+    assert second.change_dependency("ranker", "v2") == ()
