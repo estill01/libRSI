@@ -118,3 +118,24 @@ def test_unavailable_outcomes_and_different_measurement_contexts_cannot_be_reuse
         replace(RESULT, actual=True)
     with pytest.raises(ValueError):
         replace(SCOPE, scale=0)
+
+
+def test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_label():
+    from librsi.intelligence.selection import choose
+
+    other = choose(
+        [replace(LOCAL.offer, cost=0)], available=8, context=PLAN.context, binding=PLAN.binding
+    )
+    window = replace(SCOPE, selection=other.root)
+    outcome = replace(RESULT, window=window.root)
+    with pytest.raises(ValueError, match="different offer"):
+        followup(
+            NEED,
+            [LOCAL],
+            other,
+            window,
+            outcome,
+            expected_window=window.root,
+            expected_outcome=outcome.root,
+            now=90,
+        )

@@ -322,3 +322,32 @@ See [focused examples](../tests/test_intelligence_demand_attention.py).
 For learning the value of **acting** on an opportunity, retain separate
 [decision episodes](intelligence-selection.md) and eligible outcomes.
 An alert preference cannot justify an acquisition or a deployment.
+
+## Learn from a measured action
+
+Keep two records. `Outcome` reports an absolute measurement. A
+`Realization` is the owner's separate, attributable comparison of the
+chosen action with its control. Pin the registered window and the actual
+outcome. Supply the independent development family, evidence for both
+assignment and measurement, higher-is-better utility before and after in
+the common currency, actual inclusive cost, any priced elapsed time and
+remaining uncertainty. Keep the raw measurements with the owner.
+
+`episode(need, menu, plan, window, outcome, value, now=..., permit=...)`
+requires an exact `learn-outcome` grant on the realization in this demand.
+The host must check the paired evidence, role, costs, current learning
+rights and dependencies. The function checks the decision, original
+terms, registration and observation before projecting one development
+episode. It refuses unavailable observations and positive credit on an
+adverse outcome. Late or over-budget work retains its charges without
+reward. Reusing a window cannot manufacture independent support.
+
+Use the [existing policy comparison](intelligence-selection.md#test-a-change-to-the-selector)
+under an owner-specific memory profile. Include the owner, objective,
+measurement and grant revisions in the policy dependencies. Rebuild with
+current permissions after withdrawal. Reconcile unknown charges separately.
+Do not publish private episodes or train on protected comparison panels.
+The [synthetic policy exercise](../tests/test_intelligence_demand_learning.py)
+changes the recommended action after separate approval, then returns to
+the direct forecast on lost eligibility or an adverse monitoring result.
+The owner still controls every actual change.

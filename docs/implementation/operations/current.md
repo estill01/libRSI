@@ -66,7 +66,10 @@ including commissioning and stopping, before proposing a brief.
 and [check later outcomes](../../intelligence-demand.md#reconcile-absolute-measurements)
 against the recorded decision and intervention. Optionally [test a
 notification rule](../../intelligence-demand.md#learn-which-leads-merit-attention)
-from explicit positive and negative development labels. Follow the
+from explicit positive and negative development labels.
+[Compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
+and [learn from measured actions](../../intelligence-demand.md#learn-from-a-measured-action)
+using separate price and evidence records. Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from

@@ -2925,9 +2925,14 @@
       ],
       "acceptance": "Connect separate eligible realized decision episodes to the ordinary learning, comparison and monitoring controls. Keep adverse, unknown and withdrawn outcomes distinct from forecast amounts or notification preferences.",
       "verify": "Check role separation, independent support, negative and missing evidence, full cost, fresh policy approval, a changed winner, live terms and return to the direct baseline after adverse feedback.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "The existing research policy can receive separately attested development pairs. Synthetic approval changed the winner, while withdrawn access or a negative monitoring result returned the direct choice.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_learning.py::test_realized_comparison_requires_both_an_attribution_and_learning_permission",
+        "tests/test_intelligence_demand_learning.py::test_more_useful_method_needs_approval_and_current_rights_then_monitoring_can_reverse_it",
+        "tests/test_intelligence_demand_followup.py::test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_label"
+      ]
     }
   ]
 }

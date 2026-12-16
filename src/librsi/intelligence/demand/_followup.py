@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 from typing import ClassVar
 
+from ...discovery.economics import _amount
+from ...discovery.learning import Episode
+from ...discovery.records import number
+from ...identity import digest
 from ...objectives import _units
-from ..contracts import _Message, _pin
+from ..contracts import _Message, _name, _pin
 from ..opportunities import _timestamp
-from ..selection import Selection
+from ..selection import Offer, Selection
+from ._leads import Check, Permit, _allowed
 from ._menu import Alternative, _menu
 from ._needs import Demand
 
@@ -99,10 +104,24 @@ def followup(
         or decision.choice is None
     ):
         raise ValueError("wrong observation, registration, demand or intervention decision")
-    _, binding = _menu(demand, alternatives)
-    if decision.binding != binding or decision.context.get("scope") != demand.target.root:
+    menu, binding = _menu(demand, alternatives)
+    if (
+        decision.binding != binding
+        or decision.context.get("scope") != demand.target.root
+        or set(decision.estimates) != {item.offer.name for item in menu}
+    ):
         raise ValueError("different comparison")
     decision.validate()
+    # Selection also supports arbitrary caller bindings. Verify the quoted
+    # terms themselves, allowing only additional eligibility holds at review.
+    for item in menu:
+        original = item.offer
+        reviewed = Offer(**decision.estimates[original.name]["offer"])
+        if (
+            not set(original.blocked).issubset(reviewed.blocked)
+            or replace(reviewed, blocked=original.blocked).root != original.root
+        ):
+            raise ValueError("different offer in registered comparison")
     if now < window.end and outcome.status != "withdrawn":
         raise ValueError("observation window not complete")
     metric = demand.target.objective.priorities[0]
@@ -131,3 +150,88 @@ def followup(
         signed_error=error,
         investigate=outcome.status == "adverse" or met is False,
     )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Realization:
+    """Owner-attested matched utility in the planning currency, before expenses."""
+
+    window: str
+    outcome: str
+    family: str
+    evidence: str
+    before: float
+    after: float
+    cost: float
+    uncertainty: float
+    role: str
+    elapsed: float | None = None
+
+    def __post_init__(self) -> None:
+        for pin in (self.window, self.outcome, self.evidence):
+            _pin(pin)
+        _name(self.family)
+        if self.role != "development":
+            raise PermissionError("only development comparisons may inform learning")
+        number(self.before)
+        number(self.after)
+        _amount(self.cost)
+        _amount(self.uncertainty)
+        if self.elapsed is not None:
+            _amount(self.elapsed)
+
+    @property
+    def root(self) -> str:
+        return digest(["librsi.realization/v1", asdict(self)])
+
+
+def episode(
+    demand: Demand,
+    alternatives: Sequence[Alternative],
+    decision: Selection,
+    window: Window,
+    outcome: Outcome,
+    value: Realization,
+    *,
+    permit: Permit,
+    now: int,
+) -> Episode:
+    """Project one permitted development pair onto the native acquisition policy.
+
+    The owner attests the registration, executed assignment, measurement,
+    control, conversion, expenses and lineage together. No forecast, target
+    miss or absolute reading is automatically converted into money.
+    """
+    if type(value) is not Realization:
+        raise TypeError("supply an explicit matched comparison")
+    check = Check(demand.root, "learn-outcome", value.root)
+    if not _allowed(permit, check):
+        raise PermissionError("development use is not authorized")
+    followup(
+        demand,
+        alternatives,
+        decision,
+        window,
+        outcome,
+        expected_window=value.window,
+        expected_outcome=value.outcome,
+        now=now,
+    )
+    if outcome.actual is None:
+        raise ValueError("unavailable observation cannot train a policy")
+    if outcome.status == "adverse" and value.after > value.before:
+        raise ValueError("adverse outcome cannot earn positive credit")
+    lineage = (value.family, outcome.evidence, value.evidence, outcome.root, value.root)
+    projected = decision.episode(
+        run_id=window.root,
+        before=value.before,
+        after=value.after,
+        cost=value.cost,
+        uncertainty=value.uncertainty,
+        role=value.role,
+        elapsed=value.elapsed,
+        lineage=tuple(dict.fromkeys(lineage)),
+    )
+    if not _allowed(permit, check):
+        raise PermissionError("development use is no longer authorized")
+    return projected
