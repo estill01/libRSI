@@ -2,6 +2,8 @@
 
 [Target architecture and implementation handoff](architecture.md) · [Dependencies](../graph.html#L1) · [Current public interfaces](../current.md) · [Register](../register.json)
 
+[Installed investigation](transfer/README.md) · [Six matched strategies](strategies/README.md) · [Publication correction](qualification/README.md) · [Independent operator return](qualification/operators.md)
+
 A provider can supply an idea, a computation or new evidence. Only the
 application knows its objective, allowable inputs, current alternative,
 actual bill and authority to act. Keep those responsibilities visible even

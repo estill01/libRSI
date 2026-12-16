@@ -50,6 +50,10 @@ the blocked derivative and fallback after withdrawal.
 [Recompute six matched routes](intelligence/strategies/README.md) with
 training cost, two windows, paired uncertainty and independent arithmetic.
 This synthetic comparison uses a model stand-in and a local worker.
+[Follow a release correction](intelligence/qualification/README.md)
+across three installed roles and inspect the recipient's refusal after
+an adverse report. The [operator worksheet](intelligence/qualification/operators.md)
+describes the independent evidence still required for L14 and L15.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled

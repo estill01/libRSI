@@ -151,6 +151,14 @@ exactly once, including the cost of learning and choices it later rejects.
 The predeclared model stand-in and local worker leave live provider value
 open. Preserve the losing comparison against fixed delegation.
 
+[Rehearse a publication correction](qualification/README.md) through the
+Exchange API. A local registry owns publication review. Producers must
+propagate a revoked contribution explicitly. Recipients retain negative
+evidence through a new version and refuse stale advice. Use the
+[independent qualification worksheet](qualification/operators.md)
+with actual owners for L14 and L15. The worksheet and synthetic replay
+confer no operating permission.
+
 ## Resume a change
 
 1. Check `git status --short` and `git log -5 --oneline`. Open the graph at

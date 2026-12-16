@@ -2208,7 +2208,18 @@
       "verify": "Owners must authorize exact artifacts, expiry and withdrawal tests, supported operations and cross-process replay. A local fixture cannot approve a different runtime. Verify multi-member knowledge, authority, representation fidelity and transitive corrections against an independent implementation.",
       "state": "external",
       "effect": "unmeasured",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/operations/intelligence/qualification/operators.md",
+        "docs/implementation/operations/intelligence/qualification/README.md",
+        "docs/implementation/operations/intelligence/qualification/archive-v1.json",
+        "docs/implementation/operations/intelligence/qualification/rehearsal-v1.json",
+        "docs/implementation/operations/intelligence/qualification/replay.py",
+        "docs/implementation/operations/intelligence/qualification/participant.py",
+        "docs/implementation/operations/intelligence/qualification/rehearsal.py",
+        "tests/test_intelligence_qualification.py::test_correction_preserves_the_warning_without_independent_credit",
+        "tests/test_intelligence_qualification.py::test_offline_replay_cannot_establish_current_rights",
+        "tests/test_intelligence_qualification.py::test_loopback_rehearsal_uses_new_release_ids_and_isolated_roles"
+      ]
     },
     {
       "id": "L15",
@@ -2229,7 +2240,11 @@
       "verify": "Require owner-authorized workloads, calibrated prices, history, independently measured outcomes, shift and predeclared statistical analysis.",
       "state": "external",
       "effect": "unmeasured",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/operations/intelligence/qualification/operators.md",
+        "docs/implementation/operations/intelligence/strategies/README.md",
+        "docs/implementation/operations/transfer/README.md"
+      ]
     },
     {
       "id": "L16",

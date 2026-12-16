@@ -29,6 +29,13 @@ separate installed checks, controlled comparisons and outside qualification.
 Trace the owner of the request, authorization, measurement and invoice.
 Keep consumer-specific approval lists and credentials outside this repository.
 
+The [installed example](../docs/implementation/operations/intelligence/transfer/README.md)
+and [six-route comparison](../docs/implementation/operations/intelligence/strategies/README.md)
+retain the L12, L22 and L13 results. Use the
+[three-installation rehearsal](../docs/implementation/operations/intelligence/qualification/README.md)
+for correction handling. Hand off [L14 and L15](../docs/implementation/operations/intelligence/qualification/operators.md)
+to independent owners. Local artifacts leave these gates open.
+
 ### See an actual decision
 
 Follow [the ordinary host](../docs/observatory.md#inspect-an-application)

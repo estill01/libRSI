@@ -1,0 +1,136 @@
+{
+  "basis": "generated",
+  "correction": {
+    "action": "unchanged",
+    "authority": {
+      "advice": "refused",
+      "approvals": 1,
+      "fresh": "eligible",
+      "invalidations": 2,
+      "shift": "hold"
+    },
+    "carried_breaches": 64,
+    "reasons": [
+      "already_tested",
+      "breaches",
+      "knowledge_violated"
+    ],
+    "release_issues": [
+      "adverse"
+    ],
+    "review": "unresolved"
+  },
+  "deployment": false,
+  "field_effect": "unmeasured",
+  "independent": false,
+  "notice": {
+    "shared": "5f327eade92910765ff0f1fc495189c0f8d1166d834f64b0ab7d62d816a6c169",
+    "without_consent": "refused"
+  },
+  "original": {
+    "authority": {
+      "advice": "leased",
+      "approvals": 1,
+      "fresh": "eligible",
+      "invalidations": 0,
+      "shift": "hold"
+    },
+    "trials": {
+      "fresh": {
+        "action": "trial",
+        "advice_granted": false,
+        "comparator": "direct",
+        "conditional_net_microUSD": 72289,
+        "evaluations": 128,
+        "expensive_reasons": [
+          "net_value"
+        ],
+        "forecast_gain": 1800.0,
+        "forecast_net_microUSD": 312289,
+        "gain_error": -240.0,
+        "observed": {
+          "basis": "generated",
+          "breaches": 0,
+          "cohort": "4c7f3919ae46fb01a0aad1d93b604a0d863fbed8d74eaa9748a3744720f0657a",
+          "cost": 0.064,
+          "extra_cost": 0.0001,
+          "failures": 0,
+          "gain": 1560.0,
+          "groups": 64,
+          "latency_ms": 0.0,
+          "measured_at": 1800000000,
+          "uncertainty": 0.0
+        },
+        "reasons": [],
+        "status": "eligible",
+        "trial_cost_usd": 0.064,
+        "veto_reasons": [
+          "operating_cost"
+        ]
+      },
+      "shift": {
+        "action": "trial",
+        "advice_granted": false,
+        "comparator": "direct",
+        "conditional_net_microUSD": 104457,
+        "evaluations": 128,
+        "expensive_reasons": [
+          "net_value"
+        ],
+        "forecast_gain": 1800.0,
+        "forecast_net_microUSD": 344457,
+        "gain_error": -240.0,
+        "observed": {
+          "basis": "generated",
+          "breaches": 64,
+          "cohort": "84d15d50e88d0cbb7d79f7f8220aff6ead0ee9575ea32f88e57b2f6ae71f9e64",
+          "cost": 0.064,
+          "extra_cost": 0.0001,
+          "failures": 0,
+          "gain": 1560.0,
+          "groups": 64,
+          "latency_ms": 0.0,
+          "measured_at": 1800000000,
+          "uncertainty": 0.0
+        },
+        "reasons": [
+          "breaches"
+        ],
+        "status": "hold",
+        "trial_cost_usd": 0.064,
+        "veto_reasons": [
+          "operating_cost"
+        ]
+      }
+    }
+  },
+  "schema": "librsi.exchange.rehearsal/v1",
+  "warning": {
+    "authority": {
+      "advice": "refused",
+      "approvals": 1,
+      "fresh": "eligible",
+      "invalidations": 1,
+      "shift": "hold"
+    },
+    "carried_breaches": 64,
+    "release_issues": [
+      "adverse"
+    ],
+    "review": "unresolved"
+  },
+  "withdrawal": {
+    "authority": {
+      "advice": "refused",
+      "approvals": 1,
+      "fresh": "eligible",
+      "invalidations": 3,
+      "shift": "hold"
+    },
+    "unavailable": 2,
+    "versions": [
+      "withdrawn",
+      "withdrawn"
+    ]
+  }
+}

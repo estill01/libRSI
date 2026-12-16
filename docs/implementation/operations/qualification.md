@@ -24,6 +24,16 @@ Fixed local delegation earned more in these tasks even before deducting
 the automatic strategy's learning bill. A model stand-in, generated
 panels and hypothetical prices cannot establish an independent gain.
 
+## Independent qualification preparation
+
+The [private-registry rehearsal](intelligence/qualification/README.md)
+used two isolated clients and a third installation with the server extra.
+A recipient's synthetic sibling report prevented advice renewal. The
+correction retained the warning, and both versions became unavailable
+after contribution reconciliation. The [operator worksheet](intelligence/qualification/operators.md)
+keeps adapter approval and comparative field value open. The local
+controller cannot certify independence.
+
 ## Installed handoff
 
 The [ab52039 consumer check](installed.md) adds the final-page accounting

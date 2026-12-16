@@ -17,7 +17,7 @@ from typing import Any
 
 from librsi.discovery import Action, DiscoverySpec
 from librsi.discovery.knowledge import Catalog
-from librsi.exchange import Access, Observation, Profile, Registry, Workload
+from librsi.exchange import Observation, Profile, Registry, Source, Workload
 from librsi.exchange.contracts import decode
 from librsi.exchange.contributions import Contribution
 from librsi.exchange.portable import (
@@ -324,7 +324,7 @@ def publish(directory: Path) -> tuple[Publication, str]:
         return published, registry.grant("reader", organization="recipient", role="reader")
 
 
-def _host(catalog: Catalog) -> Host:
+def local_host(catalog: Catalog) -> Host:
     methods = ("direct", "cascade")
     registration = DiscoverySpec(
         "local",
@@ -365,7 +365,7 @@ def _host(catalog: Catalog) -> Host:
     )
 
 
-def publication_checks(published: Publication) -> Row:
+def publication_checks(published: Publication, *, adverse: bool = False) -> Row:
     """Review the exact package, evidence and graph snapshot together."""
     release = published.release
     approved = replace(graph(), package=release.root)
@@ -383,7 +383,10 @@ def publication_checks(published: Publication) -> Row:
         raise TypeError("Expected a published graph receipt")
     _check(
         report.kind == "published"
-        and report.verdict == "supported"
+        and report.verdict == ("unresolved" if adverse else "supported")
+        and receipt.verdict == ("violated" if adverse else "clear")
+        and receipt.release_issues == (("adverse",) if adverse else ())
+        and not receipt.issues
         and replay(approved, local, receipt.to_dict(), release=release, now=NOW),
         "Published graph replay failed",
     )
@@ -396,7 +399,8 @@ def publication_checks(published: Publication) -> Row:
     }
 
 
-def _trial(path: Path, source: Access, published: Publication, *, drift: bool) -> Row:
+def terms(published: Publication, *, max_screens: int = 3) -> tuple[Profile, Policy, Candidate]:
+    """Rebuild the recipient's own policy for the exact publication."""
     amounts = forecast()
     release = published.release
     profile = Profile(
@@ -415,7 +419,7 @@ def _trial(path: Path, source: Access, published: Publication, *, drift: bool) -
     policy = Policy(
         destination=release.package.destination,
         expires_at=EXPIRES,
-        max_screens=3,
+        max_screens=max_screens,
         max_cost_usd=2,
         max_monitors=0,
     )
@@ -428,9 +432,19 @@ def _trial(path: Path, source: Access, published: Publication, *, drift: bool) -
         setup_usd=0.05,
         success_probability=1,
     )
+    return profile, policy, candidate
+
+
+def trial(
+    path: Path, source: Source, published: Publication, *, drift: bool, max_screens: int = 3
+) -> Row:
+    """Measure one private panel over embedded or remote Exchange access."""
+    profile, policy, candidate = terms(published, max_screens=max_screens)
+    amounts = forecast()
+    release = published.release
     owner = "shift" if drift else "recipient"
     with Catalog(path, profile=owner, clock=lambda: NOW) as catalog:
-        host = _host(catalog)
+        host = local_host(catalog)
         agent = Agent(path, profile=owner, clock=lambda: NOW)
         expensive = replace(
             candidate,
@@ -558,8 +572,8 @@ def recipient(directory: Path, reader: str, package: str, snapshot: str) -> Row:
         "Changed publication",
     )
     return {
-        "fresh": _trial(directory / "fresh.sqlite", source, published, drift=False),
-        "shift": _trial(directory / "shift.sqlite", source, published, drift=True),
+        "fresh": trial(directory / "fresh.sqlite", source, published, drift=False),
+        "shift": trial(directory / "shift.sqlite", source, published, drift=True),
     }
 
 

@@ -1,0 +1,913 @@
+{
+  "builds": {
+    "producer": {
+      "distributions": "407d57b52ca762e375e5de9a6738ee0fb945c683f283f63e5b19e44c0ece769a",
+      "files": 510,
+      "package_sha256": "f7f95d25df5bafdac3504f82e63abbce3447da734b450e8f77510200789551ea",
+      "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+      "python": "3.12.14",
+      "python_files": 476,
+      "python_sha256": "5e28a72dae0462a13a311e792eee9cc3fa71e16bff9c7468d72cff62c4d2a8f5",
+      "version": "0.3.0"
+    },
+    "recipient": {
+      "distributions": "407d57b52ca762e375e5de9a6738ee0fb945c683f283f63e5b19e44c0ece769a",
+      "files": 510,
+      "package_sha256": "f7f95d25df5bafdac3504f82e63abbce3447da734b450e8f77510200789551ea",
+      "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+      "python": "3.12.14",
+      "python_files": 476,
+      "python_sha256": "5e28a72dae0462a13a311e792eee9cc3fa71e16bff9c7468d72cff62c4d2a8f5",
+      "version": "0.3.0"
+    },
+    "server": {
+      "distributions": "e21295ce3915cd3aa94e7d24b2f7545826a96bc60cbb3ce174ecf26013500dd1",
+      "files": 510,
+      "package_sha256": "f7f95d25df5bafdac3504f82e63abbce3447da734b450e8f77510200789551ea",
+      "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+      "python": "3.12.14",
+      "python_files": 476,
+      "python_sha256": "5e28a72dae0462a13a311e792eee9cc3fa71e16bff9c7468d72cff62c4d2a8f5",
+      "version": "0.3.0"
+    }
+  },
+  "chain": {
+    "adverse": {
+      "attached_root": "439bb4d6306066ab79ed2dd5dc65551f77b1ce6fbb61ebdf88767bb11f1c33f9",
+      "comparison": "f41c9c0f4d68f8a8a1ceb1f02ee96ab67102a52071c801a0956d1716576997c4",
+      "package_root": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+      "package_version": 1,
+      "publication": {
+        "knowledge": {
+          "claims": [
+            {
+              "id": "size",
+              "kind": "assumption",
+              "node": "batch",
+              "statement": "One complete batch contains 1000 requests."
+            },
+            {
+              "id": "forwarding",
+              "kind": "assumption",
+              "node": "inRange",
+              "statement": "Each request may be forwarded once."
+            },
+            {
+              "id": "qualityAudit",
+              "kind": "assumption",
+              "node": "audited",
+              "statement": "The recipient accepts the audit and label count."
+            },
+            {
+              "id": "fees",
+              "kind": "assumption",
+              "node": "priced",
+              "statement": "Both unit prices are nonnegative."
+            },
+            {
+              "id": "minimumCharge",
+              "kind": "exception",
+              "node": "minimumBilling",
+              "statement": "A minimum fee changes the tariff."
+            },
+            {
+              "id": "qualityFloor",
+              "kind": "requirement",
+              "node": "enough",
+              "statement": "At least 950 final answers match the recipient audit."
+            },
+            {
+              "id": "saves",
+              "kind": "requirement",
+              "node": "cheaper",
+              "statement": "Gross reduction must be positive."
+            },
+            {
+              "id": "before",
+              "kind": "effect",
+              "node": "direct",
+              "statement": "Direct model fees per batch."
+            },
+            {
+              "id": "after",
+              "kind": "effect",
+              "node": "cascade",
+              "statement": "First pass plus forwarded model fees per batch."
+            },
+            {
+              "id": "reduction",
+              "kind": "effect",
+              "node": "gross",
+              "statement": "Gross reduction before operating overhead or fixed costs."
+            }
+          ],
+          "inputs": {
+            "compatible": {
+              "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+              "type": "bool",
+              "unit": "bool"
+            },
+            "correct": {
+              "definition": "Cascade answers matching the independent label in this batch",
+              "type": "int",
+              "unit": "request"
+            },
+            "first": {
+              "definition": "MicroUSD for one first pass, paid on every request",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "forwarded": {
+              "definition": "Requests sent to the full model after the first pass, at most once each",
+              "type": "int",
+              "unit": "request"
+            },
+            "full": {
+              "definition": "MicroUSD for one full model call, same in both arms",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "minimum": {
+              "definition": "Minimum billed per batch in microUSD, zero if absent",
+              "type": "int",
+              "unit": "microUSD"
+            },
+            "requests": {
+              "definition": "Requests in this complete batch",
+              "type": "int",
+              "unit": "request"
+            }
+          },
+          "nodes": {
+            "audited": [
+              "and",
+              "compatible",
+              "labelRange"
+            ],
+            "batch": [
+              "eq",
+              "requests",
+              1000
+            ],
+            "cascade": [
+              "add",
+              "passFee",
+              "forwardFee"
+            ],
+            "cheaper": [
+              "gt",
+              "gross",
+              0
+            ],
+            "direct": [
+              "mul",
+              "requests",
+              "full"
+            ],
+            "enough": [
+              "ge",
+              "correct",
+              950
+            ],
+            "forwardFee": [
+              "mul",
+              "forwarded",
+              "full"
+            ],
+            "gross": [
+              "sub",
+              "direct",
+              "cascade"
+            ],
+            "inRange": [
+              "and",
+              "lower",
+              "upper"
+            ],
+            "labelRange": [
+              "and",
+              "labels",
+              "nonnegative"
+            ],
+            "labels": [
+              "le",
+              "correct",
+              "requests"
+            ],
+            "lower": [
+              "ge",
+              "forwarded",
+              0
+            ],
+            "minimumBilling": [
+              "not",
+              "noMinimum"
+            ],
+            "noMinimum": [
+              "eq",
+              "minimum",
+              0
+            ],
+            "nonnegative": [
+              "ge",
+              "correct",
+              0
+            ],
+            "passFee": [
+              "mul",
+              "requests",
+              "first"
+            ],
+            "priced": [
+              "and",
+              "pricedFull",
+              "pricedFirst"
+            ],
+            "pricedFirst": [
+              "ge",
+              "first",
+              0
+            ],
+            "pricedFull": [
+              "ge",
+              "full",
+              0
+            ],
+            "upper": [
+              "le",
+              "forwarded",
+              "requests"
+            ]
+          },
+          "package": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+          "schema": 1,
+          "version": 1
+        },
+        "registry": {
+          "id": "02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+          "name": "Batch study",
+          "sample": false,
+          "visibility": "private"
+        },
+        "release": {
+          "organization": "origin",
+          "package": {
+            "destination": "exchange.private.02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+            "evidence": {
+              "basis": "generated",
+              "breaches": 0,
+              "cohort": "96394aadb42fd45e3708382f0dc74898199304caae9478d22696609bc209fa89",
+              "cost": 0.064,
+              "extra_cost": 0.0001,
+              "failures": 0,
+              "gain": 1800.0,
+              "groups": 64,
+              "latency_ms": 0.0,
+              "measured_at": 1800000000,
+              "uncertainty": 0.0
+            },
+            "expires_at": 1800003600,
+            "limitations": "Generated batches, linear prices and one audit rubric. Check quality locally.",
+            "method": "cascade",
+            "name": "batch-meter",
+            "schema": 1,
+            "stage": "generation",
+            "summary": "Pay for the first pass on all requests and forward the uncertain ones.",
+            "terms": "internal",
+            "title": "Meter a first pass before full inference",
+            "version": 1,
+            "workload": {
+              "baseline": "direct",
+              "definition": "77a5b871e7b341f30f30d08de0a2297265505d0ab78a0f50366b02628cfa91c8",
+              "dependencies": {
+                "rubric": "exact-v1",
+                "tariff": "linear-v1"
+              },
+              "direction": "minimize",
+              "family": "inference",
+              "features": {
+                "batch": 1000,
+                "floor": 950
+              },
+              "maximum": 12000.0,
+              "metric": "fees",
+              "minimum": 9000.0,
+              "unit": "microUSD"
+            }
+          },
+          "publisher": "author",
+          "replications": [
+            {
+              "actor": "sibling",
+              "evidence": {
+                "basis": "generated",
+                "breaches": 64,
+                "cohort": "84d15d50e88d0cbb7d79f7f8220aff6ead0ee9575ea32f88e57b2f6ae71f9e64",
+                "cost": 0.064,
+                "extra_cost": 0.0001,
+                "failures": 0,
+                "gain": 1560.0,
+                "groups": 64,
+                "latency_ms": 0.0,
+                "measured_at": 1800000000,
+                "uncertainty": 0.0
+              },
+              "expires_at": 1800003600,
+              "organization": "origin",
+              "origin": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+              "submitted_at": 1800000000,
+              "terms": "internal"
+            }
+          ],
+          "retracted": 0,
+          "root": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+          "state": "published",
+          "submitted_at": 1800000000
+        },
+        "state": "published",
+        "submitted_at": 1800000000
+      },
+      "publication_sha256": "2c4010e3f04056772531bf3b991e6769f4e2d327875d1ab28deea952c5e7b395",
+      "recipient_receipt_root": "05c75570f8ac6dca6cbb0e61fc18e84212a74c6f513666275875f9e6b2e8fb8d",
+      "release_sha256": "d58c14a87c89d767b61e9158149dd54fa5cffb853fc567594112c3c6435ae146"
+    },
+    "correction": {
+      "attached_root": "24493ad54ced58db5c676777cbfc247742a6630c64eaab1a37574254ddb1ff8e",
+      "comparison": "f41c9c0f4d68f8a8a1ceb1f02ee96ab67102a52071c801a0956d1716576997c4",
+      "package_root": "abe78c8edfd509daaf96f9eddfd5e0540bf30b9b6380f27887e492bc7c82b39d",
+      "package_version": 2,
+      "publication": {
+        "knowledge": {
+          "claims": [
+            {
+              "id": "size",
+              "kind": "assumption",
+              "node": "batch",
+              "statement": "One complete batch contains 1000 requests."
+            },
+            {
+              "id": "forwarding",
+              "kind": "assumption",
+              "node": "inRange",
+              "statement": "Each request may be forwarded once."
+            },
+            {
+              "id": "qualityAudit",
+              "kind": "assumption",
+              "node": "audited",
+              "statement": "The recipient accepts the audit and label count."
+            },
+            {
+              "id": "fees",
+              "kind": "assumption",
+              "node": "priced",
+              "statement": "Both unit prices are nonnegative."
+            },
+            {
+              "id": "minimumCharge",
+              "kind": "exception",
+              "node": "minimumBilling",
+              "statement": "A minimum fee changes the tariff."
+            },
+            {
+              "id": "qualityFloor",
+              "kind": "requirement",
+              "node": "enough",
+              "statement": "At least 950 final answers match the recipient audit."
+            },
+            {
+              "id": "saves",
+              "kind": "requirement",
+              "node": "cheaper",
+              "statement": "Gross reduction must be positive."
+            },
+            {
+              "id": "before",
+              "kind": "effect",
+              "node": "direct",
+              "statement": "Direct model fees per batch."
+            },
+            {
+              "id": "after",
+              "kind": "effect",
+              "node": "cascade",
+              "statement": "First pass plus forwarded model fees per batch."
+            },
+            {
+              "id": "reduction",
+              "kind": "effect",
+              "node": "gross",
+              "statement": "Gross reduction before operating overhead or fixed costs."
+            }
+          ],
+          "inputs": {
+            "compatible": {
+              "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+              "type": "bool",
+              "unit": "bool"
+            },
+            "correct": {
+              "definition": "Cascade answers matching the independent label in this batch",
+              "type": "int",
+              "unit": "request"
+            },
+            "first": {
+              "definition": "MicroUSD for one first pass, paid on every request",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "forwarded": {
+              "definition": "Requests sent to the full model after the first pass, at most once each",
+              "type": "int",
+              "unit": "request"
+            },
+            "full": {
+              "definition": "MicroUSD for one full model call, same in both arms",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "minimum": {
+              "definition": "Minimum billed per batch in microUSD, zero if absent",
+              "type": "int",
+              "unit": "microUSD"
+            },
+            "requests": {
+              "definition": "Requests in this complete batch",
+              "type": "int",
+              "unit": "request"
+            }
+          },
+          "nodes": {
+            "audited": [
+              "and",
+              "compatible",
+              "labelRange"
+            ],
+            "batch": [
+              "eq",
+              "requests",
+              1000
+            ],
+            "cascade": [
+              "add",
+              "passFee",
+              "forwardFee"
+            ],
+            "cheaper": [
+              "gt",
+              "gross",
+              0
+            ],
+            "direct": [
+              "mul",
+              "requests",
+              "full"
+            ],
+            "enough": [
+              "ge",
+              "correct",
+              950
+            ],
+            "forwardFee": [
+              "mul",
+              "forwarded",
+              "full"
+            ],
+            "gross": [
+              "sub",
+              "direct",
+              "cascade"
+            ],
+            "inRange": [
+              "and",
+              "lower",
+              "upper"
+            ],
+            "labelRange": [
+              "and",
+              "labels",
+              "nonnegative"
+            ],
+            "labels": [
+              "le",
+              "correct",
+              "requests"
+            ],
+            "lower": [
+              "ge",
+              "forwarded",
+              0
+            ],
+            "minimumBilling": [
+              "not",
+              "noMinimum"
+            ],
+            "noMinimum": [
+              "eq",
+              "minimum",
+              0
+            ],
+            "nonnegative": [
+              "ge",
+              "correct",
+              0
+            ],
+            "passFee": [
+              "mul",
+              "requests",
+              "first"
+            ],
+            "priced": [
+              "and",
+              "pricedFull",
+              "pricedFirst"
+            ],
+            "pricedFirst": [
+              "ge",
+              "first",
+              0
+            ],
+            "pricedFull": [
+              "ge",
+              "full",
+              0
+            ],
+            "upper": [
+              "le",
+              "forwarded",
+              "requests"
+            ]
+          },
+          "package": "abe78c8edfd509daaf96f9eddfd5e0540bf30b9b6380f27887e492bc7c82b39d",
+          "schema": 1,
+          "version": 1
+        },
+        "registry": {
+          "id": "02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+          "name": "Batch study",
+          "sample": false,
+          "visibility": "private"
+        },
+        "release": {
+          "organization": "origin",
+          "package": {
+            "destination": "exchange.private.02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+            "evidence": {
+              "basis": "generated",
+              "breaches": 0,
+              "cohort": "96394aadb42fd45e3708382f0dc74898199304caae9478d22696609bc209fa89",
+              "cost": 0.064,
+              "extra_cost": 0.0001,
+              "failures": 0,
+              "gain": 1800.0,
+              "groups": 64,
+              "latency_ms": 0.0,
+              "measured_at": 1800000000,
+              "uncertainty": 0.0
+            },
+            "expires_at": 1800003600,
+            "limitations": "Generated data. A shifted trial breached the quality floor on 64 of 64 batches. Require a fresh local audit.",
+            "method": "cascade",
+            "name": "batch-meter",
+            "schema": 1,
+            "stage": "generation",
+            "summary": "Pay for the first pass on all requests and forward the uncertain ones.",
+            "terms": "internal",
+            "title": "Meter a first pass before full inference",
+            "version": 2,
+            "workload": {
+              "baseline": "direct",
+              "definition": "77a5b871e7b341f30f30d08de0a2297265505d0ab78a0f50366b02628cfa91c8",
+              "dependencies": {
+                "rubric": "exact-v1",
+                "tariff": "linear-v1"
+              },
+              "direction": "minimize",
+              "family": "inference",
+              "features": {
+                "batch": 1000,
+                "floor": 950
+              },
+              "maximum": 12000.0,
+              "metric": "fees",
+              "minimum": 9000.0,
+              "unit": "microUSD"
+            }
+          },
+          "publisher": "author",
+          "replications": [
+            {
+              "actor": "sibling",
+              "evidence": {
+                "basis": "generated",
+                "breaches": 64,
+                "cohort": "84d15d50e88d0cbb7d79f7f8220aff6ead0ee9575ea32f88e57b2f6ae71f9e64",
+                "cost": 0.064,
+                "extra_cost": 0.0001,
+                "failures": 0,
+                "gain": 1560.0,
+                "groups": 64,
+                "latency_ms": 0.0,
+                "measured_at": 1800000000,
+                "uncertainty": 0.0
+              },
+              "expires_at": 1800003600,
+              "organization": "origin",
+              "origin": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+              "submitted_at": 1800000000,
+              "terms": "internal"
+            }
+          ],
+          "retracted": 0,
+          "root": "abe78c8edfd509daaf96f9eddfd5e0540bf30b9b6380f27887e492bc7c82b39d",
+          "state": "published",
+          "submitted_at": 1800000000
+        },
+        "state": "published",
+        "submitted_at": 1800000000
+      },
+      "publication_sha256": "1859caaac79122019f03f8dce67a2053cb012a3812d57593814263c022003b1d",
+      "recipient_receipt_root": "3613d6d0134e0eb6168ea1ddb6ed6141c9934e2f084d2a69c36b47eb964197d9",
+      "release_sha256": "ea5ec46f9b557c92e169dd9912f27a4e97a4b639e42ac10a6bf03d9bf4a4a558"
+    },
+    "original": {
+      "attached_root": "439bb4d6306066ab79ed2dd5dc65551f77b1ce6fbb61ebdf88767bb11f1c33f9",
+      "comparison": "f41c9c0f4d68f8a8a1ceb1f02ee96ab67102a52071c801a0956d1716576997c4",
+      "package_root": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+      "package_version": 1,
+      "publication": {
+        "knowledge": {
+          "claims": [
+            {
+              "id": "size",
+              "kind": "assumption",
+              "node": "batch",
+              "statement": "One complete batch contains 1000 requests."
+            },
+            {
+              "id": "forwarding",
+              "kind": "assumption",
+              "node": "inRange",
+              "statement": "Each request may be forwarded once."
+            },
+            {
+              "id": "qualityAudit",
+              "kind": "assumption",
+              "node": "audited",
+              "statement": "The recipient accepts the audit and label count."
+            },
+            {
+              "id": "fees",
+              "kind": "assumption",
+              "node": "priced",
+              "statement": "Both unit prices are nonnegative."
+            },
+            {
+              "id": "minimumCharge",
+              "kind": "exception",
+              "node": "minimumBilling",
+              "statement": "A minimum fee changes the tariff."
+            },
+            {
+              "id": "qualityFloor",
+              "kind": "requirement",
+              "node": "enough",
+              "statement": "At least 950 final answers match the recipient audit."
+            },
+            {
+              "id": "saves",
+              "kind": "requirement",
+              "node": "cheaper",
+              "statement": "Gross reduction must be positive."
+            },
+            {
+              "id": "before",
+              "kind": "effect",
+              "node": "direct",
+              "statement": "Direct model fees per batch."
+            },
+            {
+              "id": "after",
+              "kind": "effect",
+              "node": "cascade",
+              "statement": "First pass plus forwarded model fees per batch."
+            },
+            {
+              "id": "reduction",
+              "kind": "effect",
+              "node": "gross",
+              "statement": "Gross reduction before operating overhead or fixed costs."
+            }
+          ],
+          "inputs": {
+            "compatible": {
+              "definition": "Recipient confirms complete independent exact-match audit under rubric v1",
+              "type": "bool",
+              "unit": "bool"
+            },
+            "correct": {
+              "definition": "Cascade answers matching the independent label in this batch",
+              "type": "int",
+              "unit": "request"
+            },
+            "first": {
+              "definition": "MicroUSD for one first pass, paid on every request",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "forwarded": {
+              "definition": "Requests sent to the full model after the first pass, at most once each",
+              "type": "int",
+              "unit": "request"
+            },
+            "full": {
+              "definition": "MicroUSD for one full model call, same in both arms",
+              "type": "int",
+              "unit": "microUSD/request"
+            },
+            "minimum": {
+              "definition": "Minimum billed per batch in microUSD, zero if absent",
+              "type": "int",
+              "unit": "microUSD"
+            },
+            "requests": {
+              "definition": "Requests in this complete batch",
+              "type": "int",
+              "unit": "request"
+            }
+          },
+          "nodes": {
+            "audited": [
+              "and",
+              "compatible",
+              "labelRange"
+            ],
+            "batch": [
+              "eq",
+              "requests",
+              1000
+            ],
+            "cascade": [
+              "add",
+              "passFee",
+              "forwardFee"
+            ],
+            "cheaper": [
+              "gt",
+              "gross",
+              0
+            ],
+            "direct": [
+              "mul",
+              "requests",
+              "full"
+            ],
+            "enough": [
+              "ge",
+              "correct",
+              950
+            ],
+            "forwardFee": [
+              "mul",
+              "forwarded",
+              "full"
+            ],
+            "gross": [
+              "sub",
+              "direct",
+              "cascade"
+            ],
+            "inRange": [
+              "and",
+              "lower",
+              "upper"
+            ],
+            "labelRange": [
+              "and",
+              "labels",
+              "nonnegative"
+            ],
+            "labels": [
+              "le",
+              "correct",
+              "requests"
+            ],
+            "lower": [
+              "ge",
+              "forwarded",
+              0
+            ],
+            "minimumBilling": [
+              "not",
+              "noMinimum"
+            ],
+            "noMinimum": [
+              "eq",
+              "minimum",
+              0
+            ],
+            "nonnegative": [
+              "ge",
+              "correct",
+              0
+            ],
+            "passFee": [
+              "mul",
+              "requests",
+              "first"
+            ],
+            "priced": [
+              "and",
+              "pricedFull",
+              "pricedFirst"
+            ],
+            "pricedFirst": [
+              "ge",
+              "first",
+              0
+            ],
+            "pricedFull": [
+              "ge",
+              "full",
+              0
+            ],
+            "upper": [
+              "le",
+              "forwarded",
+              "requests"
+            ]
+          },
+          "package": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+          "schema": 1,
+          "version": 1
+        },
+        "registry": {
+          "id": "02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+          "name": "Batch study",
+          "sample": false,
+          "visibility": "private"
+        },
+        "release": {
+          "organization": "origin",
+          "package": {
+            "destination": "exchange.private.02d126ef94d796025b059da8a55192a76896c5bd9a47537b3365a5165632f3e2",
+            "evidence": {
+              "basis": "generated",
+              "breaches": 0,
+              "cohort": "96394aadb42fd45e3708382f0dc74898199304caae9478d22696609bc209fa89",
+              "cost": 0.064,
+              "extra_cost": 0.0001,
+              "failures": 0,
+              "gain": 1800.0,
+              "groups": 64,
+              "latency_ms": 0.0,
+              "measured_at": 1800000000,
+              "uncertainty": 0.0
+            },
+            "expires_at": 1800003600,
+            "limitations": "Generated batches, linear prices and one audit rubric. Check quality locally.",
+            "method": "cascade",
+            "name": "batch-meter",
+            "schema": 1,
+            "stage": "generation",
+            "summary": "Pay for the first pass on all requests and forward the uncertain ones.",
+            "terms": "internal",
+            "title": "Meter a first pass before full inference",
+            "version": 1,
+            "workload": {
+              "baseline": "direct",
+              "definition": "77a5b871e7b341f30f30d08de0a2297265505d0ab78a0f50366b02628cfa91c8",
+              "dependencies": {
+                "rubric": "exact-v1",
+                "tariff": "linear-v1"
+              },
+              "direction": "minimize",
+              "family": "inference",
+              "features": {
+                "batch": 1000,
+                "floor": 950
+              },
+              "maximum": 12000.0,
+              "metric": "fees",
+              "minimum": 9000.0,
+              "unit": "microUSD"
+            }
+          },
+          "publisher": "author",
+          "replications": [],
+          "retracted": 0,
+          "root": "52f6b88b7c4760470e09e02ea2581afd7bbfafe8f9a2fadfbd1e089215e965d3",
+          "state": "published",
+          "submitted_at": 1800000000
+        },
+        "state": "published",
+        "submitted_at": 1800000000
+      },
+      "publication_sha256": "a1dfb57cac5538f18e77825058a48d1f613e81724dc21f28b4a8ba3c0b7df2f4",
+      "recipient_receipt_root": "b3222152458d526f6703b259d9b85579846ac1e292b64ba6ded44e8467f3bd47",
+      "release_sha256": "89cef2d925eecb247912f857db0b23bff0cc5692f7760243af5f6eea7983eaf5"
+    }
+  },
+  "report": "740e612358be133851d7189bca1635790cccc93cc5c05ec266eac38c12f5b7a9",
+  "schema": "librsi.exchange.rehearsal.archive/v1"
+}
