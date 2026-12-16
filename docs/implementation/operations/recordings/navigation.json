@@ -1,0 +1,68 @@
+{
+  "applications": {
+    "adaptive": {
+      "event_hashes": 0,
+      "id": "native-759011788020003ea4efe2b1a6843301",
+      "limitation": "No experiment was repeated. Source agreement cannot establish independence, effectiveness or deployment.",
+      "matched_sha256": true,
+      "matched_source": "native",
+      "mode": "native",
+      "revision": "19eabb55944318ae1fad2578e2076135440b30dd76a53384ae4bddb792ae99d4",
+      "schema": "librsi.observatory-check/v1",
+      "scope": "The selected source reproduced this prefix.",
+      "sha256": "5465791d63e197535c570d4a17b640f8b502e2de6fe815a3c1913de73e63cc82",
+      "through": 16,
+      "viewer": {
+        "bytes": 483146,
+        "sha256": "ce9787f4c5b2cce3e2fe6b1b8d107153639150d5adb8bba8cd7e823aa0cc960a"
+      }
+    },
+    "application": {
+      "event_hashes": 7,
+      "id": "live-eb1d09394aa04238b6441ca031a53623",
+      "limitation": "No experiment was repeated. Source agreement cannot establish independence, effectiveness or deployment.",
+      "matched_sha256": true,
+      "matched_source": "workspace",
+      "mode": "live",
+      "revision": "badde9dd571cf5ecdca6da692411d2e267c9a086e4b786f714df67f008ba9ec3",
+      "schema": "librsi.observatory-check/v1",
+      "scope": "The selected source reproduced this prefix.",
+      "sha256": "ff5398e3bec856c909ad86880313ed3d007febc8f1a8781606dc3dd4cb369dd2",
+      "through": 7,
+      "viewer": {
+        "bytes": 463729,
+        "sha256": "120ce7c1a8b156da42b38d342a8e65d05c13db4b284880c930448d2d254c83db"
+      }
+    },
+    "guide": {
+      "event_hashes": 16,
+      "id": "live-4b30c4b2adcc4804b6b42356877ea1eb",
+      "limitation": "No experiment was repeated. Source agreement cannot establish independence, effectiveness or deployment.",
+      "matched_sha256": true,
+      "matched_source": "workspace",
+      "mode": "live",
+      "revision": "4ddd6536df7999c9f4a72dbd3c7f33008bbc28344c0855b9a39d22d8c3bcfd81",
+      "schema": "librsi.observatory-check/v1",
+      "scope": "The selected source reproduced this prefix.",
+      "sha256": "a00260740d09e0e780eb86cb4ec77080c30c6644428649de7975a0916c05ce04",
+      "through": 16,
+      "viewer": {
+        "bytes": 497408,
+        "sha256": "5c50fc035c260ccaccc4ebb6e3e6acf341b88f7158ae15e1f8e6f6a26fdf2974"
+      }
+    }
+  },
+  "build": "23b50bb862b7e0a91b7595e95c690946564bd55f",
+  "catalog": {
+    "data_bytes": 663991,
+    "data_sha256": "e2864bfd5304b7547204d159b5bc3d1bcc3966f17a1df748d7718d563aa8ded1",
+    "receipt_sha256": "0268f12e35b6cd328065ca92496777d4d7983968873d5fee821d1fd5876a3007",
+    "viewer_sha256": "5b72c2ddc12134359297ec8e18a6e734ab2056257f67bff7586a01f9d24442ff"
+  },
+  "distribution": {
+    "librsi-0.3.0-py3-none-any.whl": "9f444de526e740a217e57af04642cccf358ccd8c99cdb01f60757535f79dd4d1",
+    "librsi-0.3.0.tar.gz": "11c86a9c166411839829320ddfdaacede0df9e9e0668f0ff39d627a6b22eee12"
+  },
+  "guide": "0890bb7de519b0a685a03d06c524e0b98856b231",
+  "original": "ab52039e24010276354477a32cd3f89dd1a5fc97"
+}

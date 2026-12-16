@@ -36,7 +36,7 @@ same check exports two [interactive investigations](../docs/observatory.md#keep-
 that work after the service closes. On a third task the [first model-written
 ranker](../docs/implementation/operations/retrieval/guides.md) beat the
 historical reference but lost to the active comparison. Use the
-[delivery record](../docs/implementation/operations/recordings/delivery.md)
+[delivery record](../docs/implementation/operations/recordings/navigation.md)
 to trace the application files and their viewer build. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
 for checked revisions and [the work graph](../docs/implementation/operations/graph.html)
 for prerequisites. A saved journal or demo outcome cannot close an independent

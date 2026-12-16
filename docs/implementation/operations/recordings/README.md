@@ -1,8 +1,9 @@
 # Read the offline investigations
 
-For the [refreshed viewer and application copies](delivery.md) use the
-[delivery receipt](delivery.json). Its study data is identical to the
-ab52039 collection. The HTML hash changes with the two updated assets.
+Use the [current review guide](navigation.md) and [receipt](navigation.json)
+for the 23b50bb build. The [earlier comparison viewer](delivery.md) has
+its own [receipt](delivery.json). The study data is identical to the
+ab52039 collection. Check the HTML against the matching build.
 
 The [installed application check](../installed.md) rebuilt this catalog
 from the [ab52039 service wheel](https://github.com/estill01/libRSI/tree/ab52039e24010276354477a32cd3f89dd1a5fc97).

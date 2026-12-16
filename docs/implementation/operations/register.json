@@ -191,7 +191,9 @@
         "tests/test_observe_workspace.py::test_pause_stop_and_retained_charges",
         "tests/test_observe_native.py::test_never_publishes_when_the_writer_advances_during_projection",
         "src/librsi/observatory/static/workspace.js",
-        "src/librsi/observatory/static/history.js"
+        "src/librsi/observatory/static/history.js",
+        "docs/implementation/operations/recordings/navigation.md",
+        "docs/implementation/operations/recordings/navigation.json"
       ]
     },
     {
@@ -1734,7 +1736,7 @@
       "acceptance": "Install an MIT wheel away from the checkout. Exercise Python, CLI, agent and server paths with an application and isolated demonstrations.",
       "verify": "Record build identity, interpreter, source fingerprint, startup and restart, browser at two widths, negative outcomes, receipts and optional imports.",
       "state": "checked",
-      "effect": "At ab52039 the service wheel and normalized source install matched all 479 library files. Four agent actions, a resumed learning pass, two target choices, denied work, a veto and two checked exports agreed. Installed CLI, HTTP and MCP retained the active setting. Five focused browser checks and the separate gallery passed locally. No deployment.",
+      "effect": "At ab52039 the service wheel and normalized source install matched all 479 library files. Four agent actions, a resumed learning pass, two target choices, denied work, a veto and two checked exports agreed. Installed CLI, HTTP and MCP retained the active setting. Five focused browser checks and the separate gallery passed locally. No deployment. At 23b50bb both installations reproduced all five decisions. Checked name and focus retention on two routes at both widths, plus the 39 application and 243 demonstration steps.",
       "evidence": [
         "docs/implementation/operations/installed.md",
         "docs/implementation/operations/installed.py",
@@ -1743,7 +1745,9 @@
         "docs/implementation/operations/recordings/operational.json",
         "docs/implementation/operations/browser.py",
         "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
-        "docs/implementation/operations/interfaces.md"
+        "docs/implementation/operations/interfaces.md",
+        "docs/implementation/operations/recordings/navigation.md",
+        "docs/implementation/operations/recordings/navigation.json"
       ]
     },
     {

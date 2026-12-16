@@ -2,9 +2,10 @@
 
 [Operational graph](graph.html#J2) · [Installed consumer](installed.py) · [Base receipt](checks/base.json) · [Service receipt](checks/service.json) · [Local qualification](qualification.md)
 
-The [refreshed viewer](recordings/delivery.md) preserves these observations
-and clarifies the reference target and active comparator. Its [separate
-receipt](recordings/delivery.json) pins the revised builds.
+Start with the [current viewer and receipt](recordings/navigation.md).
+The earlier [comparison viewer](recordings/delivery.md) introduced separate
+gains against the reference and the active comparator. Both keep the original
+application observations.
 
 Both installs of the [ab52039 source](https://github.com/estill01/libRSI/tree/ab52039e24010276354477a32cd3f89dd1a5fc97)
 produced the same five decisions below. The examples use generated data,

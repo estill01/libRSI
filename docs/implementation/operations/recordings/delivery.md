@@ -1,4 +1,7 @@
-# Check the refreshed application and demonstration views
+# Check the 0d802b8 application and demonstration views
+
+For the later build with persistent journal names and focus, use the
+[23b50bb guide and receipt](navigation.md).
 
 [Delivery receipt](delivery.json) · [Installed consumers](../installed.md) ·
 [Guide transfer](../retrieval/guides.md) · [Original gallery](README.md)
