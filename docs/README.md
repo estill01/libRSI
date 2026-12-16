@@ -119,9 +119,14 @@ package separately. Start a new session and give the agent a goal.
 An independently implemented agent can [answer individual actions](external-agent-protocol.md)
 or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](service-protocol.md).
 
-An application can [request structured advice](intelligence-contracts.md)
-or [consider an outside research request](intelligence-opportunities.md)
-under its own priorities.
+## Choose optional intelligence
+
+- [Compare sources after costs](intelligence-selection.md), learn from outcomes
+  and qualify the next selection policy.
+- [Request structured advice](intelligence-contracts.md) or
+  [consider an outside research request](intelligence-opportunities.md).
+- [Check computational claims](intelligence-understanding.md), identify a test
+  that distinguishes two hypotheses and retain contrary evidence.
 
 ## Share knowledge across applications
 

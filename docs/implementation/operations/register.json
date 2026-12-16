@@ -1882,7 +1882,7 @@
       ],
       "acceptance": "Admit a selected provider only within a current owner grant and funded ceiling. Preserve late fees, cancellation, held amounts and explicit denial without effect escalation.",
       "verify": "Test preflight, changed permissions at return, provider refusal, missing verifier, overrun, uncertain settlement, replay and competing dispatches.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -1933,9 +1933,16 @@
       ],
       "acceptance": "Bind premises, conditions, dependencies, counterexamples and revisions to checked results. Preserve scoped claims, bounded graphs, opaque representations and release boundaries.",
       "verify": "Recompute on changed observations. Check missing, conflicting, stale and inapplicable evidence, meaning changes, invalid conversions and discriminating tests.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Local portable and scoped calculations track changed premises, conflict, missing evidence and lossy projections. A metered design selected a distinguishing test, without inferring the test result.",
+      "evidence": [
+        "docs/intelligence-understanding.md",
+        "src/librsi/intelligence/understanding/_review.py",
+        "tests/test_intelligence_understanding.py::test_only_relevant_conclusions_change_and_a_fresh_read_reproduces_the_decision",
+        "tests/test_intelligence_understanding.py::test_scoped_conditions_conflicting_sources_and_failures_keep_their_roles",
+        "tests/test_intelligence_understanding.py::test_projection_records_the_external_boundary_and_cannot_silently_disappear",
+        "tests/test_intelligence_understanding_design.py::test_disagreement_proposes_a_metered_experiment_without_observing_an_outcome"
+      ]
     },
     {
       "id": "L7",
@@ -1955,9 +1962,15 @@
       ],
       "acceptance": "Rank authorized local, model, computational, knowledge and delegated options, combinations, deferral and doing nothing using independent owner estimates.",
       "verify": "Check exact budget edges, uncertainty, latency, downstream charges, insufficient evidence, cheaper controls, unavailable routes and reproducible rankings.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Owner-priced routes compete against stopping. Focused controls checked exact near-cap decisions, missing benefits, blocked routes and combinations without contacting a provider.",
+      "evidence": [
+        "docs/intelligence-selection.md",
+        "src/librsi/intelligence/selection.py",
+        "tests/test_intelligence_selection.py::test_host_appraisal_removes_ineligible_options_before_ranking",
+        "tests/test_intelligence_selection.py::test_exact_cash_limit_and_hurdle_despite_identical_displays",
+        "tests/test_intelligence_selection.py::test_stop_and_stable_ties"
+      ]
     },
     {
       "id": "L8",
@@ -1978,9 +1991,14 @@
       ],
       "acceptance": "Learn by context from measured costs, failures and outcomes. Pin selection policy revisions and require independent qualification and owner approval.",
       "verify": "Check separation of training and qualification, total effort, policy abstention, independently measured gain, drift, retirement and fallback.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "In controlled comparisons two selector generations faced independent controls and the active incumbent. Training costs, missing rewards, retirement and changed dependencies remained visible. This checks the workflow, not a general gain.",
+      "evidence": [
+        "tests/test_intelligence_selection.py::test_realized_calibration_keeps_failures_censored_and_history_local",
+        "tests/test_intelligence_selection.py::test_approval_costs_context_component_repricing_and_retirement",
+        "tests/test_intelligence_selection.py::test_repeated_source_does_not_qualify_the_provider_policy",
+        "tests/test_intelligence_selection.py::test_successor_must_pay_to_beat_the_approved_selector"
+      ]
     },
     {
       "id": "L9",
@@ -2026,9 +2044,14 @@
       ],
       "acceptance": "Carry positive and negative evidence, restrictions, comparisons, applicability and dependencies into a reusable record with explicit contribution rights.",
       "verify": "Check adverse observations, changed conditions, separate licensing and disclosure, host withdrawal and rejection of unattached release claims.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A separately measured loss reached the native catalog and generated a bounded replication screen. An imported derivative lost eligibility on owner revocation. An absent effect stayed unknown. The application must supply ancestry and refresh grants.",
+      "evidence": [
+        "src/librsi/intelligence/understanding/_findings.py",
+        "tests/test_intelligence_understanding_findings.py::test_real_owner_and_recipient_keep_the_loss_and_recheck_access_after_restart",
+        "tests/test_intelligence_understanding_findings.py::test_representing_an_import_preserves_the_issuer_restrictions",
+        "tests/test_intelligence_understanding_findings.py::test_unmeasured_failure_is_counted_without_a_fictitious_effect"
+      ]
     },
     {
       "id": "L11",

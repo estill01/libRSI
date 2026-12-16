@@ -17,6 +17,9 @@ across K04, K06, K13, K20, K23–24, K28, K39 and K42–46.
 Use [typed messages](../../intelligence-contracts.md) for stage-specific
 advice and [request review](../../intelligence-opportunities.md) for locally
 approved experiments. An incoming request cannot set prices or grant access.
+[Source selection](../../intelligence-selection.md) compares routes with
+stopping and can consult a qualified research policy. [Conditional review](../../intelligence-understanding.md)
+checks hypotheses and keeps the underlying observation and authority separate.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled
