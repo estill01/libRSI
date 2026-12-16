@@ -1,0 +1,37 @@
+{
+  "group": "sessions",
+  "implementation": {
+    "files": 484,
+    "sha256": "423bdd7b2b51276f361427cd1ca92725cd0e38f15048475f49b31431021309ef"
+  },
+  "observations": {
+    "tests/test_dsc_contracts.py::test_dsc_005_events": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_dsc_parallel.py::test_stale_lease_keeps_charges_but_cannot_commit": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_session_round_links.py::test_correctly_rehashed_checkpoint_still_cannot_claim_a_different_paid_round[verification]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_session_round_links.py::test_discovery_choices_commit_to_the_correct_earlier_observations": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "tests": {
+    "tests/test_dsc_contracts.py": "6c1b35dd2a610045a00933cac314d1f537ad3ab0bccfaf620a5fabfcf6d96361",
+    "tests/test_dsc_parallel.py": "8ed0241f616bfac6a505e98e2278106453b9ccc4689242f821dc47107b57d4ba",
+    "tests/test_session_round_links.py": "4cb27c9828f4ae7b2d3eae033a318425293d095ada60aeadc9f8c9ee0bca7c99"
+  }
+}

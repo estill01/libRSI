@@ -15,6 +15,10 @@ The comparison below uses **91a1f44e6906d1cfed60d0f7c879b2180fa4ccad** as the fr
 | Unresolved citations at the measured source snapshot | 0 | 0 |
 | Changed rows with at least one focused case at the measured snapshot | 26 | 14 |
 
+For the later 5f90022 comparison and the new focused selections, see
+[local qualification](qualification.md). Its input digests, execution
+receipts and exact test parameters are independent of the table above.
+
 ## Inspect a claim
 
 Run from the repository root with Python 3.12 or later. Static comparisons need only the standard library and Git for archived revisions. Use `--worktree` even without Git to see local edits. This mode and other revisions never inherit the measured snapshot's focused results.

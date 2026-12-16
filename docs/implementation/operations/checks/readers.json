@@ -1,0 +1,38 @@
+{
+  "group": "readers",
+  "implementation": {
+    "files": 484,
+    "sha256": "423bdd7b2b51276f361427cd1ca92725cd0e38f15048475f49b31431021309ef"
+  },
+  "observations": {
+    "tests/test_observe_export.py::test_read_only_comparison_does_not_recover_a_lost_dispatch": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_polling.py::test_concurrent_polls_see_one_sqlite_snapshot_and_detect_later_writes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_runtime_batch.py::test_recheck_detects_earlier_run_damage_from_later_writes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_runtime_projection_stream.py::test_same_root_prefix_change_aborts_close_and_is_detected_on_reopen[runtime_states]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "tests": {
+    "tests/test_observe_export.py": "a2abf9520116d2c0520f10dc98ffec640c562cee48ee2eea0a7737839247851e",
+    "tests/test_observe_polling.py": "fb8693303a215565a9ab0822d91541d1d075e25b7c76675f4c6f320a76d342d1",
+    "tests/test_runtime_batch.py": "3dafa96f496aeb137504156f9cbf2243c31d9fdc9300cefaa753787119681b79",
+    "tests/test_runtime_projection_stream.py": "5d192e2e68256bac78f5b4125640bd75458f7ea6b906db04793e8fea8caeaa8a"
+  }
+}

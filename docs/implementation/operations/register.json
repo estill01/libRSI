@@ -908,6 +908,28 @@
       ]
     },
     {
+      "id": "E5",
+      "title": "Measure and reduce end-to-end learning overhead",
+      "needs": [
+        "C17",
+        "C18",
+        "E2",
+        "E4"
+      ],
+      "capabilities": [
+        "K01",
+        "K02",
+        "K40",
+        "K48",
+        "K52"
+      ],
+      "state": "active",
+      "acceptance": "Improve the observed cost of a complete ordinary learning pass, covering interruption, recovery, retention and next use. Preserve semantic roots, canonical bytes, old and new readers and rejection of changed evidence. Explain the existing storage options and their trade-offs.",
+      "verify": "Compare paired fresh processes against the measured revision. Separate creation, restart, first observation and warm reads, CPU and elapsed time, disk and peak memory. Repeat with compression. Include malformed and historical evidence checks and publish negative findings.",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "F1",
       "title": "Explain each demonstration",
       "needs": [
@@ -1435,7 +1457,8 @@
         "H4",
         "C17",
         "C18",
-        "C19"
+        "C19",
+        "E5"
       ],
       "capabilities": [
         "K40",
@@ -1447,10 +1470,13 @@
       "acceptance": "Keep current behavior, measured effects, historical evidence, limitations and external gates distinguishable on a single supported path.",
       "verify": "Validate the graph, scope of each cited test, recorded protocols and open dependencies. Recheck changed inputs before making claims.",
       "state": "active",
-      "effect": "Graph checks resolved 406 references in 234 baseline files. Three generator checks and an offline browser pass covered dependencies, empty results, keyboard controls and capability search. Current qualification is still underway.",
+      "effect": "At 5f90022 all 394 criteria resolved. 41 directly cited files changed, touching 101 rows including 33 of the original module cohort. Nineteen selected cases passed from isolated source archives. Only eight changed rows cite a selected case. Final handoff and later work remain separate.",
       "evidence": [
         "tests/test_operational_plan.py::test_inventory_and_ready_set_agree_with_current_register",
-        "docs/implementation/operations/review_graph.py"
+        "docs/implementation/operations/review_graph.py",
+        "docs/implementation/operations/qualification.md",
+        "docs/implementation/operations/local_review.py",
+        "tests/test_operations_local_review.py::test_local_selection_is_exact_and_historical_verdict_stays_separate"
       ]
     },
     {

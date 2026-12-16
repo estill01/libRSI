@@ -1,0 +1,38 @@
+{
+  "group": "authority",
+  "implementation": {
+    "files": 484,
+    "sha256": "423bdd7b2b51276f361427cd1ca92725cd0e38f15048475f49b31431021309ef"
+  },
+  "observations": {
+    "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles[False]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_progress.py::test_withdrawn_study_still_has_an_outstanding_callback[True]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_intake_capabilities.py::test_http_discovery_does_not_grant_submission[True]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_tuning_opportunities.py::test_guard_change_inside_host_stops_later_dispatch_and_preserves_historical_projection": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "tests": {
+    "tests/test_exchange_live_revocation.py": "e77c293eb940070ce92f829582d480931899c784da2ef4aa1e60916c6d15f6f3",
+    "tests/test_exchange_progress.py": "767fd48b620f9e6fd51391fe0b285a0ab80760ec69b1b6cbff8e1aa94b81c81f",
+    "tests/test_intake_capabilities.py": "4d641557bd9e0fbb128918afb7e0e9720c0887f8633600f18ba53f3e2231feb6",
+    "tests/test_tuning_opportunities.py": "d0138c1991bb115979e3d198c3776e136c3879ced8cf540ecb930fe6cb69c9fc"
+  }
+}

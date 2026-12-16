@@ -95,8 +95,9 @@ def snapshot(revision: str) -> Iterator[Path]:
         yield Path(directory)
 
 
-def run(tree: Path) -> Row:
+def run_selection(tree: Path, revision: str, nodes: tuple[str, ...]) -> Row:
     """CLI only. Isolate imports and reject selection drift and repeated observations."""
+    require(nodes and len(set(nodes)) == len(nodes), "Empty or repeated test selection")
     sys.path[:0] = [str(tree / "src"), str(tree)]
     os.environ.update(
         PYTHONPATH=os.pathsep.join(sys.path[:2]),
@@ -114,7 +115,7 @@ def run(tree: Path) -> Row:
 
     class Record:
         def pytest_collection_finish(self, session: Any) -> None:
-            require([item.nodeid for item in session.items] == list(SELECTION), "Changed selection")
+            require([item.nodeid for item in session.items] == list(nodes), "Changed selection")
 
         def pytest_runtest_logreport(self, report: Any) -> None:
             phases = observations[report.nodeid]
@@ -122,17 +123,20 @@ def run(tree: Path) -> Row:
             phases[report.when] = report.outcome
 
     with contextlib.redirect_stdout(sys.stderr):
-        status = pytest.main(["-q", "-p", "no:cacheprovider", *SELECTION], plugins=[Record()])
+        status = pytest.main(["-q", "-p", "no:cacheprovider", *nodes], plugins=[Record()])
     require(status == 0, f"Focused pytest exited {status}")
     return dict(
-        revision=CHECKED,
+        revision=revision,
         python=sys.version.split()[0],
         pytest=pytest.__version__,
-        tests={
-            ref.split("::")[0]: sha((tree / ref.split("::")[0]).read_bytes()) for ref in SELECTION
-        },
+        tests={ref.split("::")[0]: sha((tree / ref.split("::")[0]).read_bytes()) for ref in nodes},
         observations=observations,
     )
+
+
+def run(tree: Path) -> Row:
+    """Reproduce the original A4 selection without changing its revision."""
+    return run_selection(tree, CHECKED, SELECTION)
 
 
 def check_receipt(tree: Path, receipt: Row) -> None:

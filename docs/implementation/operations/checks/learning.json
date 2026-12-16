@@ -1,0 +1,38 @@
+{
+  "group": "learning",
+  "implementation": {
+    "files": 484,
+    "sha256": "423bdd7b2b51276f361427cd1ca92725cd0e38f15048475f49b31431021309ef"
+  },
+  "observations": {
+    "tests/test_historical_actions.py::test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_learning_ledger_scope.py::test_repeated_request_costs_only_its_own_postings_and_retains_prior_caps": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_learning_measurement_stage.py::test_same_case_cannot_authorize_a_cached_measurement_from_another_stage": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request[2-1]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "tests": {
+    "tests/test_historical_actions.py": "93daab8fbbd33becb32760ebb43892b90258f4adfcdb16d32aead2a95f3afa2a",
+    "tests/test_learning_ledger_scope.py": "4a20c810dab1c7f04e51b8e55ba05effae9821c017d6de92074e3be86c1f0b4d",
+    "tests/test_learning_measurement_stage.py": "b806ed8653a6df29108e50ba25904a6b3618e146949be5cbbd726418b5183ae3",
+    "tests/test_learning_quote_recovery.py": "b76d1d732da0da8d17856f5331b0a840dc71dc037cb15e1b2d3a5e0598eca824"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "group": "pricing",
+  "implementation": {
+    "files": 484,
+    "sha256": "423bdd7b2b51276f361427cd1ca92725cd0e38f15048475f49b31431021309ef"
+  },
+  "observations": {
+    "tests/test_observe_economics.py::test_generated_packets_preserve_the_pilots_after_restart_and_in_prefixes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_reuse_direct.py::test_v2_and_v3_keep_the_original_evidence_and_stress_mean_screen": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_reuse_economics.py::test_single_unit_above_binary_precision_is_retained_in_cost_limit": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "tests": {
+    "tests/test_observe_economics.py": "968f5635eb34882625b75216ed97597734bfe015f6b258c8b0b0da9050ec0e14",
+    "tests/test_reuse_direct.py": "501c5de0a77b978e027923500a598799dc74cb2a27e2b253c5df4c19c4b91ab4",
+    "tests/test_reuse_economics.py": "3c36c52b8a11853be7d31268f0f8a7cd7167951d70c6ee939c679a55957efb8e"
+  }
+}
