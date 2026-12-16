@@ -30,7 +30,10 @@ two proposals won every training case and still fell short. Preserve both
 decisions when improving how the system explains itself.
 
 Use the [existing agent interfaces](../docs/implementation/operations/interfaces.md)
-for a new consumer. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
+for a new consumer. Reproduce the [installed application check](../docs/implementation/operations/installed.md)
+to compare an autonomous choice, explicit request and denied work. The
+same check exports two [interactive investigations](../docs/observatory.md#keep-an-investigation-offline)
+that work after the service closes. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
 for checked revisions and [the work graph](../docs/implementation/operations/graph.html)
 for prerequisites. A saved journal or demo outcome cannot close an independent
 field or release gate. In particular, [E2E-009](../docs/implementation/operations/recursion/README.md)

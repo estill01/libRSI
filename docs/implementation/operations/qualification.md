@@ -2,6 +2,16 @@
 
 [Work graph](graph.html#J1) · [Historical evidence](evidence.md) · [Reconciler](local_review.py) · [Individual receipts](checks)
 
+## Installed handoff
+
+The [ab52039 consumer check](installed.md) adds the final-page accounting
+and offline application exports. It compares two fresh installations,
+their decisions and the viewer receipts. The [evidence comparison](evidence.py)
+found the same 673 direct inputs and digest as at e837442 below. All 394
+earlier criteria resolved, with 101 changed rows including 33 of the
+original 196. The package fingerprint changed. The earlier selected test
+executions remain credited only to their own revisions.
+
 ## Operational handoff
 
 The [e837442 source snapshot](https://github.com/estill01/libRSI/tree/e837442731fc1924f882c33bcc5d42649ddd5240)

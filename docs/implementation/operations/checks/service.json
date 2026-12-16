@@ -1,0 +1,138 @@
+{
+  "agent": {
+    "actions": 4,
+    "bytes": {
+      "compact": 81,
+      "default": 90.0,
+      "indented": 130
+    },
+    "external_schema": "librsi.external-agent/v1",
+    "managed": "authority-gate",
+    "observer_schema": "librsi.observatory/v1",
+    "projection_root": "552d7b09a419fb42718f6e09067a6212586ad75a788027efd7b1815802c21e7f",
+    "python": "3.12.14",
+    "rejected": 1,
+    "result_root": "9a8bd285e02d8ab23c8875446a6b95abf0979a1a8437bd51cb910eb12a7f0df7",
+    "state_root": "3eb0ff9c92e8eaeb3f28bc1d8b176a14f16ece9848f353b142b8c75cbcd34072",
+    "status": "answered",
+    "supported": 1,
+    "usage": {
+      "evaluations": 4.0
+    },
+    "version": "0.3.0"
+  },
+  "checker_sha256": "2cbd11b3f1829dae136530a32758aa43628aa2fe6e1a85e2e77f0753c82059e8",
+  "choices": {
+    "automatic": {
+      "deployment": false,
+      "projected_vs_simple": 3818,
+      "qualifying_pairs": 6,
+      "recommended": true,
+      "selected": 1,
+      "uses": 600,
+      "verification_pairs": 8
+    },
+    "denied": {
+      "selected": null,
+      "withheld": 2
+    },
+    "explicit": {
+      "deployment": false,
+      "projected_vs_simple": -732,
+      "qualifying_pairs": 6,
+      "recommended": false,
+      "selected": 2,
+      "uses": 250,
+      "verification_pairs": 8
+    }
+  },
+  "demonstrations": [
+    "archive",
+    "discovery",
+    "context",
+    "economics",
+    "network",
+    "recursion",
+    "recovery",
+    "routing",
+    "reuse",
+    "adaptive",
+    "cartons",
+    "matching"
+  ],
+  "distribution": {
+    "files": 479,
+    "mit": true,
+    "package": "0.3.0",
+    "payload_sha256": "25dfe8f6ca2c50733eec03b5f45557e282f7244c0706cb025b2547a7fc6ccf9d",
+    "python": "3.12.14",
+    "server_available": true,
+    "wheel_sha256": "b417c8ef204baf3d3da2e156b45fb8c61b49b171ce8f05631cb666d5e7419f94"
+  },
+  "exports": {
+    "adaptive": {
+      "event_hashes": 0,
+      "id": "native-759011788020003ea4efe2b1a6843301",
+      "limitation": "No experiment was repeated. Source agreement cannot establish independence, effectiveness or deployment.",
+      "matched_sha256": true,
+      "matched_source": "native",
+      "mode": "native",
+      "revision": "19eabb55944318ae1fad2578e2076135440b30dd76a53384ae4bddb792ae99d4",
+      "schema": "librsi.observatory-check/v1",
+      "scope": "The selected source reproduced this prefix.",
+      "sha256": "5465791d63e197535c570d4a17b640f8b502e2de6fe815a3c1913de73e63cc82",
+      "through": 16,
+      "viewer": {
+        "bytes": 481205,
+        "sha256": "07f6d2d9deee31a3d1277282645aabad579bbb485c479960b01233f327e01833"
+      }
+    },
+    "application": {
+      "event_hashes": 7,
+      "id": "live-eb1d09394aa04238b6441ca031a53623",
+      "limitation": "No experiment was repeated. Source agreement cannot establish independence, effectiveness or deployment.",
+      "matched_sha256": true,
+      "matched_source": "workspace",
+      "mode": "live",
+      "revision": "badde9dd571cf5ecdca6da692411d2e267c9a086e4b786f714df67f008ba9ec3",
+      "schema": "librsi.observatory-check/v1",
+      "scope": "The selected source reproduced this prefix.",
+      "sha256": "ff5398e3bec856c909ad86880313ed3d007febc8f1a8781606dc3dd4cb369dd2",
+      "through": 7,
+      "viewer": {
+        "bytes": 461788,
+        "sha256": "9c7cdd0d80cb61f0cfdd77ac9ca520f7a0aef13a36d83795ae6394b48a86a1a7"
+      }
+    }
+  },
+  "learning": {
+    "active_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+    "baseline_root": "b0d947863b5a49af6ae055b5242fdb735b10bff2ed0fb1796596334f0a5a34b3",
+    "configuration": {
+      "offsets": [
+        3,
+        4
+      ]
+    },
+    "initial_errors": [
+      2.0,
+      3.0
+    ],
+    "native_disposition": "verified",
+    "native_result_root": "0945b813bbd3f2e44136fbf0ee465ef0e34efb26bc9da8b3ea4256878be8de7c",
+    "next_task_error": 0.0,
+    "next_task_ideas": [
+      43,
+      44
+    ],
+    "next_task_strategy_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+    "profile": "idea-generator",
+    "resumed_saved_pass": true
+  },
+  "scripts": {
+    "adaptive_strategy.py": "6c220d0f98b14ad9aea48c3ae973dcc00e9bc7c67b8e1ac94a8098bd94b987b5",
+    "agent_consumer.py": "70c5b871641ec6cb4f7c3d8e8ea756879f88cc2c44d55173f806336c4dd0207e",
+    "application_opportunities.py": "08dd777cced0b6fc66873eaa4adf492aa0f773c7c3bb68897ecfb77c20d24531",
+    "observatory_payloads.py": "bd136eb8aadc9aac349f463ac808e63866ff1ea9cec644a7aacc20ae92d5a69f"
+  }
+}

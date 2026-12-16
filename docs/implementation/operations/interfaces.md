@@ -41,7 +41,11 @@ The expected totals are 90 bytes for the original encoding, 81 for compact outpu
 
 The script checks the CLI outcome against the service projection. It also matches all four action roots and the terminal result root to the [Observatory branch history](branches.md), checks an earlier prefix, verifies that a private target label stays out of the view and confirms read-only control refusal. To inspect the same result, open the runtime journal and compare its final `result_root` with the printed receipt. The CLI’s `state_root` identifies the runtime state. The `projection_root` identifies the formatted outcome record. Neither substitutes for the result identity.
 
-### Independent installation check
+### Independent installation checks
+
+The [ab52039 installation](installed.md) exercised the agent, CLI, service and reader from the wheel and a separate source installation. It also checked the CLI, HTTP and MCP binding on the installed service path.
+
+#### Earlier check
 
 At [f24b204](https://github.com/estill01/libRSI/tree/f24b204c5aa53a7b942716478da708d2cd62a38c) a clean source archive produced the MIT wheel `librsi-0.3.0-py3-none-any.whl` with SHA-256 `b82f8974a7644d627857001af19884bff81d4822bd2e5b36851833a4204525ea`. A fresh CPython 3.12.14 environment installed that local file with the server extra. The artifact audit and dependency check passed. Outside the checkout the copied consumer above reconciled all four actions, four evaluations and the three byte totals. A further isolated CLI invocation reopened the same directory at sequence 9, completed, with no pending actions. Its state and result matched the retained consumer receipt.
 

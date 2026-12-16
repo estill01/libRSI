@@ -23,7 +23,7 @@ in **Demonstrations**. Keep the host, session and viewer permissions separate.
 | Whether to invest in improving search | [Selector receipts](recursion/observer.md), [preregistered comparisons and sensitivity](recursion/README.md) and [direct cost controls](recursion/demo.md) |
 | What transfers across hosts | [Field evidence and independent review](transfer/README.md), [revocation and callback progress](transfer/measurement.md) |
 | Operating limits | [Persistence](performance/README.md), [application timing](performance/application.md), [retained history](performance/retained.md), [offline recordings](recordings/README.md) |
-| What has actually been checked | [Original criteria](evidence.md), [source qualification](qualification.md) and the per-task evidence in the graph |
+| What has actually been checked | [Original criteria](evidence.md), [source qualification](qualification.md), [installed consumers](installed.md) and the per-task evidence in the graph |
 
 Use [current.md](current.md) to look up all 58 capabilities. It supplies the
 graph's current guide, inspection path and limitation for each entry. Keep

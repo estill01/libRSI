@@ -1,6 +1,13 @@
 # Read the offline investigations
 
-The current recorded catalog was produced by the installed [5b91ba4 wheel](https://github.com/estill01/libRSI/tree/5b91ba4f38474105a8075f94532be1ed0e68299c). The [receipt](receipt.json) pins this particular collection. It is separate from [the earlier eight recordings](../../observatory/installation.md). Repeating a study can change its run ID, timing and hashes.
+The [installed application check](../installed.md) rebuilt this catalog
+from the [ab52039 service wheel](https://github.com/estill01/libRSI/tree/ab52039e24010276354477a32cd3f89dd1a5fc97).
+Use the [operational receipt](operational.json) for that collection.
+All 243 positions agreed with the recorded originals. With browser
+networking disabled, both studies opened and all thirteen JSON downloads
+matched. Ten altered collections failed the independent check.
+
+An earlier catalog was produced by the installed [5b91ba4 wheel](https://github.com/estill01/libRSI/tree/5b91ba4f38474105a8075f94532be1ed0e68299c). The [receipt](receipt.json) pins this particular collection. It is separate from [the earlier eight recordings](../../observatory/installation.md). Repeating a study can change its run ID, timing and hashes.
 
 Open `observatory.html` from the recording directory. It has no host connection. Browser policies that block local HTML may require a static loopback server. In the extracted directory use `python -m http.server 8080 --bind 127.0.0.1 --directory records` and visit `http://127.0.0.1:8080/observatory.html`. The viewer includes all assets and original event bytes. No model service, account or application is needed.
 
@@ -14,7 +21,16 @@ Run from the unzipped folder using Python 3.12 or newer. The standalone [checker
 python -ISB verify_replay.py records --receipt receipt.json
 ```
 
-Compare the receipt with the independent repository copy. SHA-256 values for the delivered material are below.
+Compare the receipt in the extracted directory with the corresponding repository copy.
+The latest collection has these SHA-256 values.
+
+| Material | SHA-256 |
+| --- | --- |
+| Installed MIT wheel | `b417c8ef204baf3d3da2e156b45fb8c61b49b171ce8f05631cb666d5e7419f94` |
+| Offline HTML | `c3c6743518d56075c5859c41ded1ad9a7bf3c26092cca4f8deb2be6970f048df` |
+| Collection receipt | `103132c16f98676b2f655be643299d4e3515c2a746a6c870bf1cc2a885102a3a` |
+
+For the earlier 5b91ba4 collection use these values.
 
 | Material | SHA-256 |
 | --- | --- |
