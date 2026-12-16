@@ -12,6 +12,7 @@ nothing about which operations are implemented.
 
 ## Optional intelligence and computational knowledge
 
+See the [target architecture and delivery sequence](intelligence/architecture.md).
 Use the [integration map](intelligence/README.md) to connect public paths
 across K04, K06, K13, K20, K23–24, K28, K39 and K42–46.
 [Govern dispatch](../../intelligence.md) with live grants, a shared period

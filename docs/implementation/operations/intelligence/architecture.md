@@ -1,0 +1,138 @@
+# Distributed intelligence and knowledge architecture
+
+[Open the work graph](../graph.html#L1) · [Read the register](../register.json) · [Trace the original owners](README.md) · [Check current capabilities](../current.md)
+
+An application can run unmodified with no outside service. To add a
+supplier or make the application a producer, start from the investigation
+that owns the measurements. One host can fill both roles. Every transition
+between owners needs its own data scope, grant, cost record and independent
+test of what the returned record means.
+
+This page describes the target and the interfaces that compose it. **Use the
+register for delivery status**. A named interface on an open task is a
+design commitment. A checked task links to assertions about the behavior
+under the tested conditions. Approval of another installation, field utility
+and production readiness require their own records.
+
+## Target flow
+
+```mermaid
+flowchart TD
+  Host[Host objective, activity, authority and incumbent] --> Decision[Existing investigation]
+  In[Optional outside opportunity] --> Rank[Local prioritization and stop rules]
+  Rank --> Decision
+  Decision --> Choice[Estimate net value and verify live authority]
+  Choice --> Stop[Defer or stop]
+  Choice --> Local[Local reasoning or search]
+  Choice --> Consult[Scoped question or worker experiment]
+  Choice --> Import[Acquire a pinned discovery or knowledge pack]
+  Local --> Judge[Independent local test against alternatives]
+  Consult --> Judge
+  Import --> Check[Check lineage, terms, premises and overlaps]
+  Check --> Judge
+  Judge --> Record[Retain the comparison and limitations]
+  Record --> Review[Owner decision and monitoring]
+  Record --> Product[Reusable observation, optional computational interpretation]
+  Product --> Share[Explicit sharing or restricted derivative]
+  Share --> Import
+  Update[Correction or withdrawal] --> Check
+  Update --> Review
+  Record --> Policy[Eligible development outcomes]
+  Policy --> Qualify[Compare policy with direct methods and incumbent]
+  Qualify -->|Owner approves| Choice
+  Decision -.-> View[Read-only Observatory evidence]
+  Record -.-> View
+  Check -.-> View
+  Review -.-> View
+```
+
+The owner can accept advice for testing and decline it for use. An adopted
+change has an additional host review, target check, separate deployment
+grant and rollback path. A withdrawal fences future use. Terminating a
+worker or reversing a deployed change requires its own operation.
+
+## Which code to extend
+
+| Responsibility | Native owner and optional connection | Handoff invariant |
+| --- | --- | --- |
+| Objective, discovery and prioritization | [Application paths](../applications/README.md), [opportunities](../../../intelligence-opportunities.md), L9 and L21 | Treat a suggested hypothesis, method, question or experiment as input. The host supplies the trial, criterion, opportunity cost and permission. |
+| Proposals, revision, interpretation | [AdaptiveLoop](../learning.md), [reasoning adapters](../../../intelligence-adapters.md), L3–L5 | Disclose only the approved projection. Bind the answer to the original request. Keep full private prompts and feedback with the owner. |
+| Selection and further learning | [Source ranking](../../../intelligence-selection.md), Discovery ResearchMemory, L7–L8 | Include stopping, unresolved costs, model calls, implementation, delay, verification and failure. Learn from permitted cases and evaluate on disjoint panels. |
+| Dispatch and settlement | [Advisor and CallBook](../../../intelligence.md), [Discovery inquiries](../../../intelligence-inquiry.md), [workers](../../../intelligence-delegation.md) | One activity has one charge. The session owns its inquiry. A worker's record substantiates the caller's charge. An uncertain charge remains held. |
+| Representation | [Conditional review](../../../intelligence-understanding.md), [scoped claims](../../../exchange-scoped.md), L6 and L16 | Keep the source, calculation, inputs, mapping, omissions, evidence and prediction separate. A missing premise or opaque representation cannot establish applicability. |
+| Production | Discovery Catalog and L10, L16 | Record methods, failed attempts, controls, evidence identities, conditions, uncertainty and open questions. An ordinary observation works offline without an application-specific knowledge processor. |
+| Multi-source reuse | L17–L20, Catalog and its live issuer | A pack references its members. Recheck the complete dependency chain, holders, grants and recipient facts. Count dependent evidence once. Imported content retains its original restrictions. |
+| Independent transfer | [Exchange](../../../exchange.md), [recipient](../../../exchange-recipient.md), L12, L22–L23 | A standalone graph has no package. An attached publication must match an actual release. A pack identity never fills the package field. Test against the recipient's own incumbent. |
+| Explanation and verification | [Application and native receipts](../../../observatory-intelligence.md), L11 and L19 | An operator sees decisions, alternatives, ineligible choices, ceilings, actual costs, evidence and reversals. Opening a view or replaying an export must never reissue work. |
+
+## Wire and storage boundaries
+
+Use explicit imports from `librsi.intelligence` submodules. No configuration
+automatically selects an outside provider. An application may choose to
+pin one verifier and hold if unavailable.
+
+| Record | Consumer needs | Retain locally |
+| --- | --- | --- |
+| Question and reply v1 | Typed stage, approved fields, operation and request identity, contract, terms, expiry and complete bill | Source authentication, owner grant, preview and ledger |
+| Selection and consultation | Eligible alternatives, snapshot commitment and dispatch disposition | Local forecasts, checks, projections, history and the actual invoice |
+| Product v1 | Exact body digest, observations, comparison procedure, hypotheses, outcome, uncertainty, limitations and evidence ancestry | Raw inputs outside the approved data scope and live source authority |
+| Pack v1 | Canonical manifest, member roots, parent links, representation bindings and explicit cross-member mappings | Individually approved bodies, live grants, revocation journal, fresh recipient observations and independent test |
+| Issuer refresh | Authenticated response to a fresh, scoped request for the exact findings | Trusted verifier, current grant and origin routing |
+| Exchange | Curated contribution, exact current release, attached knowledge where present and independently bound local mapping | Recipient assessment and authorization to act |
+
+Never infer a right from a digest. Bind observation, disclosure,
+experimentation, expenditure, licensing, contribution, training and deployment
+separately. Adaptation and composition can require additional grants.
+A service cannot approve its own use, alter a protected test, count two
+views of one case as independent or turn a forecast into measured benefit.
+Keep original, richer knowledge available through its separately authorized
+owner. A reduced graph can verify only the portion whose meaning survived.
+
+## Parallel work and merge order
+
+Use the [ready queue](../graph.html#L1) and the task's `needs` array.
+The following areas have separate file owners and can be prepared in
+parallel. A dependent check waits for its inputs.
+
+| Work | Primary change area | Evidence to deliver |
+| --- | --- | --- |
+| L16, L17, L18 | `intelligence.production` then `intelligence.composition` | Cold replay, negative and failed cases, missing premises, independent evidence groups, changed grants and transitive withdrawal |
+| L20 | `discovery.issuer` and `discovery.knowledge.Catalog` | Independent process, authenticated fresh challenge, subset revocation, changed destination, offline failure and no onward share |
+| L21 | `intelligence.opportunities` and proposed research inputs | Measured native trial, independently rejected suggestion and explicit owner policy |
+| L23 | Metered inference reference controls | Versioned claim and local mappings, release, adverse net return and reproducible decisions |
+| L19, L12 | Observatory projections then producer and recipient example | Compare a saved timeline with trusted owner records, including a blocked derivative and a later correction |
+| L22, L13 | Installed-process evidence and matched six-arm evaluation | Record exact wheels and instructions. Freeze comparison inputs and accounting before scoring. Preserve losses, disagreements, missed gains, uncertainty and subsequent reuse. |
+| L14, L15 | Independently maintained adapters and operating sites | Exact version acceptance, independent replication and comparative value after all charges. An isolated local check cannot decide these gates. |
+
+The controlled example uses synthetic metered inference. At 1,000 requests,
+a first pass and 600 forwarded calls can reduce the gross bill. Check the
+recipient's quality constraint, minimum pricing, setup, acquisition,
+verification and ongoing overhead before spending or claiming a benefit.
+Compare local search, an ordinary model, computational advice, retrieved
+knowledge, delegated work and the owner's automatic choice on matched inputs.
+
+## Resume a change
+
+1. Check `git status --short` and `git log -5 --oneline`. Open the graph at
+   the task ID. Read the existing implementation and the named assertions.
+2. Locate the accountable host, trusted pins, unsupported inputs and effects.
+   Extend that workflow. A new transport usually needs no new scheduler.
+3. Add an adverse test and a successful use through a public entry point.
+   Use a fresh recipient directory and a second process when testing transfer.
+   Retain the exact approved build for historical replay.
+4. Change `register.json` and [current.md](../current.md) together when
+   exposing a route. Add precise evidence and explain what remains unknown.
+   Rebuild and verify the graph. Keep old evidence tied to its original source.
+
+```sh
+python -IB docs/implementation/operations/plan.py --ready
+python -IB docs/implementation/operations/plan.py --impact L16
+python -IB docs/implementation/operations/plan.py --capability K43
+python -IB docs/implementation/operations/plan.py
+python -IB docs/implementation/operations/plan.py --check
+```
+
+For calibration and field work, see the [qualification ledger](../qualification.md).
+Only publish source, generic interfaces and intentionally public synthetic
+records. Keep consumer credentials, installation approvals, private evidence,
+hosted operations and terms with their respective operators.

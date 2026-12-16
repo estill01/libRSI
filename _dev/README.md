@@ -19,8 +19,13 @@ demonstration catalog. Follow a matching fixture into the native workflow,
 including its decision, accounting, authority and persistence, before proposing
 new infrastructure.
 
-For work on optional intelligence, start with the [integration map](../docs/implementation/operations/intelligence/README.md)
+For optional intelligence and knowledge transfer, read the
+[target architecture and parallel work areas](../docs/implementation/operations/intelligence/architecture.md),
+[original integration map](../docs/implementation/operations/intelligence/README.md)
 and [L1 dependencies](../docs/implementation/operations/graph.html#L1).
+Run `python -IB docs/implementation/operations/plan.py --ready` from the repository
+root for open tasks with satisfied dependencies. The graph and register
+separate installed checks, controlled comparisons and outside qualification.
 Trace the owner of the request, authorization, measurement and invoice.
 Keep consumer-specific approval lists and credentials outside this repository.
 

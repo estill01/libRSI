@@ -35,7 +35,9 @@ and the privacy and cost boundaries separately.
 
 ## Optional intelligence and computational knowledge
 
-The [integration map](intelligence/README.md) traces the existing owners of
+Start with the [target architecture and contributor guide](intelligence/architecture.md)
+for the complete path from discovery through production, composition,
+recipient verification, correction and restricted reuse. The [integration map](intelligence/README.md) traces the existing owners of
 reasoning, experiments, provider charges, prior knowledge and verification.
 Open [L1](graph.html#L1) and choose **Whole branch** for the new work.
 [L14](graph.html#L14) and [L15](graph.html#L15) require separate evidence

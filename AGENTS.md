@@ -9,6 +9,12 @@ Update the current guide with changed public paths and limits. Run
 `python -IB docs/implementation/operations/plan.py` to regenerate the graph
 and repeat with `--check` to verify it.
 
+For distributed intelligence and knowledge transfer, follow the
+[target architecture](docs/implementation/operations/intelligence/architecture.md).
+Use `python -IB docs/implementation/operations/plan.py --ready` to pick work.
+Preserve the separation between proposed advice, independently measured
+outcomes, current authority and evidence from external deployments.
+
 # Development validation
 
 Use `python -m pytest -m "not slow" --durations=15` for routine implementation

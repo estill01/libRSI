@@ -1,6 +1,6 @@
 # Optional intelligence in an ordinary investigation
 
-[Dependencies](../graph.html#L1) · [Current public interfaces](../current.md) · [Register](../register.json)
+[Target architecture and implementation handoff](architecture.md) · [Dependencies](../graph.html#L1) · [Current public interfaces](../current.md) · [Register](../register.json)
 
 A provider can supply an idea, a computation or new evidence. Only the
 application knows its objective, allowable inputs, current alternative,
@@ -38,7 +38,11 @@ and a qualified interpretation. L17 checks combinations for shared evidence,
 contradictions and omissions. L18 traces every authorization and dependency
 across restarts. L19 follows the result into the operator view. L12 uses
 both owners and retains the outcome after an upstream change. See the graph
-for exact predecessors.
+for exact predecessors. [L20](../graph.html#L20) handles live grants on
+another installation, [L21](../graph.html#L21) binds incoming research
+to the host's priorities and [L23](../graph.html#L23) tests metered
+inference and economic controls. [L22](../graph.html#L22) qualifies
+interoperability between installed public builds.
 
 The named tests on L1 ran against the unmodified `57e53f6` Python sources.
 Nine checks passed, including a dispute that expires, a policy that cannot

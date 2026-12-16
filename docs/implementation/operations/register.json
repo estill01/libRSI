@@ -2113,7 +2113,10 @@
         "L5",
         "L10",
         "L11",
-        "L19"
+        "L19",
+        "L20",
+        "L21",
+        "L23"
       ],
       "capabilities": [
         "K02",
@@ -2164,7 +2167,9 @@
         "L9",
         "L10",
         "L11",
-        "L19"
+        "L19",
+        "L22",
+        "L23"
       ],
       "capabilities": [
         "K04",
@@ -2177,7 +2182,7 @@
         "K53",
         "K58"
       ],
-      "acceptance": "Qualify a named consumer and provider on their approved builds with real permissions and independent review of the negotiated contracts.",
+      "acceptance": "Qualify a named consumer and provider on their approved builds with real permissions and independent review of the negotiated contracts. Exercise multiple members, changed assumptions, independent adverse evidence and withdrawal through derivative chains.",
       "verify": "Owners must authorize exact artifacts, expiry and withdrawal tests, supported operations and cross-process replay. A local fixture cannot approve a different runtime. Verify multi-member knowledge, authority, representation fidelity and transitive corrections against an independent implementation.",
       "state": "external",
       "effect": "unmeasured",
@@ -2221,7 +2226,7 @@
         "K43",
         "K44"
       ],
-      "acceptance": "Carry a finding, reasoning, procedure, assumptions, contrary cases, paired measurements, uncertainty and open questions across a versioned boundary. Support voluntary enrichment.",
+      "acceptance": "Carry a finding, reasoning, procedure, assumptions, contrary cases, paired measurements, uncertainty and open questions across a versioned boundary. Support voluntary enrichment. A measured result must travel without a computational engine. Preserve richer originals alongside each projection.",
       "verify": "Replay positive and negative records, require a trusted pin, separate observations from claims, implications and forecasts. Verify incomplete projections stay incomplete.",
       "state": "active",
       "effect": "unmeasured",
@@ -2254,7 +2259,8 @@
       "id": "L18",
       "title": "Require fresh authority along the whole lineage",
       "needs": [
-        "L17"
+        "L17",
+        "L20"
       ],
       "capabilities": [
         "K13",
@@ -2293,6 +2299,104 @@
       "acceptance": "Show the independent producer, acquisition, composition, recipient trial, outcome and upstream reconsideration in the core and operating view.",
       "verify": "Compare the live and saved application view with owner evidence. Test redaction, stale and absent rights, duplicate support, incomplete projections and independent replay of versioned records.",
       "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L20",
+      "title": "Refresh trusted discovery grants across installations",
+      "needs": [
+        "L3",
+        "L10"
+      ],
+      "capabilities": [
+        "K13",
+        "K14",
+        "K20",
+        "K39",
+        "K42",
+        "K43",
+        "K45",
+        "K46"
+      ],
+      "acceptance": "Support a separately installed issuer with a public authenticated snapshot. Bind origin, recipient, purpose, exact roots, ancestry, revision, expiry and freshness to each request.",
+      "verify": "Check new challenges, changed recipient or grant, replay, issuer disconnection, revoked share and parent withdrawal after restart. Refuse onward sharing. Preserve unrelated grants.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L21",
+      "title": "Admit proposed research from an independent agent",
+      "needs": [
+        "L3",
+        "L9"
+      ],
+      "capabilities": [
+        "K03",
+        "K04",
+        "K05",
+        "K10",
+        "K16",
+        "K20",
+        "K26",
+        "K28",
+        "K39"
+      ],
+      "acceptance": "Bind a hypothesis, procedure, distinguishing observation or proposed design to a local trial. Preserve the owner's objective, permissions and independent alternatives.",
+      "verify": "Exercise all four proposal forms. Check exact pins, host ranking and withdrawal. Measure a proposal through an established local workflow and retain the result.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L22",
+      "title": "Verify separate installed producers and consumers",
+      "needs": [
+        "L2",
+        "L5",
+        "L16",
+        "L18",
+        "L20"
+      ],
+      "capabilities": [
+        "K20",
+        "K39",
+        "K42",
+        "K43",
+        "K45",
+        "K46",
+        "K52",
+        "K53",
+        "K58"
+      ],
+      "acceptance": "Install public wheels in separate processes and stores. Check exchange of knowledge, issuer refresh and derivative restrictions using stable contract vectors.",
+      "verify": "Rebuild from an exact revision, check installation, produce trusted digests and compare fresh consumers after the source changes. Record the public verification procedure separately from any third-party release approval.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L23",
+      "title": "Reproduce metered inference and adverse cost controls",
+      "needs": [
+        "L6",
+        "L7",
+        "L10"
+      ],
+      "capabilities": [
+        "K13",
+        "K20",
+        "K23",
+        "K28",
+        "K42",
+        "K43",
+        "K44",
+        "K45"
+      ],
+      "acceptance": "Use independently authored synthetic records for 1,000 requests with a first pass and 600 forwarded. Keep scoped evaluation, graph, release and local decision separate.",
+      "verify": "Check gross fee arithmetic, missing observations, conflicts, quality floor, counterexample, minimum billing, forecast versus measured costs and adverse net value. Exercise native contribution, publication and independent recipient replay.",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     }
