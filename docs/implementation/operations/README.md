@@ -50,6 +50,16 @@ from independently operated systems. Review the
 [matched acquisition results](intelligence/strategies/README.md)
 before using the [operator worksheet](intelligence/qualification/operators.md).
 
+## Opportunity discovery and improvement
+
+Start at [M1](graph.html#M1) with an objective and a measured shortfall.
+[M2–M5](graph.html#M2) follow a lead into a local comparison and possible
+research request. [M6–M8](graph.html#M6) test what can be learned about
+attention, matching and the host's own implementation. [M9](graph.html#M9)
+checks separate installations. [M10](graph.html#M10) and [M11](graph.html#M11)
+add owner review and field results to the existing L14 and L15 gates.
+No live model or external decision is needed to develop M1–M9.
+
 ## Working in parallel
 
 Open [graph.html](graph.html) locally. The initial view follows

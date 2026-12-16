@@ -162,6 +162,33 @@ and an upstream withdrawal. Use the
 with actual owners for L14 and L15. The worksheet and synthetic replay
 confer no operating permission.
 
+## Finding an opportunity before choosing a source
+
+The [M workstream](../graph.html#M1) closes the gap between measured
+activity and an owner-priced menu. Keep each choice with its existing owner.
+
+1. A local application names the objective, target revision, baseline,
+   desired change and horizon. A bottleneck's share of activity alone
+   cannot estimate savings. Preserve observations that contradict the goal.
+2. The application can search locally, receive authorized metadata or
+   explicitly approve a narrow public interest. Keep personal evidence,
+   budgets, questions and bindings private. A lead can arrive before a
+   license or the contents needed to test it.
+3. A local verifier records conditional meaning for an exact source and
+   target. The recipient supplies forecasts for complete alternatives.
+   Use the existing source selector and separate authorization for each
+   disclosure, inquiry, commission, trial, adoption and later use.
+4. Observe the result including misses, failed experiments and expense.
+   A host can target its own ranking, resource use or research method.
+   Evaluate proposed changes against strong simple alternatives on new
+   families before any change in operation. Keep monitoring and rollback
+   with the owner.
+
+The same flow must work on a standalone installation with no account,
+catalog, model or central scheduler. A shared service may operate its own
+investigations from separately admitted observations. It must not learn
+from a private lookup by default.
+
 ## Resume a change
 
 1. Check `git status --short` and `git log -5 --oneline`. Open the graph at

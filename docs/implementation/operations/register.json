@@ -12,7 +12,8 @@
     "H": "Recursive effectiveness",
     "I": "Transfer qualification",
     "J": "Installed operation",
-    "L": "Distributed intelligence and knowledge"
+    "L": "Distributed intelligence and knowledge",
+    "M": "Opportunity discovery and improvement"
   },
   "items": [
     {
@@ -2520,6 +2521,233 @@
         "tests/test_intelligence_metered.py::test_metered_contribution_rechecks_local_disclosure_and_grants",
         "tests/test_intelligence_metered.py::test_metered_stops_or_measures_once_under_a_hard_quality_floor"
       ]
+    },
+    {
+      "id": "M1",
+      "title": "Derive private demand from objectives and evidence",
+      "needs": [
+        "L9",
+        "L21"
+      ],
+      "capabilities": [
+        "K16",
+        "K26",
+        "K27",
+        "K28"
+      ],
+      "acceptance": "Tie a request to a recipient, purpose, objective, baseline, target revision, desired change, horizon and explicit evidence. Support deliberate exploration without fabricating a measured shortfall.",
+      "verify": "Use measured activity, observed outcomes and explicit requests. Exercise both directions, guard violations, missing support, a met objective and private data isolation.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M2",
+      "title": "Discover leads without exposing private demand",
+      "needs": [
+        "M1",
+        "L20"
+      ],
+      "capabilities": [
+        "K23",
+        "K28",
+        "K42",
+        "K56"
+      ],
+      "acceptance": "Separate a voluntary, narrow projection from private requirements. Consider new and existing metadata, including an initial miss, without acquiring restricted knowledge or disclosing objectives by default.",
+      "verify": "Check empty searches, first matches, corrections, removal, repeat snapshots, changing rights, broad discovery, expiry, denial and rejoining across isolated recipients.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M3",
+      "title": "Bind local applicability to the exact target and lead",
+      "needs": [
+        "M2",
+        "L6",
+        "L18"
+      ],
+      "capabilities": [
+        "K23",
+        "K41",
+        "K43",
+        "K45"
+      ],
+      "acceptance": "Carry assumptions, uncertainty, verification limits, evidence version and unresolved or contrary results separately from retrieval and price. A current host check binds every local interpretation.",
+      "verify": "Try a scoped calculation, a renamed compatible input, an ambiguous or conflicting binding, changed premise, missing evidence, stale target, withdrawal and a failed verifier.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M4",
+      "title": "Compare complete routes on one recipient horizon",
+      "needs": [
+        "M3",
+        "L7",
+        "L17"
+      ],
+      "capabilities": [
+        "K13",
+        "K20",
+        "K23",
+        "K33",
+        "K37"
+      ],
+      "acceptance": "Price direct experimentation, acquisition, commissioned research and whole combinations against stopping. Keep prerequisites, unknowns, fees, downside, delay and the owner's financial limits visible.",
+      "verify": "Exercise positive and negative net value, stronger local competition, joint gains, unavailable sources, partial coverage, incompatible terms and rechecking before action.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M5",
+      "title": "Turn a selected investigation into a scoped request",
+      "needs": [
+        "M4",
+        "L4",
+        "L21"
+      ],
+      "capabilities": [
+        "K16",
+        "K25",
+        "K28",
+        "K39"
+      ],
+      "acceptance": "Prepare only an owner-approved projection for a chosen commission. Recheck exact scope, live rights, cost and expiry. Keep dispatch, payment and acceptance with their existing owners.",
+      "verify": "Round-trip a public research signal through ordinary request admission. Check substitution, changes between selection and dispatch, duplicate requests and an independently refused trial.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M6",
+      "title": "Learn which leads merit attention",
+      "needs": [
+        "M2",
+        "L8"
+      ],
+      "capabilities": [
+        "K21",
+        "K23",
+        "K24",
+        "K44"
+      ],
+      "acceptance": "Use explicit positive and negative feedback from eligible development families, including unshown leads. Preserve unknown outcomes, protect a broad fallback and keep learning local and optional.",
+      "verify": "Exercise duplicate family rejection, missing outcomes, revoked learning permission, disjoint evaluation, unseen categories, deterministic tie breaking and a changed winner.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M7",
+      "title": "Measure notification quality and cost on fresh families",
+      "needs": [
+        "M6",
+        "M4",
+        "L13"
+      ],
+      "capabilities": [
+        "K24",
+        "K28",
+        "K33",
+        "K44",
+        "K46"
+      ],
+      "acceptance": "Freeze chronological and strong simple alternatives, an optional learned rule, matched populations, exposure, missed leads, abstention, attention cost, protected groups and change criteria before scoring.",
+      "verify": "Report disjoint windows including shift, cost sensitivity, exposure and outcome coverage, missing-label bounds, group harms, learning cost and explicit retention or refusal.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M8",
+      "title": "Feed measured implementation changes back to the owner",
+      "needs": [
+        "M4",
+        "M6",
+        "L12"
+      ],
+      "capabilities": [
+        "K28",
+        "K31",
+        "K32",
+        "K33",
+        "K34",
+        "K35",
+        "K36",
+        "K37"
+      ],
+      "acceptance": "Use ordinary tuning and owner evidence for ranking and infrastructure changes. Bind the baseline, challengers, held-out results, cost, adverse follow-up, decision and next objective. Deployment stays separate.",
+      "verify": "Test two cycles on independent populations, a protected regression, a successful improvement, retained baseline and recovery after later monitoring.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M9",
+      "title": "Rehearse independent clients and conditional revisions",
+      "needs": [
+        "M3",
+        "M4",
+        "M5",
+        "L22"
+      ],
+      "capabilities": [
+        "K39",
+        "K40",
+        "K43",
+        "K45",
+        "K52",
+        "K56"
+      ],
+      "acceptance": "Run separate installations with private facts against the same approved input. Recompute on new evidence even after a miss and preserve the unaffected recipient during a revocation.",
+      "verify": "Check permission change during queued work, restart, duplicate-free rejoin, corrections, removal, fresh computation and no private data in the released view.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M10",
+      "title": "Qualify opportunity interfaces with independent owners",
+      "needs": [
+        "M7",
+        "M8",
+        "M9",
+        "L14"
+      ],
+      "capabilities": [
+        "K43",
+        "K45",
+        "K52",
+        "K58"
+      ],
+      "acceptance": "Qualify actual versions, live permission checks, selection and optional learning through independently maintained adapters with scoped owner decisions.",
+      "verify": "Repeat synthetic controls at operator sites, include a reviewer-designed counterexample and retain a signed outcome per build, operation, trial and rollback scope.",
+      "state": "external",
+      "effect": "Unmeasured. Independent operating evidence required.",
+      "evidence": []
+    },
+    {
+      "id": "M11",
+      "title": "Measure realized opportunity value at operating sites",
+      "needs": [
+        "M10",
+        "L15"
+      ],
+      "capabilities": [
+        "K33",
+        "K37",
+        "K38",
+        "K46",
+        "K58"
+      ],
+      "acceptance": "Measure unseen opportunities and subsequent outcomes against credible alternatives in independent applications over agreed horizons, including acquisition and learning costs.",
+      "verify": "Use a preregistered comparison with independently observed charges, permissions, missed opportunities, subgroup controls, uncertainty and later reversals. Report exclusions separately.",
+      "state": "external",
+      "effect": "Unmeasured. Independent operating evidence required.",
+      "evidence": []
     }
   ]
 }

@@ -56,6 +56,12 @@ an adverse report. [Trace two generations](intelligence/qualification/README.md#
 after one upstream grant changes while direct access remains.
 The [operator worksheet](intelligence/qualification/operators.md)
 describes the independent evidence still required for L14 and L15.
+
+For opportunities discovered before a product is known, follow the
+[recipient and host workstream](README.md#opportunity-discovery-and-improvement)
+and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
+Use the graph's state and evidence to distinguish planned interfaces from
+checked operations.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled
