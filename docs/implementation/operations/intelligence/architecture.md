@@ -88,6 +88,31 @@ views of one case as independent or turn a forecast into measured benefit.
 Keep original, richer knowledge available through its separately authorized
 owner. A reduced graph can verify only the portion whose meaning survived.
 
+## Compatibility checklist
+
+Use the [installed build identity](../../../build-identity.md) on each side.
+Keep the source revision, full Python tree, portable evaluator subset,
+wheel bytes and installed assets separate. Two distributions advertising
+the same version may differ in any of these fields. Retain the approved
+installation for comparison. An interoperable candidate still needs review
+by the host enforcing that approval.
+
+| Direction | Versioned identity | First independent check |
+| --- | --- | --- |
+| Host to provider and back | `librsi.intelligence.question/v1`, `librsi.intelligence.reply/v1` | [Stage and original request](../../../intelligence-contracts.md), permitted projection and invoice |
+| Agent to host | `librsi.research-signal/v1`, `librsi.research-suggestion/v1` | [Purpose and independent trial](../../../intelligence-opportunities.md), live authority, target and expiry |
+| Producer to recipient | `librsi.intelligence.product/v1` | [Trusted body and historical replay](../../../intelligence-production.md), measurement basis, method and scope |
+| Issuer to recipient | `librsi.discovery.grant/v1`, `librsi.discovery.challenge/v1`, `librsi.discovery.snapshot/v1` | [Authenticated live issuer](../../../discovery-issuer.md), exact audience, roots, purpose and grant revision |
+| Recipient calculation | `librsi.understanding.v1` | [Native interpretation](../../../intelligence-understanding.md), fact versions and provenance, explicit projection losses |
+| Control study | [Metered inference v1](metered/README.md) | Match both fixture hashes, rerun arithmetic, screening, contribution and local trial decisions |
+
+Use the decoder for that exact operation. Refuse unknown envelope versions,
+unexpected fields, missing pins and unapproved conversions. An explicit
+[scoped namespace](../../../exchange-scoped.md) defaults to `librsi`.
+Keep an unfamiliar representation opaque until the owner approves an
+interpreter and loss accounting. Do not release or execute a richer artifact
+based on a successful subset check.
+
 ## Parallel work and merge order
 
 Use the [ready queue](../graph.html#L1) and the task's `needs` array.

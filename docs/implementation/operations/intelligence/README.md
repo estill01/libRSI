@@ -7,12 +7,14 @@ application knows its objective, allowable inputs, current alternative,
 actual bill and authority to act. Keep those responsibilities visible even
 when the same service offers several capabilities.
 
-## Where to connect
+## Original integration assessment
 
-The following paths exist at `57e53f6`. Follow the owner's record before
-adding an adapter. The last column describes the integration work.
+This table records the baseline at `57e53f6`. Source links open the current
+checkout. Read [current public paths](../current.md#optional-intelligence-and-computational-knowledge)
+and [the target architecture](architecture.md) for the changes since then.
+The [register](../register.json) identifies remaining work.
 
-| Owner | Existing evidence | Next boundary |
+| Owner | Baseline evidence | Original integration objective |
 | --- | --- | --- |
 | [ReasoningBackend](../../../../src/librsi/reasoning/adapters.py) | [Nine request kinds](../../../../src/librsi/reasoning/schemas.py) validate a proposal for a particular request. [AdaptiveLoop](../learning.md) measures its alternatives and records the review. | Limit what crosses a provider boundary and bind the reply back to the exact task. |
 | [Connections](../../../../src/librsi/providers/connections.py) | [Model routing](../provider.md) handles scoped models, actual attempts and incomplete invoices. | Keep the original bill when another adapter uses this backend. A second copy of the same charge is an error. |

@@ -2261,7 +2261,7 @@
         "K45"
       ],
       "acceptance": "Identify the members and origins of each combination. Track conditional agreement, contradiction, missing premises, shared evidence, limitations and derived findings.",
-      "verify": "Check reference vectors with overlapping cases and transitive ancestry. Refuse independent credit for dependent evidence and hold claims lacking a complete representation.",
+      "verify": "Check reference vectors with overlapping cases and transitive ancestry. Refuse independent credit for dependent evidence and hold claims lacking a complete representation. Reject altered workload or version pins. Distinguish a matched observation from a verified implication. Retain the measurement basis. Opposing results cannot gain credit through aliases. A replay window cannot extend a premise lifetime.",
       "state": "active",
       "effect": "unmeasured",
       "evidence": []
@@ -2283,7 +2283,7 @@
         "K46"
       ],
       "acceptance": "Keep adaptation, composition, inspection, contribution and onward disclosure under independent owner and source grants. Re-evaluate conclusions on upstream change.",
-      "verify": "Deny unauthorized redistribution, stale grants and superseded parents. Check correction and withdrawal across restarts, including a derived result with two ancestors.",
+      "verify": "Deny unauthorized redistribution, stale grants and superseded parents. Check correction and withdrawal across restarts, including a derived result with two ancestors. Check each original and derivative holder at delivery, including live issuer expiry, native issuer vetoes and correction of a source case or publication. Bind the exact output, audience and purpose. Recheck after callbacks.",
       "state": "planned",
       "effect": "unmeasured",
       "evidence": []
@@ -2308,7 +2308,7 @@
         "K50"
       ],
       "acceptance": "Show the independent producer, acquisition, composition, recipient trial, outcome and upstream reconsideration in the core and operating view.",
-      "verify": "Compare the live and saved application view with owner evidence. Test redaction, stale and absent rights, duplicate support, incomplete projections and independent replay of versioned records.",
+      "verify": "Compare the live and saved application view with owner evidence. Test redaction, stale and absent rights, duplicate support, incomplete projections and independent replay of versioned records. Keep the measurement basis, source groups, permission failures and trial identity visible without disclosing member bodies. Confirm that inspecting an old result never recontacts an issuer.",
       "state": "planned",
       "effect": "unmeasured",
       "evidence": []
@@ -2399,7 +2399,7 @@
         "K58"
       ],
       "acceptance": "Install public wheels in separate processes and stores. Check exchange of knowledge, issuer refresh and derivative restrictions using stable contract vectors.",
-      "verify": "Rebuild from an exact revision, check installation, produce trusted digests and compare fresh consumers after the source changes. Record the public verification procedure separately from any third-party release approval.",
+      "verify": "Rebuild from an exact revision, check installation, produce trusted digests and compare fresh consumers after the source changes. Record the public verification procedure separately from any third-party release approval. Retain a version matrix, public positive and refusal vectors and the exact procedures for checking a clean second installation. Include an unavailable issuer, changed assumptions, replays and a rejected derivative.",
       "state": "planned",
       "effect": "unmeasured",
       "evidence": []

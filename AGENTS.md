@@ -17,6 +17,11 @@ outcomes, current authority and evidence from external deployments.
 
 # Development validation
 
+For a focused implementation assignment, select named tests that cross the
+changed boundary and its failure paths. Start with [the resume procedure](_dev/README.md#establish-the-work-boundary).
+Respect task-specific limits on suites and CI. Use the broader guidance below
+when routine regression or release qualification is in scope.
+
 Use `python -m pytest -m "not slow" --durations=15` for routine implementation
 iterations, plus targeted tests for changed behavior. Include affected slow tests
 when changing adoption, recovery, rollback, persistence, or shared workflows.

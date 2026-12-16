@@ -4,6 +4,10 @@
 
 Start with the [workflow chooser](capabilities.md#choosing-a-path). The repository already implements governed improvement, learning from ordinary work, feedback-driven hypothesis generation, invention, recursive optimization, knowledge use and economic decisions. Observatory exposes a subset. Check the native owner's public operation, records and tests before adding a new lifecycle. A host retains authority for its objectives, references, data, effects, equipment and spending. Keep integrations optional and provider neutral.
 
+For ongoing implementation, see the [target architecture](intelligence/architecture.md),
+[versioned contracts](intelligence/architecture.md#compatibility-checklist) and
+[focused resume procedure](../../../_dev/README.md#establish-the-work-boundary).
+
 ## Getting to a real decision
 
 Start with the [application walkthrough](../../observatory.md#inspect-an-application).

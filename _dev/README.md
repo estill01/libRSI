@@ -60,7 +60,7 @@ Prefer an adapter over a second lifecycle when a host wants to expose its
 own cost schedule, evaluator, reasoning engine or remote control. Do not
 publish private journals, provider credentials or unpublished workspace files.
 
-## Continue from another account
+## Resume implementation
 
 Give the next collaborator this instruction.
 
@@ -76,7 +76,51 @@ git log -3 --oneline
 
 Reading requires no special repository access. Writing from another account requires that account's own GitHub authorization. The repository contains shared project records. It does not synchronize account-specific chat history, credentials or running services.
 
-## Read the results
+### Establish the work boundary
+
+Check for local changes first. Reuse an existing development environment
+when available. For a new checkout, use CPython 3.12–3.14 and a virtual
+environment. The commands below are for a POSIX shell.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -IB docs/implementation/operations/plan.py --check
+python -IB docs/implementation/operations/plan.py --ready
+```
+
+Pick the first relevant ready task in the [graph](../docs/implementation/operations/graph.html).
+Read its required predecessors, acceptance and verification fields. Inspect
+the current code and the named tests, then run the smallest checks that
+exercise the boundary. For the distributed knowledge work, start with
+
+```sh
+python -m pytest -q \
+  tests/test_intelligence_production.py::test_an_ordinary_native_measurement_replays_without_a_graph_provider_or_synthetic_premise \
+  tests/test_discovery_issuer.py::test_fresh_interpreter_can_issue_from_an_independently_opened_catalog
+```
+
+These cover an observation made without a knowledge engine and an issuer
+running in another process. Select the remaining tests by the affected path.
+For a focused assignment skip broad suites and CI. The [release procedure](../docs/testing.md)
+has a distinct scope.
+
+### Leave work another contributor can reproduce
+
+Record the starting and tested revisions, task IDs, changed public interfaces,
+uncommitted paths, verification commands and outcomes, evidence locations,
+known limitations and the next unblocked change. Pin the subject of an
+experiment separately from the commit publishing its results. Update
+the [target architecture](../docs/implementation/operations/intelligence/architecture.md)
+and current routes when a boundary changes. Update the register, regenerate
+the graph and run its `--check`. Record independent dependencies with the
+party responsible for supplying evidence. Preserve the original registrations
+and negative results.
+
+## Historical Exchange results
 
 | Question | Start here |
 | --- | --- |

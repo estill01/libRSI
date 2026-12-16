@@ -74,7 +74,8 @@ scored, and which changes go live.
 | Delegate an investigation | [Connect an agent](docs/README.md#connect-an-agent) or [run a session](docs/sessions.md) |
 | Learn from feedback | [Use AdaptiveLoop](docs/adaptive-operation.md) with a local rule or [your own model](docs/providers.md) |
 | Generate new algorithms | [Explore synthesis, composition, and reformulation](docs/discovery-invention.md) |
-| Reuse a finding | [Test another project’s result locally with Exchange](docs/exchange-recipient.md) |
+| Consult an outside source | [Choose optional intelligence, check its cost and verify the result locally](docs/README.md#choose-optional-intelligence) |
+| Reuse a finding | [Record an offline comparison](docs/intelligence-production.md) or [test a shared result locally](docs/exchange-recipient.md) |
 
 ## Does an improvement transfer?
 
