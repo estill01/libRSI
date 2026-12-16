@@ -1,63 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
-<title>libRSI · Operational integration</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#1e2b40;font:15px/1.55 system-ui,sans-serif}main{margin:auto;max-width:1600px;padding:26px 3vw}header,.tools,.links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1,h2{line-height:1.16;letter-spacing:-.035em;margin:.4em 0}h1{font-size:clamp(26px,3vw,38px)}a{color:#126656;overflow-wrap:anywhere}header a{font-weight:600}p{margin:.6em 0 1em}.sub,small{color:#516479}.box{background:white;border:1px solid #d4dfe4;border-radius:12px;min-width:0}button,input,select{border:1px solid #b9c8d4;border-radius:7px;background:white;padding:8px 11px;color:inherit;font:inherit;max-width:100%}button{cursor:pointer;line-height:1.35;font-size:14px}button:hover,button:focus-visible{border-color:#00785d;background:#effbf5}.tools{margin:22px 0 16px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:18px;align-items:start}aside{padding:20px;max-height:85vh;overflow:auto;position:sticky;top:10px}h3,.label{color:#49647b;font-size:12px;letter-spacing:.055em;text-transform:uppercase;margin:1.3em 0 .3em}.label{color:#00755a}#map{position:relative;isolation:isolate;padding:0 12px 14px;min-height:120px}svg{position:absolute;inset:0;z-index:-1;pointer-events:none}.wave{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}.wave button{text-align:left;min-height:80px;background:#fff;box-shadow:0 1px 3px #1734450a;padding:10px}.wave b,.links button{font-variant-numeric:tabular-nums}.wave small{display:block;font-size:12px}.wave .selected{background:#12374a;color:white;border-color:#12374a}.selected small{color:#dbebf2}.wave .parent{border:2px solid #127660}.wave .child{border:2px solid #6e52bb}.wave .dim{opacity:.55}.wave button:hover,.wave button:focus-visible{outline:2px solid #147d68;opacity:1}.tag{display:inline-block;border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:.02em;font-weight:650;margin:0 3px 4px 4px;color:#365678;background:#edf2f8}.checked,.measured{background:#def4e8;color:#185b45}.external,.inconclusive{background:#fff1d5;color:#84410c}.active{background:#dbf1fd;color:#025681}.rowhead{display:inline-block;background:#fff;margin:18px 0 7px;font-size:13px;color:#506780}.caption{padding:13px 14px;background:#edf4f4;border-radius:12px 12px 0 0;font-size:13px}.links{gap:6px}.links button{padding:5px 9px}.up{color:#127660}.down{color:#6645ac}li{margin:5px 0}ul{padding-left:18px}.plain{font-size:13px}.step{padding-right:4px}.detailtitle{font-size:21px}#details:focus{outline:2px solid #1b7261}
-@media(max-width:850px){.layout{display:flex;flex-direction:column-reverse}.layout>*{width:100%}aside{position:static;max-height:none}.tools>*{flex:1 1 132px}.wave{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}main{padding:16px}}
-</style></head>
-<body><main><header><div><span class="label">libRSI · Engineering program</span><h1>Operational integration</h1><span class="sub" id="status"></span></div>
-<div class="links"><a href="README.md">Plan</a> · <a href="capabilities.md">Capabilities</a> · <a href="register.json">JSON</a></div></header>
-<div class="tools"><input id="query" aria-label="Search work" placeholder="Search tasks or capabilities"><select id="lane" aria-label="Workstream"><option value="">All workstreams</option></select>
-<select id="state" aria-label="State"><option value="">All states</option><option value="ready">Ready in parallel</option><option>planned</option><option>active</option><option>checked</option><option>measured</option><option>inconclusive</option><option>external</option></select>
-<button id="chain">Show dependency chain</button><button id="clear">Reset filters</button></div>
-<div class="layout"><div class="box"><div class="caption" id="counts"></div><div id="map"></div></div><aside tabindex="-1" id="details" class="box" aria-live="polite"></aside></div></main>
-<script type="application/json" id="plan">__PLAN__</script>
-<script>
-const $=s=>document.getElementById(s),{lanes,tasks,waves,names}=JSON.parse($('plan').textContent),keys=Object.keys(tasks);
-const children=k=>keys.filter(c=>tasks[c].needs.includes(k)),parents=k=>tasks[k].needs;
-let selected='A1',chain=false;
-function escapeText(s){const el=document.createElement('span');el.textContent=s;return el.innerHTML}
-function closure(k,next,set=new Set()){for(const p of next(k))if(!set.has(p)){set.add(p);closure(p,next,set)}return set}
-const count=f=>Object.values(tasks).filter(f).length;
-$('status').textContent=keys.length+' tasks · '+waves.length+' parallel waves · '+count(t=>t.ready)+' ready · '+count(t=>['checked','measured'].includes(t.state))+' checked or measured';
-for(const [k,n] of Object.entries(lanes))$('lane').add(new Option(k+' · '+n,k));
-const chips=ids=>'<div class="links">'+(ids.map(k=>'<button data-key="'+k+'" title="'+escapeText(tasks[k].title).replaceAll('"','&quot;')+'">'+k+'</button>').join('')||'None')+'</div>';
-const badge=t=>'<span class="tag '+t.state+'">'+t.state+'</span>'+(t.ready?'<span class="tag">ready</span>':'');
-function lines(){
- const root=$('map'),r=root.getBoundingClientRect(),svg=root.querySelector('svg');if(!svg)return;
- svg.setAttribute('width',r.width);svg.setAttribute('height',r.height);svg.replaceChildren();
- for(const k of [...parents(selected),...children(selected)]){
-  const up=parents(selected).includes(k),a=$('task-'+(up?k:selected)),b=$('task-'+(up?selected:k));if(!a||!b)continue;
-  const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),x=A.left+A.width/2-r.left,y=A.bottom-r.top,X=B.left+B.width/2-r.left,Y=B.top-r.top;
-  const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M '+x+' '+y+' C '+x+' '+(y+18)+' '+X+' '+(Y-18)+' '+X+' '+Y);p.setAttribute('stroke',up?'#127660':'#7452b8');p.setAttribute('stroke-width','2.5');p.setAttribute('fill','none');svg.append(p);
- }
-}
-function render(){
- const t=tasks[selected],q=$('query').value.toLowerCase(),up=closure(selected,parents),down=closure(selected,children),filtered=k=>{
-  const a=tasks[k],s=$('state').value;return (!chain||k===selected||up.has(k)||down.has(k))&&k.startsWith($('lane').value)&&(!s||(s==='ready'?a.ready:s===a.state))&&[k,a.title,a.acceptance,a.verify,...a.capabilities,...a.capabilities.map(x=>names[x])].join(' ').toLowerCase().includes(q)};
- let total=0;
- $('map').innerHTML='<svg aria-hidden="true"></svg>'+waves.map((ids,i)=>{
-  const shown=ids.filter(filtered);total+=shown.length;
-  return shown.length?'<div class="rowhead">Wave '+(i+1)+' · '+shown.length+' visible</div><div class="wave">'+shown.map(k=>{
-   const a=tasks[k],c=k===selected?'selected':parents(selected).includes(k)?'parent':children(selected).includes(k)?'child':chain?'':'dim';
-   return '<button id="task-'+k+'" data-key="'+k+'" class="'+c+'" aria-pressed="'+(k===selected)+'"><b>'+k+'</b>'+badge(a)+'<br>'+escapeText(a.title)+'<small>'+(a.needs.length?'After '+a.needs.join(', '):'Independent start')+'</small></button>'
-  }).join('')+'</div>':''
- }).join('');
- $('counts').innerHTML=total+' of '+keys.length+' tasks · Select a task to trace <b class="up">prerequisites</b> and <b class="down">direct dependents</b>. Waves order dependencies. Start when your own prerequisites clear.';
- $('chain').textContent=chain?'Show all branches':'Show dependency chain';
- const showList=(xs,draw)=>'<ul class="plain">'+xs.map(a=>'<li>'+draw(a)+'</li>').join('')+'</ul>';
- $('details').innerHTML='<span class="label">'+t.id+' · '+escapeText(lanes[t.id[0]])+'</span><h2 class="detailtitle">'+escapeText(t.title)+'</h2>'+badge(t)+
- '<h3>Acceptance</h3>'+escapeText(t.acceptance)+'<h3>Verify</h3>'+escapeText(t.verify)+'<h3>Effect</h3>'+escapeText(t.effect)+
- '<h3 class="up">Prerequisites</h3>'+chips(t.needs)+(t.waiting.length?'<small>Waiting for '+t.waiting.join(', ')+'</small>':'')+
- '<h3 class="down">Dependents</h3>'+chips(children(selected))+'<h3>Existing capabilities</h3>'+showList(t.capabilities,k=>'<a href="capabilities.md#'+k.toLowerCase()+'">'+k+' · '+escapeText(names[k])+'</a>')+
- '<h3>Evidence</h3>'+(t.evidence.length?showList(t.evidence,k=>'<a href="../../../'+encodeURI(k.split('::')[0])+'">'+escapeText(k)+'</a>'):'No receipt yet.');
- requestAnimationFrame(lines)
-}
-function reset(){chain=false;for(const k of ['query','lane','state'])$(k).value=''}
-function visit(){const k=location.hash.slice(1);if(Object.hasOwn(tasks,k))selected=k;render()}
-document.addEventListener('click',e=>{const key=e.target.closest('[data-key]')?.dataset.key;if(!key)return;selected=key;history.replaceState(null,'','#'+key);render();if(innerWidth<=850)$('details').focus();else $('task-'+key)?.focus({preventScroll:true})});
-for(const k of ['query','lane','state'])$(k).oninput=render;
-$('clear').onclick=()=>{reset();render()};$('chain').onclick=()=>{const on=!chain;reset();chain=on;render()};
-window.onhashchange=visit;window.onresize=lines;visit();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+  <link rel="icon" href="data:,">
+  <title>Implementation map · libRSI</title>
+  <style>/* style */</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="currentColor"/>
+      <g fill="none" stroke="white" stroke-width="2.6"><path d="M11 11h5c7 0 4 18 11 18h2M11 29h5c7 0 4-18 11-18h2"/>
+      <path d="M25 7l4 4-4 4M25 25l4 4-4 4"/></g></svg>
+      libRSI <span>Implementation map</span></h1>
+      <nav aria-label="Documentation"><a id="guide">Handoff</a><a id="inventory">Capabilities</a><a id="register">Register</a></nav>
+    </header>
+    <noscript>Enable JavaScript to explore the graph, or read register.json and capabilities.md from this directory.</noscript>
+    <div class="toolbar">
+      <div id="summary" role="group" aria-label="Filter by progress"></div>
+      <div class="filters">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+          <input type="search" aria-label="Search tasks and capabilities" id="query" placeholder="Find a task, capability or test">
+        </label>
+        <select id="lane" aria-label="Workstream"><option value="">All workstreams</option></select>
+        <select id="state" aria-label="State">
+          <option value="">All states</option><option value="ready">Ready now</option><option value="open">Unresolved</option>
+          <option value="active">Active</option><option value="planned">Planned</option><option value="checked">Checked</option>
+          <option value="measured">Measured</option><option value="inconclusive">Inconclusive</option><option value="external">External</option>
+        </select>
+        <button id="clear" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section id="board" aria-label="Dependency graph">
+        <div class="mapHead">
+          <div id="modes" role="group" aria-label="Map view">
+            <button data-mode="waves">Waves</button>
+            <button data-mode="direct">Direct links</button>
+            <button data-mode="chain">Whole branch</button>
+          </div>
+          <span id="counts" role="status"></span>
+        </div>
+        <div id="legend"><span class="up">Prerequisite</span><span class="down">Dependent</span>
+          <span id="hint"></span>
+        </div>
+        <div id="scroller" tabindex="0" aria-label="Map of tasks" role="region"><div id="map"></div></div>
+      </section>
+      <div id="slot">
+        <aside id="details" tabindex="-1" aria-label="Task details"></aside>
+      </div>
+    </div>
+    <footer><span id="scope"></span><span id="revision"></span></footer>
+  </main>
+  <dialog id="mobile" aria-label="Task details">
+    <div class="dialogTop"><button id="back">← Back to map</button><button id="trace">Direct links</button></div>
+  </dialog>
+  <script type="application/json" id="plan">__PLAN__</script>
+  <script>/* program */</script>
+</body>
+</html>

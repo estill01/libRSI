@@ -568,6 +568,27 @@
       ]
     },
     {
+      "id": "C16",
+      "title": "Reconcile interrupted learning measurements",
+      "needs": [
+        "C2",
+        "C13",
+        "E4"
+      ],
+      "capabilities": [
+        "K02",
+        "K03",
+        "K32",
+        "K48",
+        "K49"
+      ],
+      "acceptance": "Include saved attempts made before a gate aborted, even if no assessment exists. Attribute each once, keep planned repeats distinct from observed work and preserve private cases and prefix boundaries.",
+      "verify": "Match a partial success followed by timeout against the original owner and reopening. Inspect charges, incomplete gates and rollback in both downloads and the browser. Reject altered bindings.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1198,6 +1219,25 @@
       ]
     },
     {
+      "id": "H4",
+      "title": "Estimate whether faster recursion can close the gap",
+      "needs": [
+        "H2",
+        "F4"
+      ],
+      "capabilities": [
+        "K34",
+        "K35",
+        "K37",
+        "K38"
+      ],
+      "acceptance": "Reconcile the strongest practical control against a generous upper bound for the same recursive decisions. Explain when more efficiency cannot reverse the empirical result and which assumption must change.",
+      "verify": "Use original jobs, retain all failed attempts and report both workload regimes. Check a cost-free learner against a stressed alternative. Keep this exploratory calculation separate from preregistered inference.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "I1",
       "title": "Prepare transfer evidence",
       "needs": [
@@ -1302,7 +1342,9 @@
         "C13",
         "F6",
         "C14",
-        "C15"
+        "C15",
+        "C16",
+        "H4"
       ],
       "capabilities": [
         "K40",
@@ -1314,8 +1356,11 @@
       "acceptance": "Keep current behavior, measured effects, historical evidence, limitations and external gates distinguishable on a single supported path.",
       "verify": "Validate the graph, scope of each cited test, recorded protocols and open dependencies. Recheck changed inputs before making claims.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Graph checks resolved 406 references in 234 baseline files. Three generator checks and an offline browser pass covered dependencies, empty results, keyboard controls and capability search. Current qualification is still underway.",
+      "evidence": [
+        "tests/test_operational_plan.py::test_inventory_and_ready_set_agree_with_current_register",
+        "docs/implementation/operations/review_graph.py"
+      ]
     },
     {
       "id": "J2",

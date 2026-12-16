@@ -12,14 +12,32 @@ In parallel, track the evidence compiler, real application home, other native cl
 
 ## Working in parallel
 
-Open the downloaded HTML locally. The graph highlights prerequisites and dependents and can isolate a branch or show tasks ready to start together. Filter by text, state or workstream and use links such as [C1](graph.html#C1) to hand off a specific task.
+Open [graph.html](graph.html) locally. The initial view follows
+[C2](graph.html#C2) through its direct dependencies. Pick **Waves** for
+parallel work or **Whole branch** to isolate ancestors and descendants.
+Search for a task, test or capability such as [K02](graph.html#K02).
+Expand the capability under a task to compare its original evidence with
+later work. Use the workstream and state filters together. **Ready** counts
+planned or active tasks whose prerequisites cleared. It excludes independent
+review and unresolved scientific questions.
 
 ```sh
 python -IB docs/implementation/operations/plan.py --ready
 python -IB docs/implementation/operations/plan.py --impact C1
+python -IB docs/implementation/operations/plan.py --capability K02
 python -IB docs/implementation/operations/plan.py
 python -IB docs/implementation/operations/plan.py --check
 ```
+
+In a checkout with Git history, use `plan.py --check-baseline` to
+resolve the pinned files and line ranges against the original tree.
+To share the map outside a checkout, use `plan.py --portable /tmp/plan.html`
+after committing the inputs. It creates a new file with the register,
+capability descriptions and assessments embedded. Only following a source
+or document link needs network access. Internal evidence links in that copy
+point to the exact commit used to generate it. To check a local or portable
+map, run [review_graph.py](review_graph.py) with Playwright installed,
+`--browser /path/to/chromium` and optionally `--graph /tmp/plan.html`.
 
 Edit the [register](register.json) and regenerate the graph together. Each task has a public capability map, dependencies, acceptance rule, required check, observed effect and evidence. Cite files and optionally named tests with `path.py::test_name`. Include the actual input revision, selection and result in measurement notes. A graph check validates dependency closure and evidence references. It cannot certify a run. Use an isolated focused check of the affected public workflow before marking a task checked. Record important negative or incomplete results.
 
