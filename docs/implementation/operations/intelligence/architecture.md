@@ -103,6 +103,7 @@ by the host enforcing that approval.
 | Host to provider and back | `librsi.intelligence.question/v1`, `librsi.intelligence.reply/v1` | [Stage and original request](../../../intelligence-contracts.md), permitted projection and invoice |
 | Agent to host | `librsi.research-signal/v1`, `librsi.research-suggestion/v1` | [Purpose and independent trial](../../../intelligence-opportunities.md), live authority, target and expiry |
 | Optional discovery | `librsi.interest/v1`, `librsi.lead/v1` | [Approved projection and current inventory](../../../intelligence-demand.md), fresh visibility and independent local use checks |
+| Host-supplied computation | `librsi.applicability-request/v1`, `librsi.applicability-evidence/v1` | [Bound service answers](../../../intelligence-demand.md#receive-an-interpretation-without-installing-a-knowledge-service), separate disclosure, authentication, premise and uncertainty checks |
 | Producer to recipient | `librsi.intelligence.product/v1` | [Trusted body and historical replay](../../../intelligence-production.md), measurement basis, method and scope |
 | Multi-source reuse | `librsi.intelligence.pack/v1`, `librsi.intelligence.pack-review/v1` | [Manifest, current grants, evidence groups and target](../../../intelligence-composition.md). A retained review has no present authority. |
 | Issuer to recipient | `librsi.discovery.grant/v1`, `librsi.discovery.challenge/v1`, `librsi.discovery.snapshot/v1` | [Authenticated live issuer](../../../discovery-issuer.md), exact audience, roots, purpose and grant revision |

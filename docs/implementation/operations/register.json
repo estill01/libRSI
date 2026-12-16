@@ -2575,7 +2575,8 @@
       "needs": [
         "M2",
         "L6",
-        "L18"
+        "L18",
+        "M12"
       ],
       "capabilities": [
         "K23",
@@ -2585,9 +2586,14 @@
       ],
       "acceptance": "Carry assumptions, uncertainty, verification limits, evidence version and unresolved or contrary results separately from retrieval and price. A current host check binds every local interpretation.",
       "verify": "Try a scoped calculation, a renamed compatible input, an ambiguous or conflicting binding, changed premise, missing evidence, stale target, withdrawal and a failed verifier.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A native review and external evidence could inform a forecast only under the current binding and confirmed premises. Gaps, refutations, conflicts and unsupported verification held the purchase.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_evidence.py",
+        "tests/test_intelligence_demand_menu.py::test_native_screen_keeps_its_own_receipt_and_conditional_scope",
+        "tests/test_intelligence_demand_menu.py::test_a_lucrative_forecast_cannot_override_evidence",
+        "tests/test_intelligence_understanding.py"
+      ]
     },
     {
       "id": "M4",
@@ -2606,9 +2612,13 @@
       ],
       "acceptance": "Price direct experimentation, acquisition, commissioned research and whole combinations against stopping. Keep prerequisites, unknowns, fees, downside, delay and the owner's financial limits visible.",
       "verify": "Exercise positive and negative net value, stronger local competition, joint gains, unavailable sources, partial coverage, incompatible terms and rechecking before action.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "One joint quote beat its members only with joint evidence. Delay favored commissioning and a lost grant restored local experimentation. A tight ceiling stopped all work.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_menu.py",
+        "tests/test_intelligence_demand_menu.py::test_actual_native_selection_carries_complete_bills_and_stop",
+        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members"
+      ]
     },
     {
       "id": "M5",
@@ -2626,9 +2636,13 @@
       ],
       "acceptance": "Prepare only an owner-approved projection for a chosen commission. Recheck exact scope, live rights, cost and expiry. Keep dispatch, payment and acceptance with their existing owners.",
       "verify": "Round-trip a public research signal through ordinary request admission. Check substitution, changes between selection and dispatch, duplicate requests and an independently refused trial.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A signal survived a fresh recipient comparison. Changed terms and missing approvals were refused. The worker independently declined or admitted one deduplicated request. No order was sent.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_menu.py",
+        "tests/test_intelligence_demand_menu.py::test_commission_rechecks_exact_brief_price_and_permission_then_worker_decides",
+        "docs/intelligence-opportunities.md"
+      ]
     },
     {
       "id": "M6",
@@ -2676,7 +2690,8 @@
       "needs": [
         "M4",
         "M6",
-        "L12"
+        "L12",
+        "M14"
       ],
       "capabilities": [
         "K28",
@@ -2701,7 +2716,8 @@
         "M3",
         "M4",
         "M5",
-        "L22"
+        "L22",
+        "M13"
       ],
       "capabilities": [
         "K39",
@@ -2724,7 +2740,8 @@
         "M7",
         "M8",
         "M9",
-        "L14"
+        "L14",
+        "M14"
       ],
       "capabilities": [
         "K43",
@@ -2756,6 +2773,72 @@
       "verify": "Use a preregistered comparison with independently observed charges, permissions, missed opportunities, subgroup controls, uncertainty and later reversals. Report exclusions separately.",
       "state": "external",
       "effect": "Unmeasured. Independent operating evidence required.",
+      "evidence": []
+    },
+    {
+      "id": "M12",
+      "title": "Accept evidence from a host-supplied computation service",
+      "needs": [
+        "M2",
+        "L3"
+      ],
+      "capabilities": [
+        "K20",
+        "K29",
+        "K30",
+        "K43",
+        "K53"
+      ],
+      "acceptance": "Support synchronous or delayed applicability evidence through a small transport-neutral interface. Bind the exact operation, build, request, target context, source revisions and terms. A local computational engine is optional.",
+      "verify": "Exercise a separate provider process and client-only installation. Refuse a mismatched, late, unavailable, unauthenticated or withdrawn answer, repeated work and implicit disclosure.",
+      "state": "checked",
+      "effect": "The host exchanged a bound answer with an independent standard-library process. Changed operations, builds, permissions and deadlines were refused. The adapter owns authenticated transport, deduplication and charges.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_evidence.py",
+        "tests/test_intelligence_demand_menu.py::test_independent_wire_provider_needs_no_application_or_engine_import",
+        "tests/test_intelligence_demand_menu.py::test_changed_grant_in_flight_or_during_verification_and_no_implicit_retry",
+        "docs/intelligence-demand.md"
+      ]
+    },
+    {
+      "id": "M13",
+      "title": "Recover scoped issuer changes and refresh the full selection",
+      "needs": [
+        "M2",
+        "L20"
+      ],
+      "capabilities": [
+        "K23",
+        "K39",
+        "K40",
+        "K42",
+        "K45",
+        "K56"
+      ],
+      "acceptance": "Authenticate the current head separately from lead contents, distinguish correction, removal and withdrawal, and recover a missed update without importing a private client journal.",
+      "verify": "Check a first match, duplicate, skipped page, stale or forked head, wrong audience, disconnected issuer, permission rotation, restart, explicit rejoin and a fresh authorized snapshot.",
+      "state": "planned",
+      "effect": "Pending focused checks.",
+      "evidence": []
+    },
+    {
+      "id": "M14",
+      "title": "Separate an absolute outcome from a priced forecast",
+      "needs": [
+        "M4",
+        "L8"
+      ],
+      "capabilities": [
+        "K03",
+        "K13",
+        "K24",
+        "K33",
+        "K46"
+      ],
+      "acceptance": "Bind the measured metric, aggregation, window, actual intervention, baseline and evidence to a scoped evaluation. Missing and withdrawn observations contribute no invented value. Learning needs separate permission.",
+      "verify": "Preserve an adverse outcome after a favorable forecast. Reject changed context, scales, selection and mixed observation windows. Keep prospective costs, observed performance and actual invoices distinct.",
+      "state": "planned",
+      "effect": "Pending focused checks.",
       "evidence": []
     }
   ]

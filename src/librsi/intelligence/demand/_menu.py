@@ -1,0 +1,212 @@
+"""Compare owner-priced alternatives without brokering, dispatching or buying."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+
+from ...discovery.economics import _amount
+from ...identity import digest
+from ...resources.allocation import _price
+from ..contracts import _expiry, _pin
+from ..opportunities import Signal, _timestamp
+from ..selection import Offer, PolicyBinding, Selection, choose
+from ._evidence import Assessment
+from ._leads import Check, Lead, Permit, _allowed
+from ._needs import Demand
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Alternative:
+    """One complete forecast for the recipient's declared horizon.
+
+    The host estimates a joint route once, including interactions. Downside
+    is the host's valuation of evidence uncertainty, already included in the
+    offer's total allowance. An absent valuation is never interpreted as zero.
+    """
+
+    demand: str
+    offer: Offer
+    expires_at: int
+    leads: tuple[Lead, ...] = ()
+    assessment: Assessment | None = None
+    downside: float | None = None
+
+    def __post_init__(self) -> None:
+        _pin(self.demand)
+        _expiry(self.expires_at)
+        if type(self.offer) is not Offer:
+            raise TypeError("use an owner-priced Offer")
+        if type(self.leads) not in (tuple, list) or any(
+            type(lead) is not Lead for lead in self.leads
+        ):
+            raise TypeError("require exact leads")
+        object.__setattr__(self, "leads", tuple(self.leads))
+        kind = self.offer.kind
+        if kind in ("local", "experiment", "computation", "model"):
+            if self.leads:
+                raise ValueError("a direct method cannot carry an external listing")
+        else:
+            if self.offer.sources != tuple(lead.root for lead in self.leads):
+                raise ValueError("identify each listed source by its exact lead root in order")
+            if (kind == "combined") != (len(self.leads) > 1):
+                raise ValueError("price a combination as one joint route")
+            if len({(k.issuer, k.item) for k in self.leads}) != len(self.leads):
+                raise ValueError("do not combine revisions of one item")
+            intent = "commission" if kind == "research" else "acquire"
+            if any(k.intent != intent for k in self.leads):
+                raise ValueError("lead intent differs from proposed use")
+        if self.assessment is not None and (
+            type(self.assessment) is not Assessment
+            or not self.leads
+            or self.assessment.demand != self.demand
+            or self.assessment.request.sources != self.offer.sources
+        ):
+            raise ValueError("require a joint assessment of these exact sources and demand")
+        if self.downside is not None:
+            _amount(self.downside)
+            if self.assessment is None:
+                raise ValueError("supply the evidence behind a downside valuation")
+
+    @property
+    def root(self) -> str:
+        return digest(
+            [
+                "librsi.alternative/v1",
+                self.demand,
+                self.offer.root,
+                self.expires_at,
+                self.assessment.root if self.assessment else None,
+                self.downside,
+            ]
+        )
+
+
+def _screen(demand: Demand, item: Alternative, permit: Permit, now: int) -> Offer:
+    offer = item.offer
+    pin = item.demand
+    blocked = set(offer.blocked)
+    if now >= item.expires_at:
+        blocked.add("expired_quote")
+    if demand.status == "satisfied":
+        blocked.add("goal_met")
+    if item.leads:
+        # Inspection, interpretation and eligibility are independent. An
+        # unavailable outside service need not prevent a direct alternative.
+        if not all(
+            now < lead.expires_at and _allowed(permit, Check(pin, "inspect", lead.root))
+            for lead in item.leads
+        ):
+            blocked.add("lead_unavailable")
+        elif not _allowed(permit, Check(pin, "appraise", item.root)):
+            blocked.add("unapproved_terms")
+        if offer.kind != "research":
+            if demand.status == "unresolved":
+                blocked.add("incomplete_objective")
+            if item.assessment is None:
+                blocked.add("missing_assessment")
+    if item.assessment is not None:
+        assessment = item.assessment
+        result = assessment.evidence
+        if not result.issued_at <= now < result.expires_at:
+            blocked.add("stale_assessment")
+        if result.status != "supported":
+            blocked.add("applicability:" + result.status)
+        if result.verification not in ("conditional", "verified"):
+            blocked.add("verification:" + result.verification)
+        if result.uncertainty is None or item.downside is None:
+            blocked.add("unknown_downside")
+        elif _price(offer.uncertainty) < _price(item.downside):
+            blocked.add("underpriced_downside")
+        if not blocked and not _allowed(permit, Check(pin, "use-evidence", assessment.root)):
+            blocked.add("unconfirmed_premises")
+    return replace(offer, blocked=tuple(sorted(blocked)))
+
+
+def _deny(_: Check) -> bool:
+    return False
+
+
+def compare(
+    demand: Demand,
+    alternatives: Sequence[Alternative],
+    *,
+    now: int,
+    available: float,
+    permit: Permit = _deny,
+    delay_price: float = 0,
+    margin: float = 0,
+    max_delay: float | None = None,
+    policy: PolicyBinding | None = None,
+) -> Selection:
+    """Retain every comparison and reason, including the explicit stop option."""
+    _timestamp(now)
+    if type(demand) is not Demand:
+        raise TypeError("supply a local demand")
+    pin = demand.root
+    menu = tuple(alternatives)
+    if any(type(item) is not Alternative or item.demand != pin for item in menu):
+        raise ValueError("alternatives must share one objective, context and horizon")
+    if len({item.offer.name for item in menu}) != len(menu):
+        raise ValueError("duplicate alternative")
+    menu = tuple(sorted(menu, key=lambda a: a.offer.name))
+    return choose(
+        [_screen(demand, item, permit, now) for item in menu],
+        available=available,
+        context={"scope": demand.target.root},
+        delay_price=delay_price,
+        margin=margin,
+        max_delay=max_delay,
+        policy=policy,
+        binding=digest(["librsi.menu/v1", pin, [item.root for item in menu]]),
+    )
+
+
+def commission(
+    demand: Demand,
+    alternatives: Sequence[Alternative],
+    decision: Selection,
+    signal: Signal,
+    *,
+    now: int,
+    available: float,
+    permit: Permit,
+    policy: PolicyBinding | None = None,
+) -> Signal:
+    """Review an exact public brief after rechecking the menu. No order is sent."""
+    if type(signal) is not Signal or signal.kind != "commission" or type(decision) is not Selection:
+        raise TypeError("supply a commission signal and an owner selection")
+    menu = tuple(alternatives)
+    current = compare(
+        demand,
+        menu,
+        now=now,
+        available=available,
+        permit=permit,
+        delay_price=decision.delay_price,
+        margin=decision.margin,
+        max_delay=decision.max_delay,
+        policy=policy,
+    )
+    if decision.root != current.root or current.choice is None:
+        raise PermissionError("no current selection for this commission")
+    selected = next(a for a in menu if a.offer.name == current.choice)
+    if selected.offer.kind != "research":
+        raise PermissionError("the owner chose another route")
+    (lead,) = selected.leads
+    if (
+        signal.topic not in lead.topics
+        or signal.topic != demand.target.topic
+        or not signal.issued_at
+        <= now
+        < signal.expires_at
+        <= min(lead.expires_at, selected.expires_at)
+    ):
+        raise PermissionError("brief is outside the selected topic or lifetime")
+    subject = digest([current.root, signal.root])
+    if not (
+        _allowed(permit, Check(demand.root, "disclose", signal.root, lead.issuer))
+        and _allowed(permit, Check(demand.root, "commission", subject, lead.issuer))
+    ):
+        raise PermissionError("owner must approve the exact brief, decision and destination")
+    return signal

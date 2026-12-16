@@ -58,7 +58,9 @@ research request. [M6–M8](graph.html#M6) test what can be learned about
 attention, matching and the host's own implementation. [M9](graph.html#M9)
 checks separate installations. [M10](graph.html#M10) and [M11](graph.html#M11)
 add owner review and field results to the existing L14 and L15 gates.
-No live model or external decision is needed to develop M1–M9.
+[M12](graph.html#M12) covers host-supplied checks, [M13](graph.html#M13)
+issuer changes and [M14](graph.html#M14) realized outcomes. All development
+checks can proceed while independent owner decisions remain pending.
 
 ## Working in parallel
 

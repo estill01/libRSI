@@ -86,3 +86,126 @@ Conflicting live versions for the same issuer, item and intent need
 reconciliation. Preserve chronological input order and use `broad=True`
 to examine untagged or missed leads under the same permissions. Retain
 previous results only as allowed by the owner. They never confer fresh access.
+
+## Receive an interpretation without installing a knowledge service
+
+The host chooses a service, verifies its operation and build, and creates
+opaque handles for the authorized inputs and exact recipient context. Its
+private registry binds these handles to the demand, task, target revision,
+owner, authority revision, purpose and approved selection. A public hint can
+be considered before an interpretation is available. The service may return
+a limitation. The receiver decides whether to seek more evidence.
+
+```python
+from librsi.intelligence.demand import Evidence, Request, assess
+
+request = Request(
+    request_id=digest("one-off-example"), destination="reviewer",
+    operation="check", build=digest("reviewed-build"), sources=(lead.root,),
+    context=digest("example-scope"), inputs=digest("example-inputs"),
+    issued_at=101, expires_at=180,
+)
+answer = Evidence(
+    request=request.root, operation=request.operation, build=request.build,
+    receipt=digest("verified-record"), assumptions=digest("premises"),
+    uncertainty=digest("range"), status="supported", verification="conditional",
+    gaps=(), issued_at=102, expires_at=170,
+)
+grants.update(Check(need.root, action, request.root, request.destination)
+              for action in ("disclose", "assess"))
+reading = assess(
+    need, [lead], request, permit=grants.__contains__, clock=lambda: 110,
+    exchange=lambda payload: answer.encode(),
+    verify=lambda sent, reply: sent == request and reply == answer,
+)
+```
+
+This fixture exchanges one canned answer in memory. Replace both callbacks.
+Use fresh high-entropy handles in practice. Hashing a guessable fact does
+not hide it. The client owns transport, authenticated peer identity, replay
+protection, data residency, live grants, metering and any credentials.
+No default service is selected. The only outgoing bytes here are the
+explicit `Request`. Only include source identities that may be disclosed.
+
+For asynchronous delivery, persist the original private binding and use
+`prepare` immediately before sending and `receive` with that same binding
+on delivery. A host must authorize a specific request and exact destination,
+including use of the inputs behind opaque handles. Recheck the original
+scope, source heads, bindings, signatures and actual receipt. Set the
+request expiry no later than any source expiry. Use a trusted seconds clock.
+A nonmatching request, build, operation, lifetime or unauthenticated result
+cannot be admitted. Review a delayed answer against today's permissions.
+A failure produces no retry. The transport must deduplicate the request ID
+and handle an unknown charge through the [existing call owner](intelligence.md).
+Neither function places an order or reserves funds.
+
+A service that cannot disclose assumptions or resolve a binding returns
+an appropriate limitation. Keep applicability, conditional verification,
+uncertainty and empirical premises separate. To use an ordinary
+[local screen](intelligence-understanding.md), call `review` with
+`dependencies={"request": request.root, "demand": need.root}`. Then call
+`Assessment.local(need, request, result, uncertainty=pin)`. Use a trusted
+local build and retain the native result alongside the assessment.
+
+## Compare whole alternatives
+
+```python
+from librsi.intelligence.demand import Alternative, compare
+from librsi.intelligence.selection import Offer
+
+trial = Alternative(
+    demand=need.root, expires_at=180,
+    offer=Offer("pilot", "experiment", ("local-v2",), benefit=6, cost=2),
+)
+buy = Alternative(
+    demand=need.root, expires_at=180, leads=(lead,), assessment=reading,
+    downside=2,
+    offer=Offer("index", "license", (lead.root,), benefit=16, cost=3,
+                implementation=2, verification=1, uncertainty=2, delay=2),
+)
+grants.update({Check(need.root, "appraise", buy.root),
+               Check(need.root, "use-evidence", reading.root)})
+plan = compare(need, [trial, buy], now=111, available=6, delay_price=0.5,
+               permit=grants.__contains__)
+assert plan.ranking == ("index", "pilot", "stop")
+assert plan.estimates["index"]["net"] == 7
+grants.remove(Check(need.root, "inspect", lead.root))
+assert compare(need, [trial, buy], now=112, available=6,
+               permit=grants.__contains__).choice == "pilot"
+```
+
+Use one commitment per demand. The revision, currency, amount of use and
+baseline must match. The host prices the whole route in one currency.
+[Native selection](intelligence-selection.md) charges acquisition, setup,
+verification, risk, the uncertainty allowance and priced time. The
+`downside` valuation is a floor on that allowance, counted once. Supply
+the supervised cost and evidence commitments to the host before granting
+`appraise` or `use-evidence`. The latter confirms that every premise holds
+in this context and the verified scope is adequate. Unknown valuation
+holds acquisition. A joint route needs all lead roots in execution order,
+one joint applicability record and one forecast covering interactions.
+Adding headline gains can double count overlapping benefits.
+
+Supply direct methods as local, experiment, computation or model offers.
+These kinds describe methods the owner can already invoke under separate
+controls. For acquisition use knowledge, license, advice or combined with
+acquire leads. To price commissioning missing evidence, use a research
+offer with a commission lead. Inquiry does not presume the answer. Unknown
+benefit cannot win. The selection retains a zero-value stop option and
+the reasons for every ineligible route. Feed only permitted development
+work to the existing [acquisition policy](intelligence-selection.md).
+
+## Request a commission
+
+Use `commission(need, menu, plan, signal, now=..., available=..., permit=...)`
+with a separately reviewed [research signal](intelligence-opportunities.md).
+The signal names an approved public alias, ticket, topic, lifetime and
+commitment to an approved public brief. Never insert private demand hashes.
+This operation recomputes the comparison and requires separate grants for
+the signal's disclosure and the precise choice and brief. The latter
+subject is `digest([plan.root, signal.root])` for the selected issuer.
+Changed context, price, availability or choice requires a fresh decision.
+The function returns a reviewed signal. The host still controls sending,
+signing a quote, funding and ledger settlement. A worker separately
+decides whether to accept it with `opportunities.consider`. Verify live
+rights and exact terms again at each effect. No receipt grants deployment.
