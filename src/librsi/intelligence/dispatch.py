@@ -28,7 +28,7 @@ from .contracts import (
     _payload,
     _pin,
 )
-from .selection import _KINDS, Offer, PolicyBinding, Selection, choose
+from .selection import _APPRAISAL_ONLY, _KINDS, Offer, PolicyBinding, Selection, choose
 
 if TYPE_CHECKING:
     from ..discovery.learning import ResearchMemory
@@ -83,6 +83,8 @@ class Route:
     def __post_init__(self) -> None:
         if type(self.offer) is not Offer or (self.send is not None and not callable(self.send)):
             raise TypeError("supply a local offer and a trusted transport")
+        if self.offer.kind in _APPRAISAL_ONLY:
+            raise ValueError("this participation decision is for appraisal only")
         _pin(self.terms)
         _name(self.contract)
         _expiry(self.expires_at)

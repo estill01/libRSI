@@ -12,7 +12,7 @@ from ...identity import digest
 from ...resources.allocation import _price
 from ..contracts import _expiry, _pin
 from ..opportunities import Signal, _timestamp
-from ..selection import Offer, PolicyBinding, Selection, choose
+from ..selection import _APPRAISAL_ONLY, Offer, PolicyBinding, Selection, choose
 from ._evidence import Assessment
 from ._leads import Check, Lead, Permit, _allowed
 from ._needs import Demand
@@ -25,6 +25,8 @@ class Alternative:
     The host estimates a joint route once, including interactions. Downside
     is the host's valuation of evidence uncertainty, already included in the
     offer's total allowance. An absent valuation is never interpreted as zero.
+    The optional forecast pins the private model behind the amounts. Evaluation,
+    sponsorship and contribution can be priced independently of commissioning.
     """
 
     demand: str
@@ -59,6 +61,8 @@ class Alternative:
             if len({(k.issuer, k.item) for k in self.leads}) != len(self.leads):
                 raise ValueError("do not combine revisions of one item")
             intent = "commission" if kind == "research" else "acquire"
+            if kind in _APPRAISAL_ONLY:
+                intent = kind
             if any(k.intent != intent for k in self.leads):
                 raise ValueError("lead intent differs from proposed use")
         if self.assessment is not None and (
@@ -112,7 +116,7 @@ def _screen(demand: Demand, item: Alternative, permit: Permit, now: int) -> Offe
             blocked.add("lead_unavailable")
         elif not _allowed(permit, Check(pin, "appraise", item.root)):
             blocked.add("unapproved_terms")
-        if offer.kind != "research":
+        if offer.kind != "research" and offer.kind not in _APPRAISAL_ONLY:
             if demand.status == "unresolved":
                 blocked.add("incomplete_objective")
             if item.assessment is None:

@@ -286,6 +286,37 @@ The actual test cannot provide it. Recheck feasibility, evidence, cash
 and authority for each later action. This analysis neither predicts the
 weights nor reserves money for future work.
 
+## Price each participant's decision
+
+Use an explicit scan intent and a matching offer kind for these
+appraisal-only alternatives. Each uses one exact lead, current inspection
+rights and a separate approval to appraise its private terms.
+
+| Lead intent and offer kind | Whose decision | What to count |
+| --- | --- | --- |
+| `evaluate` | Prospective recipient | Value of deciding with a restricted answer, fee, delay, uncertainty and follow-up costs |
+| `sponsor` | Prospective funder | Own expected benefit from the result, contribution to the work, obligations and delay |
+| `contribute` | Prospective worker | Expected collectible compensation and permitted reuse, cost of conducting and verifying work, uncertainty and delay |
+
+Each participant supplies its own demand, feasible alternatives, forecast,
+budget and grants. Compare the local alternative in the same menu. Do
+not also deduct its value as a cost. If aggregating across parties,
+reconcile payments as transfers before estimating joint benefit. Never
+infer another participant's decision, available funds or consent.
+
+For example, a sponsor values a result at 14 and a contributor expects
+to receive 7. Both allow one unit for uncertainty and one for delay.
+The sponsor pays 7, leaving 5. The contributor would spend 3 to do the
+work, leaving 2. With a direct alternative worth 4 each, the sponsor
+would fund the work and the contributor would decline. The [role
+tests](../tests/test_intelligence_demand_participation.py) vary price,
+authority, time and access while holding the shared evidence fixed.
+
+These estimates cannot be registered as dispatch routes, used as a
+commission or converted into purchase permission. The owner handles
+contact, commitments, funds and delivery separately. An actual acquisition
+needs an acquire lead, terms, applicability evidence and a fresh comparison.
+
 ## Request a commission
 
 Use `commission(need, menu, plan, signal, now=..., available=..., permit=...)`

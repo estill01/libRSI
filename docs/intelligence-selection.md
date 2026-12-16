@@ -38,6 +38,9 @@ order. Use the same short identifiers as in the consultation request.
 Adding gains from partially overlapping methods can overstate value.
 Use `kind` to distinguish `local`, `model`, `computation`, `knowledge`,
 `license`, `advice`, `research`, `experiment` and `combined`.
+The [participation choices](intelligence-demand.md#price-each-participants-decision)
+`evaluate`, `sponsor` and `contribute` are available for appraisal
+only. Dispatch rejects them both alone and as parts of a combination.
 
 | Input | Meaning |
 | --- | --- |

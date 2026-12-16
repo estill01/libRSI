@@ -70,6 +70,7 @@ from explicit positive and negative development labels. In the
 [two-window notification study](intelligence/opportunities/README.md)
 the learned rule beat arrival order but trailed two simple controls.
 [Value an imperfect measurement](../../intelligence-demand.md#what-could-a-new-observation-change),
+[price research for each participant](../../intelligence-demand.md#price-each-participants-decision),
 [compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
 and [learn from measured actions](../../intelligence-demand.md#learn-from-a-measured-action)
 using separate price and evidence records. A [service studying its own

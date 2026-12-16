@@ -27,6 +27,8 @@ from .contracts import _pin
 __all__ = ["Offer", "PolicyBinding", "Selection", "choose"]
 
 _SCHEMA = "intelligence.selection.v1"
+# A willingness to investigate or participate is not an advisory dispatch.
+_APPRAISAL_ONLY = frozenset(("evaluate", "sponsor", "contribute"))
 _KINDS = frozenset(
     (
         "local",
@@ -70,7 +72,7 @@ class Offer:
     blocked: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if label(self.name) == "stop" or self.kind not in _KINDS:
+        if label(self.name) == "stop" or self.kind not in _KINDS | _APPRAISAL_ONLY:
             raise ValueError("reserved offer name or invalid intelligence kind")
         if not self.sources:
             raise ValueError("identify the ordered source or combination")

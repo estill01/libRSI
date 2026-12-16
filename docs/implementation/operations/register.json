@@ -3003,9 +3003,15 @@
       ],
       "acceptance": "Let each participant price a specific research role under separate terms, private evidence and constraints without authorizing an order. Reuse the existing research and selection flows.",
       "verify": "Vary the price, delay, access and strongest local alternative. Retain the distinction between a contribution, sponsorship, commission and license. Test changed grants and an unprofitable purchase.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A sponsor preferred participating at a price its prospective contributor declined. Changing delay, fee or authority restored a local alternative. Evaluation and participation remain appraisal-only, including inside combinations.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "docs/intelligence-selection.md",
+        "tests/test_intelligence_demand_participation.py::test_participation_has_no_dispatch_order_or_purchase_path",
+        "tests/test_intelligence_demand_participation.py::test_participation_depends_on_current_terms_and_affordability",
+        "tests/test_intelligence_demand_participation.py::test_three_owners_can_disagree_at_the_same_price_without_losing_the_direct_option"
+      ]
     },
     {
       "id": "M20",
