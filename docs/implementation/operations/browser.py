@@ -2371,6 +2371,32 @@ def economics(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def chronology(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    path = profiles(home, "chronology")
+    before = snapshot(path)
+    with serve(binary, home, "--read-only", "--watch", str(path)) as url:
+        for width in (1380, 360):
+            resize(page, width)
+            visit(page, url)
+            rows = page.locator(".opRow")
+            expect(rows).to_have_count(2)
+            expect(rows.first).to_contain_text("Pass 2")
+            expect(rows.first).to_contain_text("Investigation failed")
+            expect(rows.last).to_contain_text("Pass 1")
+            expect(rows.last).to_contain_text("No supported revision")
+            expect(
+                page.locator(".stat").filter(has_text="Needs attention").locator("b")
+            ).to_have_text("1")
+            shot(page, folder, f"observed-pass-order-{width}")
+            rows.first.click()
+            expect(page.locator(".traceHero")).to_contain_text("Investigation failed")
+            doc, text = exports(page)
+            assert doc["events"][-1]["evidence"]["decision"]["sequence"] == 2
+            assert doc["outcome"]["decision"] == "failed"
+            assert "private-" not in text and "private-" not in json.dumps(doc)
+    assert snapshot(path) == before
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2385,6 +2411,7 @@ def main() -> None:
             "workers",
             "learning",
             "interrupted",
+            "chronology",
             "reasoning",
             "accounts",
             "controllers",
@@ -2419,6 +2446,7 @@ def main() -> None:
                 workers,
                 learning,
                 interrupted,
+                chronology,
                 reasoning,
                 accounts,
                 controllers,

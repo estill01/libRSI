@@ -92,6 +92,9 @@ directory or under `sessions`, `discovery` and `autonomous`. It also recognizes
 Directory links and multiply linked or nonregular files are skipped.
 Discovery stops at 512 entries per directory, 64 profile locations or 100
 journals. The inventory reports `limited` when a search bound is reached.
+Within a learning profile, pending precedes the newest readable passes by
+native sequence. The [learning guide](implementation/operations/learning.md#boundaries-and-failure-cases)
+explains the bounded input scan, ordering warnings and older bookmarked passes.
 
 The adapter opens an existing SQLite file in immutable, query-only mode.
 It never creates or migrates the source, recovers an interrupted transaction

@@ -36,7 +36,7 @@ _MAX_FILES = 1024
 
 
 def profile(content: bytes) -> Document:
-    """Index keys only. Defer record construction and integrity checks until selection."""
+    """Check bindings first. Sorting may inspect inputs. Selection verifies the full pass."""
     state = json.loads(content)
     require(isinstance(state, dict) and state.get("schema") in (1, 2), "Invalid profile")
     _validate_bindings(state, state["schema"], None)

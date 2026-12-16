@@ -11,7 +11,7 @@ import os
 import re
 import sqlite3
 import stat
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
 from copy import deepcopy
@@ -48,7 +48,10 @@ _UNAVAILABLE = (
     "Retry after the writer commits or select a consistent standalone snapshot."
 )
 _UNSAFE = "A linked or inaccessible location was skipped. Select a regular local directory."
-_LIMIT = "Discovery is limited. Select a narrower workspace to see more journals."
+_LIMIT = "Partial index. A directory, profile or journal limit was reached. A saved learning pass can still open by its handle within an indexed profile."
+_UNORDERED = "Some learning passes have no unique readable sequence. Pending work comes first, then ordered passes. Unordered entries may be older or newer."
+_ORDER_FILES = 256
+_ORDER_BYTES = 256 * 1024
 
 
 def _directory(path: Path) -> bool:
@@ -182,18 +185,116 @@ def _index(path: Path, limit: int) -> list[_Journal]:
         return rows
 
 
-def _passes(path: Path, limit: int) -> list[_Journal]:
-    """A pass and its individual runtime rows are distinct handles, never additive."""
+type _OrderCache = OrderedDict[str, tuple[int, Path, tuple[int, ...]]]
+
+
+class _PassOrder:
+    """Bound work per inventory, even across profiles and invalid inputs."""
+
+    def __init__(self, cache: _OrderCache, issues: set[str]) -> None:
+        self.cache = cache
+        self.issues = issues
+        self.remaining = _ORDER_FILES
+
+    def arrange(
+        self, path: Path, sig: tuple[int, ...], state: Document, keys: list[str]
+    ) -> list[str]:
+        from ._learning_reader import PassReader
+
+        if len(keys) < 2:
+            return keys
+        positions: dict[str, int] = {}
+        # Use the same protected input path as a selected pass. No decisions,
+        # dependent artifacts, runtime rows or labels are loaded for sorting.
+        with _reader(path / "runtime.sqlite", sig) as db:
+            touched: list[tuple[Path, tuple[int, ...]]] = []
+
+            def read(source: Path, limit: int) -> bytes:
+                data, version = _content(source, limit)
+                touched.append((source, version))
+                return data
+
+            reader = PassReader(db, state, path, read)
+            for key in keys:
+                if not self.remaining:
+                    self.issues.update((_LIMIT, _UNORDERED))
+                    break
+                self.remaining -= 1
+                try:
+                    # A binding includes the absolute URI and content digest.
+                    # Keep the position and file generation, never a host record.
+                    token = digest(
+                        [
+                            os.fsencode(path).hex(),
+                            state["profile_id"],
+                            key,
+                            state["passes"][key]["input"],
+                        ]
+                    )
+                    if token in self.cache:
+                        number, source, version = self.cache[token]
+                        if _signature(source) == version:
+                            positions[key] = number
+                            self.cache.move_to_end(token)
+                            continue
+                        del self.cache[token]
+                    touched.clear()
+                    reader.remaining = _ORDER_BYTES
+                    number = reader.inputs(key).value.get("sequence")
+                    if type(number) is not int or number <= 0:
+                        self.issues.add(_UNORDERED)
+                        continue
+                except (
+                    OSError,
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    IndexError,
+                    OverflowError,
+                    RecursionError,
+                ):
+                    self.issues.add(_UNORDERED)
+                    continue
+                positions[key] = number
+                if len(self.cache) >= _ORDER_FILES:
+                    self.cache.popitem(last=False)
+                self.cache[token] = (number, *touched[0])
+        counts = Counter(positions.values())
+        if len(positions) != len(counts):
+            self.issues.add(_UNORDERED)
+
+        # Preserve deterministic input order only among the unknown entries.
+        def rank(key: str) -> int:
+            pos = positions.get(key, 0)
+            return -pos if counts[pos] == 1 else 0
+
+        return sorted(keys, key=rank)
+
+
+def _passes(path: Path, limit: int, order: _PassOrder, lookup: str | None) -> list[_Journal]:
+    """The logical order belongs to the input, never the spelling of the ID."""
     db = path / "runtime.sqlite"
     sig = _signature(db)
-    content, version = _content(path / "profile.json", _PROFILE_LIMIT)
+    bindings = path / "profile.json"
+    content, version = _content(bindings, _PROFILE_LIMIT)
     from ._learning_reader import profile
 
     state = profile(content)
     keys = list(state["passes"])
-    if pending := state["pending_pass"]:
-        keys.remove(pending)
-        keys.insert(0, pending)
+    if lookup is not None:
+        # Resolving a saved handle never needs another pass's input. Keep
+        # the usual catalog slots for other journal kinds and profiles.
+        for key in keys:
+            if _public_id(bindings, key) == lookup:
+                return [_Journal(db, key, sig, None, version)]
+    else:
+        pending = state["pending_pass"]
+        if pending is not None:
+            keys.remove(pending)
+        keys = order.arrange(path, sig, state, keys)
+        if pending is not None:
+            keys.insert(0, pending)
+        require(_signature(bindings) == version, _UNAVAILABLE)
     return [_Journal(db, k, sig, None, version) for k in keys[:limit]]
 
 
@@ -279,6 +380,8 @@ class Native:
             OrderedDict()
         )
         self._gate = RLock()
+        self._inventory_gate = RLock()
+        self._pass_positions: _OrderCache = OrderedDict()
 
     def _learning(self, db: sqlite3.Connection, item: _Journal) -> Document:
         with self._gate:
@@ -328,9 +431,10 @@ class Native:
                 except (OSError, ValueError):
                     issues.add(_UNSAFE)
 
-    def _catalog(self) -> tuple[list[_Journal], set[str]]:
+    def _catalog(self, lookup: str | None = None) -> tuple[list[_Journal], set[str]]:
         journals: list[_Journal] = []
         issues: set[str] = set()
+        order = _PassOrder(self._pass_positions, issues)
         for index, profile in enumerate(self._profiles(issues)):
             if index == _MAX_PROFILES:
                 issues.add(_LIMIT)
@@ -340,7 +444,7 @@ class Native:
                 try:
                     limit = _MAX_JOURNALS + 1 - len(journals)
                     rows = (
-                        _passes(profile, limit)
+                        _passes(profile, limit, order, lookup)
                         if filename == "profile.json"
                         else _index(path, limit)
                     )
@@ -394,7 +498,8 @@ class Native:
 
     def view(self) -> dict[str, Any]:
         """Return opaque poll handles. Full record validation occurs on read."""
-        journals, issues = self._catalog()
+        with self._inventory_gate:
+            journals, issues = self._catalog()
         return {
             "journals": [self._summary(item) for item in journals],
             "issues": sorted(issues),
@@ -404,7 +509,7 @@ class Native:
     def read(self, id: str, *, through: int | None = None) -> Document:
         """Validate one consistent snapshot, then expose only the selected prefix."""
         if isinstance(id, str) and re.fullmatch("native-[0-9a-f]{32}", id):
-            for item in self._catalog()[0]:
+            for item in self._catalog(id)[0]:
                 if item.id == id:
                     try:
                         with _reader(item.path, item.signature) as db:

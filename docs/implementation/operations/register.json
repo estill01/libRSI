@@ -706,11 +706,17 @@
         "K48",
         "K49"
       ],
-      "state": "active",
+      "state": "checked",
       "acceptance": "Prioritize pending then newest learning passes by the native sequence. Keep bounded directory and artifact reads, distinguish unknown ordering, indicate truncation and surface failed decisions or unconfirmed charges in watched attention counts.",
       "verify": "Use non-lexical pass names, completed after pending, unreadable artifacts, retained prefixes and more than the catalog limit. Inspect a completed but failed application pass at desktop and narrow widths. Legitimate declines stay distinct.",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Two genuine passes appear newest first. The failed follow-up needs attention. The declined original does not. An older saved pass still opens with 102 sibling inputs. Reading it checks no sibling input. Limited to 256 sort inputs and four watched summaries per Overview.",
+      "evidence": [
+        "tests/test_observe_pass_order.py::test_pending_precedes_completed_then_latest_sequence_wins_without_sibling_replay",
+        "tests/test_observe_pass_order.py::test_top_hundred_is_selected_after_ordering_and_a_saved_handle_still_opens",
+        "tests/test_observe_pass_order.py::test_bad_or_tied_input_isolated_on_a_warm_inventory_and_resolution_is_bounded",
+        "docs/implementation/operations/browser.py",
+        "docs/implementation/operations/learning.md"
+      ]
     },
     {
       "id": "D1",

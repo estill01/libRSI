@@ -8,6 +8,8 @@ const workspace = (() => {
     [...inventory.journals].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
   const attention = (r) =>
     r.unconfirmed_model_use ||
+    r.outcome?.decision === "failed" ||
+    r.events?.at(-1)?.evidence?.decision?.unknown_charges > 0 ||
     ["interrupted", "failed", "unavailable", "paused", "waiting", "incomplete"].includes(r.state) ||
     r.events?.at(-1)?.evidence?.open_actions > 0;
   const clock = () =>
@@ -88,8 +90,13 @@ const workspace = (() => {
     const watched = r.mode === "native";
     const last = r.events?.at(-1);
     const title = r.outcome?.title || last?.title || r.latest || r.plan.title;
+    const pass = watched && r.plan.key === "native-learning" ? last?.evidence?.decision : null;
     const sub = watched
-      ? [r.events?.[0]?.captions?.input || r.plan.title, "Saved by host"]
+      ? [
+          r.events?.[0]?.captions?.input || r.plan.title,
+          ...(pass?.sequence ? ["Pass " + exact(pass.sequence)] : []),
+          pass?.unknown_charges > 0 ? "Charge unconfirmed" : "Saved by host",
+        ]
       : [r.plan.title, date(r.updated)];
     const note = spend(r);
     return `<a class="listItem opRow" href="#${esc(urlFor(r.id))}">
@@ -181,10 +188,12 @@ const workspace = (() => {
       return head + `<div class="stack loose">${warning}${first(inventory)}</div>`;
     }
     const saved = [...observed.values()].filter((r) => r.plan);
+    const watchedAlerts =
+      saved.filter(attention).length + [...observed.values()].filter((r) => r.error).length;
     const counts = rows.length
       ? `<div class="stats">
       ${metric("activity", "In progress", active.length, info.readonly ? "Last recorded status" : "Supervised here")}
-      ${metric("shield", "Needs attention", flags.length, "Failed, paused or uncertain")}
+      ${metric("shield", "Needs attention", flags.length, watchedAlerts ? "Application history only" : "Failed, paused or uncertain")}
       ${metric("findings", "Decisions", done.length, "With an outcome")}
       ${metric("eye", "Watched journals", inventory.journals.length, inventory.limited ? "Partial index" : "May include child runs")}
     </div>`
@@ -192,7 +201,7 @@ const workspace = (() => {
       ${metric("eye", "Watched journals", inventory.journals.length, inventory.limited ? "Partial index" : "Includes runtime records")}
       ${metric("layers", "Checked here", saved.length, "Up to four summaries")}
       ${metric("findings", "Saved decisions", saved.filter((r) => r.outcome).length, "In checked summaries")}
-      ${metric("shield", "Needs attention", saved.filter(attention).length + [...observed.values()].filter((r) => r.error).length, "In checked summaries")}
+      ${metric("shield", "Needs attention", watchedAlerts, "In checked summaries")}
     </div>`;
     const section = (name, icon, entries, route) =>
       !entries.length
@@ -205,6 +214,7 @@ const workspace = (() => {
     const attached = focus.length
       ? `<section class="card"><div class="cardTitle"><h2>${ico("eye", "accent")}Watched activity</h2>
       ${go("runs?source=watched", "All journals", "arrow", "link")}</div>
+      ${rows.length && watchedAlerts ? `<small class="pair">${ico("help")}Needs attention · ${fmt(watchedAlerts)} in checked summaries</small>` : ""}
       <div class="list">${focus
         .slice(0, 4)
         .map((j) => {
@@ -215,6 +225,7 @@ const workspace = (() => {
           <small>${r?.error ? "Snapshot unavailable. Check the writer and saved records." : "Checking saved evidence…"}</small></span>${ico("right")}</a>`;
         })
         .join("")}</div>
+      ${focus.length > 4 ? '<small class="line">Showing four summaries. Pending learning passes come first within their profile, then newer recorded passes. Open All journals for the remaining indexed work.</small>' : ""}
       ${focus.length < entries.length ? '<small class="line">Child histories can overlap these summaries. Open All journals to inspect them separately.</small>' : ""}</section>`
       : "";
     const recent = [...done].sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));

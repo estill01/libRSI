@@ -62,6 +62,31 @@ def reasoning(home: Path) -> None:
     optional(False)
 
 
+def chronology(home: Path) -> None:
+    from librsi import LocalLearningStore
+    from tests.test_adaptive_loop import SHADOW, TRAIN, loop
+    from tests.test_learning_followup import FRESH, FailedProvider
+    from tests.test_learning_history import Unproductive
+
+    with LocalLearningStore(
+        home, profile_id="test-workspace", initial_configuration={"offsets": [1]}, compress=True
+    ) as store:
+        engine = loop(store, proposer=Unproductive())
+        for case in TRAIN:
+            engine.run_task(case)
+        assert (
+            engine.learn("a-private-original", shadow_cases=SHADOW).disposition
+            == "no-supported-revision"
+        )
+        later = loop(store, proposer=FailedProvider())
+        assert (
+            later.learn(
+                "z-private-followup", follow_up_to="a-private-original", shadow_cases=FRESH
+            ).disposition
+            == "failed"
+        )
+
+
 def interrupted(home: Path) -> None:
     from librsi import LocalLearningStore
     from tests.test_adaptive_loop import SHADOW, TRAIN, loop
@@ -349,6 +374,7 @@ if __name__ == "__main__":
         "reasoning": reasoning,
         "controllers": controllers,
         "interrupted": interrupted,
+        "chronology": chronology,
         "branches": branches,
         "targets": targets,
         "observations": observations,
