@@ -1242,9 +1242,15 @@
       ],
       "acceptance": "Use data-only commitments and a scalar reference for the four frozen expressions. Require the exact original archive for a SciFact rerank and report when unavailable.",
       "verify": "Cross-check an independent fixture with held-out synthetic labels and the existing application implementation. Reject altered lower ranks, credits, order and content. Do not credit an unavailable original corpus.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "The scalar verifier matched the existing NumPy index on 100 fixture positions. It rejected changed trailing ranks, credit, order, incomplete inputs and a substitute ZIP. The exact historical BEIR archive is still unavailable. No new SciFact ranking credited.",
+      "evidence": [
+        "docs/implementation/operations/retrieval/rerank.py",
+        "tests/test_operations_rerank.py::test_ranker_matches_all_positions_and_stable_ties",
+        "tests/test_operations_rerank.py::test_changes_to_trailing_ranks_judgments_order_and_corpus_must_fail",
+        "tests/test_operations_rerank.py::test_fixture_never_counts_as_historical_reranking",
+        "docs/implementation/operations/retrieval/README.md"
+      ]
     },
     {
       "id": "G1",
@@ -1434,7 +1440,7 @@
         "docs/implementation/operations/retrieval/guide-inputs.json",
         "docs/implementation/operations/retrieval/guide_inputs.py"
       ],
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured"
     },
     {

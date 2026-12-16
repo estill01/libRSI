@@ -173,3 +173,30 @@ Only an invented local ZIP exercised that optional path here. The
 upstream archive was unavailable. All other checks passed on the
 historical evidence. This demonstration remains separate from the
 [later multi-depth study](../../../recursive-search-benchmark.md).
+
+## Recompute rankings from the documents
+
+With an authorized local copy of the original archive, use a separate
+[scalar checker](rerank.py) to reconstruct the ordering itself.
+
+```sh
+python -ISB docs/implementation/operations/retrieval/rerank.py --dataset /path/to/scifact.zip
+```
+
+The command first checks the historical commitments and matches the exact
+four expressions. It verifies the archive hash before reading the corpus,
+test questions and labels from that same buffer. A standard-library
+implementation counts words, computes document frequencies and scores
+each term. It breaks ties by lexicographic document ID. All 6,000 positions
+and all 1,200 first-relevant reciprocal credits must agree. Even swapping
+two documents below the first relevant hit fails. The output contains
+only commitments and counts.
+
+The original archive remains unavailable in this environment. The
+[controlled checks](../../../../tests/test_operations_rerank.py) exercise
+the scorer against the existing NumPy index with 100 positions on eight
+invented documents. They cover lexical ties, repeated and unknown terms,
+multiple positive labels and changes to order, labels or corpus. The
+historical command rejects that fixture. A [different application
+protocol](guide-plan.md) uses the four fixed formulas on actual guide
+links. No model calls or third-party text are needed for that check.
