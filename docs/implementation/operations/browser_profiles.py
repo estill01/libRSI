@@ -62,6 +62,25 @@ def reasoning(home: Path) -> None:
     optional(False)
 
 
+def interrupted(home: Path) -> None:
+    from librsi import LocalLearningStore
+    from tests.test_adaptive_loop import SHADOW, TRAIN, loop
+    from tests.test_observe_incomplete import _Timeout
+
+    adapter = _Timeout("verification", 2)
+    with LocalLearningStore(
+        home, profile_id="private-app", initial_configuration={"offsets": [1]}
+    ) as owner:
+        initial = owner.active
+        engine = loop(owner, adapter=adapter)
+        for item in TRAIN:
+            engine.run_task(item)
+        outcome = engine.learn("private-attempt", shadow_cases=SHADOW, activate=True)
+        assert outcome.disposition == "rolled-back" and owner.active == initial
+        assert len(adapter.attempted) == 16
+        assert engine.history()[0].report()["planned_repeated_cases"] == 2
+
+
 def controllers(home: Path) -> None:
     from dataclasses import replace
 
@@ -329,6 +348,7 @@ if __name__ == "__main__":
     {
         "reasoning": reasoning,
         "controllers": controllers,
+        "interrupted": interrupted,
         "branches": branches,
         "targets": targets,
         "observations": observations,

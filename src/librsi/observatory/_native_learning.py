@@ -219,7 +219,7 @@ class _Pass:
         self.sends = 0
         self.unknown = 0
         self.interrupted = False
-        self.completed: set[str] = set()
+        self.counted: set[str] = set()
 
     def child(self, name: str) -> Document:
         key = f"{self.row.pass_id}:{name}"
@@ -422,14 +422,17 @@ class _Pass:
             why, evidence = _selection(p, improvement)
             self.add("finding", "Selection and handoff", why, evidence)
 
+    def _count_gate(self, stage: str) -> None:
+        self.counted.add(stage)
+        self.usage["adapter_calls"] = len(self.row.measurements) + sum(
+            len(self.proof.measurements[s]) for s in self.counted
+        )
+
     def criterion(self, criterion: Mapping[str, Any]) -> None:
         p = self.proof
         stage = criterion["stage"]
-        self.completed.add(stage)
         if stage != "training":
-            self.usage["adapter_calls"] = len(self.row.measurements) + sum(
-                len(p.measurements[s]) for s in self.completed if s != "training"
-            )
+            self._count_gate(stage)
         idx = p.ids.index(criterion["metric"])
         metric = p.metrics[idx]
         number = p.groups[criterion["candidate_root"]]
@@ -477,12 +480,25 @@ class _Pass:
             else None,
         )
 
+    def _gate(self, stage: str, criteria: tuple[Mapping[str, Any], ...]) -> None:
+        for criterion in criteria:
+            if criterion["stage"] == stage:
+                self.criterion(criterion)
+        if calls := self.proof.incomplete.get(stage):
+            self._count_gate(stage)
+            self.add(
+                "experiment",
+                f"{_STAGES[stage]} · saved calls",
+                f"{calls['successful']} successful and {calls['failed']} failed out of "
+                f"{calls['expected']} planned adapter calls. No assessment is bound to the pass.",
+                calls,
+            )
+
     def gates(self) -> None:
         p = self.proof
         criteria = self.row.report()["criteria"]
-        for criterion in criteria:
-            if criterion["stage"] in {"historical", "forward-shadow"}:
-                self.criterion(criterion)
+        self._gate("historical", criteria)
+        self._gate("forward-shadow", criteria)
         if governance := self.child("governance"):
             review = p.review
             decision = p.rsi.governance.disposition if p.rsi else None
@@ -515,9 +531,7 @@ class _Pass:
                     application_root=p.application.application.root,
                 ),
             )
-        for criterion in criteria:
-            if criterion["stage"] == "verification":
-                self.criterion(criterion)
+        self._gate("verification", criteria)
         if activation := self.child("activation:application"):
             app = p.application
             self.add(
@@ -549,8 +563,10 @@ class _Pass:
                 "Finalization pending",
                 "A result is saved. The host has not cleared this pass.",
             )
-        repeat = record["repeated_cases"]
+        planned = record["planned_repeated_cases"]
+        repeat = p.repeated_cases
         verification = record["verification"]
+        failures = sum(r.kind == "learning.measurement-failure" for r in self.row.measurements)
         summary = dict(
             workflow="learning",
             reason=code,
@@ -560,9 +576,8 @@ class _Pass:
             result_root=p.native.root if p.native else None,
             hypotheses=len(p.candidates),
             training_measurements=len(self.row.measurements),
-            training_failures=sum(
-                r.kind == "learning.measurement-failure" for r in self.row.measurements
-            ),
+            training_failures=failures,
+            adapter_failures=failures + sum(row["failed"] for row in p.incomplete.values()),
             reasoning_calls=None if self.interrupted else self.calls,
             model_receipts=self.routes,
             provider_attempts=None if self.interrupted else self.sends,
@@ -571,6 +586,7 @@ class _Pass:
             independent_review=p.review.disposition if p.review else None,
             activation_requested=record["activation_requested"],
             verification=verification,
+            planned_repeated_cases=planned,
             repeated_cases=repeat,
             rolled_back=record["rolled_back"],
             active_changed=record["active_changed"] if not pending else None,
@@ -589,7 +605,8 @@ class _Pass:
         )
         limitation = (
             "This is a logical reconstruction. Strategy state is historical. "
-            "Adapter counts cover saved comparisons and training. Reasoning charges exclude unmetered work. "
+            "Adapter counts cover saved measurements and failures. Unsaved calls are unknown. "
+            "Reasoning charges exclude unmetered work. "
             "Host records do not authenticate an external invoice."
         )
         if self.calls > self.routes:
@@ -598,8 +615,10 @@ class _Pass:
             limitation += " Unknown usage can retain a full allowance."
         if self.interrupted:
             limitation += " A metered action lacks a confirmed result. Reconcile with the host before further work."
-        if verification and repeat:
+        if repeat:
             limitation += f" Verification repeated {_count(repeat, 'shadow case')}."
+        if planned:
+            limitation += " Repeats count successful baseline and candidate pairs in both panels."
         next_step = (
             "Check outstanding effects with the host before resuming."
             if pending
@@ -611,7 +630,7 @@ class _Pass:
         if verification:
             verified = (
                 f"{verification} · {_count(repeat, 'repeated shadow case')}"
-                if repeat
+                if planned
                 else f"{verification} · distinct panel"
                 if p.config.get("verification_mode") == "disjoint"
                 else f"{verification} · panel independence unknown"

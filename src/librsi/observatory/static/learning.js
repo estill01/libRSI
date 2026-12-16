@@ -46,7 +46,8 @@ const learningView = (() => {
       if (d.stage === "reflection") pass.reflection = e;
       if (d.stage === "investigation") pass.investigation = e;
       for (const key of ["baseline", "strategy", "candidate", "applied", "after"]) {
-        if (e.captions?.[key] && d[key + "_root"]) pass.names.set(d[key + "_root"], e.captions[key]);
+        if (e.captions?.[key] && d[key + "_root"])
+          pass.names.set(d[key + "_root"], e.captions[key]);
       }
       if (d.metric_root && (e.captions?.metric || e.sample)) {
         const s = e.sample;
@@ -223,9 +224,33 @@ const learningView = (() => {
       open(e, "Screen"),
     );
   }
+  function partialHint(d) {
+    return (
+      trace.num(d.successful) +
+      " successful · " +
+      trace.num(d.failed) +
+      " failed · " +
+      trace.num(d.expected) +
+      " planned"
+    );
+  }
+  function unassessed(pass) {
+    const calls = pass.events.filter((e) => e.evidence.stage === "incomplete-comparison");
+    if (!calls.length) return "";
+    return trace.card(
+      "Saved calls without an assessment",
+      "activity",
+      trace.rows(
+        calls.map((e) =>
+          trace.item(e, obj(stages, e.evidence.phase, "Comparison"), partialHint(e.evidence)),
+        ),
+      ) +
+        "<small>These calls are included in the total. No verdict is recorded for this comparison. The host may have done additional work without saving it.</small>",
+    );
+  }
   function checks(pass, full) {
     const { open, num, card } = trace;
-    if (!pass.checks.length) return "";
+    if (!pass.checks.length) return unassessed(pass);
     const stagesSeen = new Set(pass.checks.map((e) => e.evidence.stage));
     const list = Array.from(stagesSeen)
       .map((stage) => {
@@ -259,12 +284,14 @@ const learningView = (() => {
           .join("")}</div></section>`;
       })
       .join("");
-    return card(
-      "Paired comparisons",
-      "baseline",
-      `<p>Each arrow goes from the baseline to the candidate on the <b>same cases</b>. A positive effect favors the candidate. Open a row to check the method and paired outcomes.</p>` +
-        list,
-      open(pass.inputs, "Criteria", "target"),
+    return (
+      card(
+        "Paired comparisons",
+        "baseline",
+        `<p>Each arrow goes from the baseline to the candidate on the <b>same cases</b>. A positive effect favors the candidate. Open a row to check the method and paired outcomes.</p>` +
+          list,
+        open(pass.inputs, "Criteria", "target"),
+      ) + unassessed(pass)
     );
   }
   const accountScope = new Map([
@@ -330,30 +357,33 @@ const learningView = (() => {
         const d = e.evidence;
         const child = native && d.child?.run_root && trace.link(d.child.journal, "Child history");
         const hint =
-          d.stage === "governance"
-            ? "Reviewer · " + cap(d.independent_review || unknown)
-            : d.stage === "selection"
-              ? d.selected.length
-                ? "Handoff · " + d.selected.map((x) => p.names.get(x) || trace.short(x)).join(", ")
-                : "No handoff recorded"
-              : d.stage === "application"
-                ? p.names.get(d.applied_root) || trace.short(d.applied_root)
-                : d.stage === "investigation"
-                  ? fmt(d.supported) + " supported"
-                  : d.stage === "inputs"
-                    ? fmt(d.training) +
-                      " training · " +
-                      fmt(d.shadow) +
-                      " shadow · " +
-                      fmt(d.verification) +
-                      " verification"
-                    : d.stage === "effect"
-                      ? d.rollback_root
-                        ? "Rollback recorded"
-                        : cap(d.verification || "No verification")
-                      : d.schema === "librsi.model-use/v1"
-                        ? trace.count(d.attempts.length, "provider attempt")
-                        : e.captions?.result || "";
+          d.stage === "incomplete-comparison"
+            ? partialHint(d)
+            : d.stage === "governance"
+              ? "Reviewer · " + cap(d.independent_review || unknown)
+              : d.stage === "selection"
+                ? d.selected.length
+                  ? "Handoff · " +
+                    d.selected.map((x) => p.names.get(x) || trace.short(x)).join(", ")
+                  : "No handoff recorded"
+                : d.stage === "application"
+                  ? p.names.get(d.applied_root) || trace.short(d.applied_root)
+                  : d.stage === "investigation"
+                    ? fmt(d.supported) + " supported"
+                    : d.stage === "inputs"
+                      ? fmt(d.training) +
+                        " training · " +
+                        fmt(d.shadow) +
+                        " shadow · " +
+                        fmt(d.verification) +
+                        " verification"
+                      : d.stage === "effect"
+                        ? d.rollback_root
+                          ? "Rollback recorded"
+                          : cap(d.verification || "No verification")
+                        : d.schema === "librsi.model-use/v1"
+                          ? trace.count(d.attempts.length, "provider attempt")
+                          : e.captions?.result || "";
         return `<div class="traceNode">${trace.item(e, e.title, hint)}${child ? `<div class="traceLink">${child}</div>` : ""}</div>`;
       })
       .join("");
@@ -367,7 +397,8 @@ const learningView = (() => {
     const root = p.inputs.evidence;
     const ended = p.end?.evidence.decision;
     const owner = r.mode === "native";
-    const previous = owner && root.predecessor_input && trace.link(root.predecessor, "Previous pass");
+    const previous =
+      owner && root.predecessor_input && trace.link(root.predecessor, "Previous pass");
     const caption = p.inputs.captions?.input;
     const summary = [
       root.feedback_count != null ? trace.count(root.feedback_count, "feedback record") : "",
@@ -410,7 +441,13 @@ const learningView = (() => {
       r.mode === "native"
         ? r.usage.adapter_calls == null
           ? fact("Training records", num(final?.training_measurements), "Saved measurements")
-          : fact("Adapter calls", num(r.usage.adapter_calls), "Saved measurements")
+          : fact(
+              "Adapter calls",
+              num(r.usage.adapter_calls),
+              final?.adapter_failures
+                ? trace.count(final.adapter_failures, "failure") + " included"
+                : "Saved measurements",
+            )
         : fact(
             "Workload commits",
             num(r.usage.sqlite_commits),
@@ -446,11 +483,17 @@ const learningView = (() => {
           : "A provider charge is uncertain. Read Costs & models before retrying."
         : "",
       final?.rolled_back ? "The earlier strategy was restored after application." : "",
-      final?.verification && final.repeated_cases
-        ? "Verification repeated " +
-          trace.count(final.repeated_cases, "shadow case") +
-          ". This is one panel of evidence."
-        : "",
+      final?.planned_repeated_cases > final?.repeated_cases
+        ? "Of " +
+          trace.count(final.planned_repeated_cases, "planned shadow case") +
+          ", " +
+          num(final.repeated_cases) +
+          " had a successful baseline and candidate in both panels."
+        : final?.verification && final.repeated_cases
+          ? "Verification repeated " +
+            trace.count(final.repeated_cases, "shadow case") +
+            ". This is one panel of evidence."
+          : "",
       r.mode === "native" ? "The record cannot establish what is running now." : "",
     ]
       .filter(Boolean)
@@ -504,7 +547,7 @@ const learningView = (() => {
     const measure = passes
       .map(
         (p) => `<section class="stack loose">${intro(p, r)}
-      <div class="traceSplit">${checks(p, true) || "<p>No paired checks at this step.</p>"}${scores(p) || "<p>No training scores at this step.</p>"}</div>
+      <div class="traceSplit"><div class="stack loose">${checks(p, true) || "<p>No paired checks at this step.</p>"}</div>${scores(p) || "<p>No training scores at this step.</p>"}</div>
     </section>`,
       )
       .join("");
@@ -513,7 +556,7 @@ const learningView = (() => {
       caution,
       measure,
       overview,
-      cost: accounts(passes),
+      cost: accounts(passes) + passes.map(unassessed).join(""),
     };
   }
   return { read, details };

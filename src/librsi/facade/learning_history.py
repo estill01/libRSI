@@ -102,7 +102,12 @@ class LearningAttempt:
         ]
 
     def report(self) -> FrozenMap:
-        """Read-only operator evidence. Never include this projection in proposals."""
+        """Read-only operator evidence. Never include this projection in proposals.
+
+        ``planned_repeated_cases`` and its legacy alias ``repeated_cases`` count
+        overlap of the requested panels. They cannot establish execution.
+        See native pass evidence for saved comparisons and interrupted calls.
+        """
         accounts = []
         index = 0
         for operation in self.operations:
@@ -139,6 +144,7 @@ class LearningAttempt:
             stages.extend(_criteria("verification", verification.assessment))
         configuration = self.inputs.value["configuration"]
         shadow = {row["root"] for row in self.inputs.value["shadow"]}
+        planned = sum(row["root"] in shadow for row in self.inputs.value["verification"])
         return FrozenMap(
             {
                 "pass_id": self.pass_id,
@@ -146,9 +152,8 @@ class LearningAttempt:
                 "criteria": stages,
                 "review": review,
                 "verification_mode": configuration.get("verification_mode", "legacy"),
-                "repeated_cases": sum(
-                    row["root"] in shadow for row in self.inputs.value["verification"]
-                ),
+                "planned_repeated_cases": planned,
+                "repeated_cases": planned,
                 "verification": None if verification is None else verification.disposition,
                 "reason": verification.reason if verification else review or self.disposition,
                 "activation_requested": configuration["activate"],

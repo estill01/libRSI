@@ -213,7 +213,7 @@ class PassReader:
             return row
         require(row.proposal is not None, "Missing originating proposal")
 
-        def completed(suffix: str, result: SemanticRecord) -> None:
+        def completed(suffix: str, result: SemanticRecord, settled: RunState | None = None) -> None:
             state = self.runs[f"{key}:{suffix}"]
             if isinstance(result, InvestigationResult):
                 # A failed runtime binds the action and failure, not a completed
@@ -225,18 +225,26 @@ class PassReader:
                     "Investigation settlement differs from replay",
                 )
                 return
+            if settled is not None:
+                # A failed governance or application run has no run-completed
+                # outcome. Its terminal frontier must equal the state already
+                # replayed by the native result decoder, including the failure.
+                if state.status == "failed":
+                    require(state == settled, "Failed action differs from replay")
+                    return
+                _same_actions(state, settled)
             require(
                 state.outcome is not None and result.ref in state.outcome.lineage,
                 "Terminal result differs from replay",
             )
 
         if isinstance(native, RSIResult):
-            completed("governance", native.request)
-            _same_actions(self.runs[f"{key}:governance"], native.governance.settled_state)
+            completed("governance", native.request, native.governance.settled_state)
             if native.application is not None:
-                completed("activation:application", native.application.request)
-                _same_actions(
-                    self.runs[f"{key}:activation:application"], native.application.settled_state
+                completed(
+                    "activation:application",
+                    native.application.request,
+                    native.application.settled_state,
                 )
         improvement = native.request.improvement if isinstance(native, RSIResult) else native
         if isinstance(improvement, ImprovementResult):

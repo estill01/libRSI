@@ -37,6 +37,41 @@ For an isolated example, run `python examples/adaptive_strategy.py --data-dir /t
 
 To reconcile with the owner, use `attempt = engine.history(limit=1)[0]` on the serialized host, or request a larger limit to locate the exact input root. Compare the native result root to `attempt.result.native.root` when present, then compare `attempt.report()["criteria"]` to the stages. The report follows the selected candidates through improvement. The reader also includes the earlier comparative screen. Neither requires a new proposal or measurement. Do not forward the operator report to a proposer.
 
+## Count unfinished measurements
+
+An adapter can time out before a pass has an assessment. The reader checks
+the request, snapshot, case, adapter and saved order. An
+`incomplete-comparison` event gives the phase, planned calls and observed
+successes and failures. A full batch can also lack a parent assessment
+while a pass is pending. Read the gate and any rollback separately.
+
+The operator API `LearningAttempt.report()` gives the requested overlap as
+`planned_repeated_cases`. Its legacy `repeated_cases` key retains that
+original meaning. The **Observatory decision** carries both
+`planned_repeated_cases` and `repeated_cases`. The latter counts cases with
+successful baseline and candidate measurements in both shadow and
+verification, using the same candidate. Earlier exports without the
+explicit plan field can only establish the requested overlap. Even a
+complete repeat gives no new independent panel.
+
+On the change based on `1c87ae9`, the [interrupted verification fixtures](../../../tests/test_observe_incomplete.py)
+saved six training, four historical and four shadow calls. Stopping on
+verification call two left 16 saved calls, one failure and zero of two
+planned shadow repeats. Stopping on call four left 18 saved calls, one
+failure and one complete repeated pair. Reopening restored the original
+strategy without additional adapter work in both stores. A first-call failure
+during historical checks left seven calls and no approval. A reader cannot
+infer the number of unsaved attempts.
+
+Six targeted cases covered interrupted or failed gates and invalid
+bindings. Ten checks, including two of the interruption cases, exercised
+the public history and reports, ordinary and concurrent recovery,
+completed, rejected, rolled back and evaluation-only passes. To repeat
+the operator checks use [browser.py](browser.py) with
+`--only interrupted` or `--only learning`. The interrupted run checks
+the visible prefix at 14 calls, three panels, and both downloads at 1360
+and 360 pixels. The completed path still shows 18 calls at 16 logical stages.
+
 ## Read a ranking
 
 At the selection step, `rankings` covers only proposals that reached the [comparative screen](../../../src/librsi/comparison/policy.py). Match `ordinal` to the training rows. Ineligible candidates have no rank. Among those that passed the risk and guardrail checks, rank one means no peer matched or beat every favorable objective lower bound while beating at least one. Remove that group and repeat to get the next rank.
@@ -88,6 +123,6 @@ Only matching roots already present on a visible step receive captions. Use the 
 
 A learning profile uses the owner's `profile.json`, the original artifact directory and `runtime.sqlite`. It must still be at the location named by its immutable local references. Both supported local schemas use the same history contract. There is no new database, background migration or writer. The catalog exposes opaque IDs only. Step count is unknown until a successful read. Each child still has its own native view where it fits within discovery limits.
 
-The [reader](../../../src/librsi/observatory/_learning_reader.py) replays the exact bounded child histories and compares canonical action bytes, including metadata. The [comparison checks](../../../src/librsi/observatory/_learning_proof.py) reconcile criterion batches with stage-specific measurements. An interrupted final write remains pending while the pass binding is pending. A missing or altered input, ambiguous binding or concurrent modification prevents publication. The chronological order of callbacks is not recoverable. This is a logical explanation with aggregate costs. `adapter_calls` counts training and bound comparison observations, including reused panels. The total excludes ordinary task collection, missing receipts and other unmetered work. Never add these amounts to nested runtime histories.
+The [reader](../../../src/librsi/observatory/_learning_reader.py) replays the exact bounded child histories and compares canonical action bytes, including metadata. The [comparison checks](../../../src/librsi/observatory/_learning_proof.py) reconcile criterion batches with stage-specific measurements. An interrupted final write remains pending while the pass binding is pending. A missing or altered input, ambiguous binding or concurrent modification prevents publication. The chronological order of callbacks is not recoverable. This is a logical explanation with aggregate costs. `adapter_calls` counts saved training and gate measurements, including failures and reused panels. The total excludes ordinary task collection, missing receipts and other unmetered work. Never add these amounts to nested runtime histories.
 
 The reader accepts up to a 4 MiB profile, 1,024 checked artifact reads, a 64 MiB combined expanded artifact and runtime history budget per pass, and the [ordinary workspace limits](../../observatory-native.md). Up to four aggregate pass displays are cached per watcher. Each reuse rechecks the saved generation of the database, bindings and touched artifacts. Concurrent writers may require a refresh. Use a trusted local directory. Content checks and hashes detect inconsistency, they do not authenticate a writer. A large host or custom store can publish its own authorized aggregates into the same operator history.

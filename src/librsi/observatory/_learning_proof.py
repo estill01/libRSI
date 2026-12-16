@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
+from ..application import VERIFY_APPLICATION_ACTION_KIND, verification_input_from_action
 from ..comparison import CandidateAssessment, SelectionDecision
 from ..facade.learning_history import LearningAttempt, _metrics
 from ..facade.learning_inputs import _records
@@ -12,9 +13,20 @@ from ..facade.learning_records import TaskMeasurement
 from ..improvement import ImprovementResult
 from ..investigation import InvestigationResult
 from ..records import Observation, TargetSnapshot
-from ..rsi import RSIResult
+from ..rsi import (
+    FORWARD_SHADOW_ACTION_KIND,
+    HISTORICAL_EVALUATION_ACTION_KIND,
+    RSIResult,
+    evaluation_command_from_action,
+)
 from ._learning_reader import PassReader
 from .contracts import Document, require
+
+_GATES = {
+    "historical": HISTORICAL_EVALUATION_ACTION_KIND,
+    "forward-shadow": FORWARD_SHADOW_ACTION_KIND,
+    "verification": VERIFY_APPLICATION_ACTION_KIND,
+}
 
 
 class Proof:
@@ -64,6 +76,8 @@ class Proof:
         if self.investigation is not None:
             self._branches(self.investigation)
         self.measurements: dict[str, set[str]] = {}
+        self.incomplete: dict[str, Document] = {}
+        self._pairs: dict[str, set[tuple[str, str]]] = {name: set() for name in _GATES}
         self.screen = reader.cached(key, "screening")
         if self.screen is not None:
             if (
@@ -89,6 +103,8 @@ class Proof:
         verification = self.application.verification if self.application else None
         if verification and verification.assessment:
             self._batch("verification", verification.assessment)
+        self._remaining()
+        self.repeated_cases = len(self._pairs["forward-shadow"] & self._pairs["verification"])
 
     def _branches(self, investigation: InvestigationResult) -> None:
         proposal = self.attempt.proposal
@@ -130,6 +146,19 @@ class Proof:
     def values(self, row: Observation) -> dict[str, float]:
         return dict(TaskMeasurement(row.value["output"], row.value["value"]).scores(self.ids))
 
+    def _receipt(self, key: str, snapshot: TargetSnapshot, case: Observation) -> Observation:
+        row = self.reader.cached(self.attempt.pass_id, key)
+        if not isinstance(row, Observation):
+            raise ValueError("Missing learning measurement")
+        require(
+            row.kind in {"learning.measurement", "learning.measurement-failure"}
+            and row.target_snapshot == snapshot
+            and row.source_refs == (self.attempt.inputs.ref, snapshot.ref, case.ref)
+            and row.value["adapter_id"] == self.config["adapter_id"],
+            "Learning measurement does not match its inputs",
+        )
+        return row
+
     def _batch(self, stage: str, assessment: CandidateAssessment) -> None:
         batch = assessment.batch
         candidate = batch.candidate.snapshot
@@ -141,26 +170,110 @@ class Proof:
             and len(batch.results) == len(rows) * 2,
             "Unexpected comparison cohort",
         )
-        inputs = self.attempt.inputs
         for trial in batch.results:
             snapshot = self.baseline if trial.trial.role == "baseline" else candidate
             case = rows[trial.trial.index]
             key = f"measure:{stage}:{snapshot.root}:{case.root}"
-            record = self.reader.cached(self.attempt.pass_id, key)
-            if not isinstance(record, Observation) or record.kind != "learning.measurement":
-                raise ValueError("Missing learning measurement")
+            record = self._receipt(key, snapshot, case)
+            require(record.kind == "learning.measurement", "Failed measurement in comparison")
             scores = self.values(record)
             require(
-                record.target_snapshot == snapshot
-                and record.source_refs == (inputs.ref, snapshot.ref, case.ref)
-                and record.value["adapter_id"] == self.config["adapter_id"]
-                and len(trial.observations) == 1
+                len(trial.observations) == 1
                 and trial.observations[0].source_refs == (trial.trial.ref, record.ref)
                 and trial.observations[0].value == record.value["value"]
                 and {m.metric: m.value for m in trial.measurements} == scores,
                 "Comparison differs from measured results",
             )
             self.measurements.setdefault(stage, set()).add(key)
+        if stage != "training":
+            require(len(self.measurements[stage]) == 2 * len(rows), "Unpaired measurements")
+            self._pairs[stage].update((candidate.root, case.root) for case in rows)
+
+    def _gate_candidate(self, stage: str) -> TargetSnapshot:
+        """Recover the actual pending or completed action when no assessment was saved."""
+        suffix = "activation:application" if stage == "verification" else "governance"
+        state = self.reader.runs[f"{self.attempt.pass_id}:{suffix}"]
+        (action,) = (a for a in state.actions if a.kind == _GATES[stage])
+        if stage == "verification":
+            receipt = verification_input_from_action(action)
+            request, baseline = receipt.request, receipt.prior_snapshot
+            candidate = receipt.produced_snapshot
+        else:
+            command = evaluation_command_from_action(action)
+            request, baseline = command.request, command.baseline
+            candidate = command.candidate.snapshot
+        require(
+            request == state.run.intent
+            and baseline == self.baseline
+            and candidate.root in self.groups,
+            "Different learning gate",
+        )
+        return candidate
+
+    def _remaining(self) -> None:
+        """Account for each durable slot once, including a failed or interrupted gate."""
+        records = self.reader.state["passes"][self.attempt.pass_id]["records"]
+        remaining = {key for key in records if key.startswith("measure:")}
+        # attempt() already validated training calls, including proposals that
+        # never reached screening. Completed gates were checked against trials.
+        remaining.difference_update(
+            f"measure:training:{root}:{case.root}" for root, case in self.training
+        )
+        for stage in _GATES:
+            if stage not in self.measurements:
+                keys = {k for k in remaining if k.startswith(f"measure:{stage}:")}
+                if keys:
+                    self._partial(stage, keys)
+            remaining.difference_update(self.measurements.get(stage, ()))
+        require(not remaining, "Unbound measurement in learning pass")
+        verification = self.application.verification if self.application else None
+        if (
+            verification
+            and verification.operational_failure
+            and self.attempt.inputs.value.get("learning_version") == 3
+        ):
+            require(
+                self.incomplete.get("verification", {}).get("failed") == 1,
+                "Missing failed verification measurement",
+            )
+
+    def _partial(self, stage: str, keys: set[str]) -> None:
+        candidate = self._gate_candidate(stage)
+        rows = self.cases[stage]
+        # LearningHost.compare measures the complete baseline first. A failure
+        # stops the comparison. Never turn a successful prefix into a verdict.
+        saved: set[str] = set()
+        failure = None
+        for snapshot in (self.baseline, candidate):
+            for case in rows:
+                if len(saved) == len(keys):
+                    break
+                key = f"measure:{stage}:{snapshot.root}:{case.root}"
+                require(key in keys and failure is None, "Invalid comparison prefix")
+                row = self._receipt(key, snapshot, case)
+                saved.add(key)
+                if row.kind == "learning.measurement-failure":
+                    failure = row.value["message"]
+                    require(isinstance(failure, str) and bool(failure), "Missing failure reason")
+                else:
+                    self.values(row)
+                    if snapshot == candidate:
+                        self._pairs[stage].add((candidate.root, case.root))
+        verification = self.application.verification if self.application else None
+        if stage == "verification" and verification and failure is not None:
+            require(
+                verification.reason == failure.strip(),
+                "Different verification failure",
+            )
+        self.measurements[stage] = saved
+        failed = int(failure is not None)
+        self.incomplete[stage] = dict(
+            stage="incomplete-comparison",
+            phase=stage,
+            successful=len(saved) - failed,
+            failed=failed,
+            expected=len(rows) * 2,
+        )
 
     def training_scores(self, snapshot: TargetSnapshot) -> Iterable[Document]:
         """Do not silently drop failed cases from a claim about generalization."""

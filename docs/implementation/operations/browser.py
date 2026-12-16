@@ -2120,6 +2120,53 @@ def rounds(page: Page, binary: Path, home: Path, folder: Path) -> None:
     assert snapshot(location) == before
 
 
+def interrupted(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    path = profiles(home, "interrupted")
+    before = snapshot(path)
+    with serve(binary, home, "--read-only", "--watch", str(path)) as url:
+        view = journal(page, url, "learning")
+        assert view["usage"] == {"adapter_calls": 16}
+        (gate,) = [
+            e for e in view["events"] if e["evidence"].get("stage") == "incomplete-comparison"
+        ]
+        route = "run/" + view["id"]
+        for width in (1360, 360):
+            resize(page, width)
+            visit(page, url, route)
+            hero = page.locator(".traceHero")
+            notice = page.locator("#traceDetail")
+            expect(hero).to_contain_text("2 planned shadow cases, 0")
+            expect(hero).not_to_contain_text("Verification repeated 2")
+            expect(hero).to_contain_text("1 failure included")
+            expect(hero).to_contain_text("earlier strategy was restored")
+            for section in ("Decision path", "Measurements", "Costs & models"):
+                click(page, section)
+                expect(notice).to_contain_text("Saved calls without an assessment")
+                button = (
+                    notice.locator("button")
+                    .filter(has_text="1 successful · 1 failed · 4 planned")
+                    .last
+                )
+                button.click()
+                expect(page.locator("dialog")).to_contain_text("No assessment is bound")
+                page.keyboard.press("Escape")
+            shot(page, folder, f"incomplete-verification-{width}")
+            doc, text = exports(page)
+            assert doc == view and "private-" not in text and "private-" not in json.dumps(doc)
+            assert "Planned panel overlap  2 cases. Matched in both panels  0." in text
+            assert "phase verification · successful 1 · failed 1 · expected 4" in text
+            assert "adapter failures 1" in text and "repeated cases 2" not in text
+            through = gate["seq"] - 1
+            visit(page, url, route + "?at=" + str(through))
+            early, prefix = exports(page, "Export through step " + str(through))
+            assert early["usage"] == {"adapter_calls": 14} and "adapter failures" not in prefix
+            expect(hero).not_to_contain_text("1 failure included")
+            assert "No pass assessment" not in prefix and "incomplete-comparison" not in json.dumps(
+                early
+            )
+    assert before == snapshot(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2133,6 +2180,7 @@ def main() -> None:
             "retrieval",
             "workers",
             "learning",
+            "interrupted",
             "reasoning",
             "accounts",
             "controllers",
@@ -2165,6 +2213,7 @@ def main() -> None:
                 retrieval,
                 workers,
                 learning,
+                interrupted,
                 reasoning,
                 accounts,
                 controllers,

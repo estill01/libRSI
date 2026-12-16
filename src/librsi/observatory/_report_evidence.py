@@ -42,7 +42,12 @@ def _meters(data: Document | None) -> str:
 
 def _learning(lines: list[str], data: Document) -> None:
     _row(lines, "Pass", data, "sequence reason pending historical_only")
-    _row(lines, "Evidence", data, "hypotheses training_measurements training_failures")
+    _row(
+        lines,
+        "Evidence",
+        data,
+        "hypotheses training_measurements training_failures adapter_failures",
+    )
     _row(
         lines,
         "Reasoning",
@@ -54,11 +59,21 @@ def _learning(lines: list[str], data: Document) -> None:
         "Review",
         data,
         "independent_review activation_requested verification"
-        + (" repeated_cases" if data.get("verification") else ""),
+        + (
+            " repeated_cases"
+            if data.get("verification") and "planned_repeated_cases" in data
+            else ""
+        ),
     )
-    if not data.get("verification") and data.get("repeated_cases"):
+    if planned := data.get("planned_repeated_cases"):
         lines.append(
-            f"Planned panel overlap  {_value(data['repeated_cases'])} cases. No verification result."
+            f"Planned panel overlap  {_value(planned)} cases. "
+            f"Matched in both panels  {_value(data['repeated_cases'])}. "
+            "Each match needs successful baseline and candidate calls."
+        )
+    elif "planned_repeated_cases" not in data and data.get("repeated_cases"):
+        lines.append(
+            f"Planned panel overlap  {_value(data['repeated_cases'])} cases. Successful matches unknown."
         )
     _row(lines, "Strategy at this checkpoint", data, "rolled_back active_changed")
     _roots(lines, data, "input_root result_root baseline_root after_root")
@@ -115,6 +130,11 @@ def _learn_stage(lines: list[str], row: Document) -> None:
         )
         _row(lines, "Paired outcomes", row, "wins ties losses")
         _roots(lines, row, "candidate_root metric_root")
+    elif stage == "incomplete-comparison":
+        _row(
+            lines, "Saved adapter calls without assessment", row, "phase successful failed expected"
+        )
+        lines.append("No pass assessment at this step. A saved call does not establish a result.")
     elif stage == "training-scores":
         _roots(lines, row, "strategy_root metric_root")
     elif stage == "governance":
