@@ -1,0 +1,23 @@
+{
+  "ambiguous": 4,
+  "eligible_links": 397,
+  "guides": 114,
+  "original_sha256": "b8d17badc4e4be3516005640ccf0dd80140051f4d97e00cf4328f2cd3ad301d3",
+  "panels": [
+    {
+      "destinations": 89,
+      "name": "One or two terms",
+      "queries": 193,
+      "sha256": "1cb87e97a1bb61cce641385ddcda67d4e03957daff8ecd2c11c286c8a7425fed"
+    },
+    {
+      "destinations": 77,
+      "name": "Three or more terms",
+      "queries": 157,
+      "sha256": "2ff8509429c5c468fd1497d5861d62c8ed5c6040b0b0ab41dd278d38a8b552cb"
+    }
+  ],
+  "searchable_sha256": "bc1f0a8b0b4e45063de18706a3f13cdbc9bffe1575c1d021c32872597fb6158f",
+  "source": "7638323805c6745c4d285b11ef3a14f3474fcf68",
+  "unique_queries": 354
+}

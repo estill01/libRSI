@@ -1230,6 +1230,23 @@
       ]
     },
     {
+      "id": "F7",
+      "title": "Independently recompute all five positions for a supplied search corpus",
+      "needs": [
+        "F2"
+      ],
+      "capabilities": [
+        "K05",
+        "K49",
+        "K57"
+      ],
+      "acceptance": "Use data-only commitments and a scalar reference for the four frozen expressions. Require the exact original archive for a SciFact rerank and report when unavailable.",
+      "verify": "Cross-check an independent fixture with held-out synthetic labels and the existing application implementation. Reject altered lower ranks, credits, order and content. Do not credit an unavailable original corpus.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "G1",
       "title": "Connect an ordinary application",
       "needs": [
@@ -1393,6 +1410,32 @@
         "docs/implementation/operations/agent_consumer.py",
         "tests/test_intake_capabilities.py"
       ]
+    },
+    {
+      "id": "G8",
+      "title": "Test a model-generated rule on a different application",
+      "needs": [
+        "J2",
+        "C12",
+        "F7"
+      ],
+      "capabilities": [
+        "K05",
+        "K28",
+        "K30",
+        "K43",
+        "K44",
+        "K49"
+      ],
+      "acceptance": "Measure both frozen challengers against two direct controls on real guide links. Use a predeclared transfer rule, matched finite panels, a separate rank check and a normal application investigation.",
+      "verify": "Rebuild every input and rank, reconcile costs with control reuse, check outcomes and earlier exports offline. Preserve both panels, source limits and negative results. This one host cannot close the field gate.",
+      "evidence": [
+        "docs/implementation/operations/retrieval/guide-plan.md",
+        "docs/implementation/operations/retrieval/guide-inputs.json",
+        "docs/implementation/operations/retrieval/guide_inputs.py"
+      ],
+      "state": "planned",
+      "effect": "unmeasured"
     },
     {
       "id": "H1",
