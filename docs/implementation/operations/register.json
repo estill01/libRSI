@@ -2659,9 +2659,14 @@
       ],
       "acceptance": "Use explicit positive and negative feedback from eligible development families, including unshown leads. Preserve unknown outcomes, protect a broad fallback and keep learning local and optional.",
       "verify": "Exercise duplicate family rejection, missing outcomes, revoked learning permission, disjoint evaluation, unseen categories, deterministic tie breaking and a changed winner.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A local one-split notification rule uses authorized explicit labels, including missed leads. Unseen combinations abstain, every permitted lead stays visible and training rights are rechecked.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_attention.py::test_an_unshown_positive_and_an_exposed_negative_change_the_order_but_hide_nothing",
+        "tests/test_intelligence_demand_attention.py::test_a_relisted_item_sibling_or_missing_family_cannot_enter_an_evaluation",
+        "tests/test_intelligence_demand_attention.py::test_changed_permission_cancels_advice_without_losing_independently_visible_inventory"
+      ]
     },
     {
       "id": "M7",

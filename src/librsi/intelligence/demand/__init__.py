@@ -1,5 +1,6 @@
 """Optional local opportunity discovery and comparison."""
 
+from ._attention import Attention, Feedback, Preview, fit_attention, preview
 from ._evidence import Assessment, Evidence, Request, assess, prepare, receive
 from ._followup import Outcome, Window, followup
 from ._leads import Check, Interest, Lead, Match, Permit, Scan, disclose, scan
@@ -9,14 +10,17 @@ from ._needs import Demand, Target, derive
 __all__ = [
     "Alternative",
     "Assessment",
+    "Attention",
     "Check",
     "Demand",
     "Evidence",
+    "Feedback",
     "Interest",
     "Lead",
     "Match",
     "Outcome",
     "Permit",
+    "Preview",
     "Request",
     "Scan",
     "Target",
@@ -26,8 +30,10 @@ __all__ = [
     "compare",
     "derive",
     "disclose",
+    "fit_attention",
     "followup",
     "prepare",
+    "preview",
     "receive",
     "scan",
 ]

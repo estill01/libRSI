@@ -64,7 +64,9 @@ without installing the service locally. Compare complete appraisals,
 including commissioning and stopping, before proposing a brief.
 [Catch up on changes](../../discovery-issuer.md#catch-up-after-an-empty-result)
 and [check later outcomes](../../intelligence-demand.md#reconcile-absolute-measurements)
-against the recorded decision and intervention. Follow the
+against the recorded decision and intervention. Optionally [test a
+notification rule](../../intelligence-demand.md#learn-which-leads-merit-attention)
+from explicit positive and negative development labels. Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from

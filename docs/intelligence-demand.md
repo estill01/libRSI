@@ -246,3 +246,41 @@ finding still matters if the primary target was met. `withdrawn` and
 `unknown` have zero available samples and no reading. Reconcile actual
 charges and causal controls separately. Use fresh development evidence
 and separate permission for any subsequent learning.
+
+## Learn which leads merit attention
+
+Keep a broad, chronological inventory as the fallback. Review a sample of
+unshown leads independently. Record `Feedback` with the original demand,
+released lead, family, evidence commitment, `role="development"`, actual
+exposure (`shown`) and explicit assessment (`wanted`). A click or the
+absence of a purchase does not establish value. If an outcome informs a
+label, retain the control, horizon, costs and reasons under its evidence
+commitment. Until reviewed, set `wanted=None`. Reconcile corrections and
+withdrawals with the evidence owner before using any history.
+
+Use `fit_attention(target, history, value=..., cost=..., permit=...)`
+with the value of one useful alert and cost per alert in common units.
+Each independent development family has one vote. Each row requires a
+current `learn` grant on its exact feedback root in its original demand.
+The [router](../src/librsi/discovery/routing.py) learns one split or a
+constant from topic agreement, declared capability coverage and intent.
+Outcome fields, exposure and item identities are unavailable as predictors.
+Unknown labels affect coverage counts only.
+
+Run `preview(need, leads, proposal, families=..., permit=..., now=...)`
+on the full fresh catalog, mapping each lead root to its independent
+family. Use the same target and a `use-policy` grant on the rule root in
+the new demand. Keep the host-supplied family map stable across aliases,
+translations and revisions. Unseen combinations abstain. `inventory` is
+the entire permitted scan. `ranked` keeps arrival order within proposed
+alerts, abstentions and deferred items. No lead disappears. Revoke any
+training grant to stop the proposal and continue with `scan` under the
+separate inspection rules. The host checks authority in one consistent
+snapshot, invalidates dependent caches and removes private records on
+withdrawal as required. No learning, notification, disclosure or adoption
+runs in the background.
+
+See [focused examples](../tests/test_intelligence_demand_attention.py).
+For learning the value of **acting** on an opportunity, retain separate
+[decision episodes](intelligence-selection.md) and eligible outcomes.
+An alert preference cannot justify an acquisition or a deployment.
