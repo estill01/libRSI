@@ -1,0 +1,33 @@
+{
+  "schema": "librsi.metered.strategies/v1",
+  "seed": "metered-choices-1",
+  "hints": [570, 630, 690],
+  "cutoffs": [520, 560, 600, 640, 680, 720],
+  "development": 4,
+  "families": 8,
+  "biases": [-23, -12, -5, 0, 5, 9, 14, 21],
+  "later_shift": [0, 30, 70, -25, 0, 35, 65, -10],
+  "volume_rate": [2, 7],
+  "high_setup": [3],
+  "no_disclosure": [4],
+  "uses": 128,
+  "floor": 950,
+  "verification_batches": 3,
+  "outcome_batches": 5,
+  "verification_cost": 3000,
+  "ordinary_setup": 5000,
+  "costly_setup": 190000,
+  "overhead": 100,
+  "breach_loss": 40000,
+  "delay_price": 200,
+  "cash_limit": 300000,
+  "routes": {
+    "local": {"kind": "local", "fee": 1200, "seconds": 1},
+    "model": {"kind": "model", "fee": 9000, "seconds": 3},
+    "compute": {"kind": "computation", "fee": 800, "seconds": 1},
+    "retrieve": {"kind": "knowledge", "fee": 4500, "seconds": 2},
+    "delegate": {"kind": "research", "fee": 8500, "seconds": 5}
+  },
+  "bootstrap": {"seed": 733, "draws": 4000},
+  "fallback_model": [560, 640, 680]
+}
