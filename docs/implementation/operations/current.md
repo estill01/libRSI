@@ -37,6 +37,9 @@ An optional representation can add a separate conditional check.
 support and current rights, trace a correction to downstream decisions and
 reopen earlier reviews without consulting the issuers. An original and a
 locally measured derivative need separate approval for each destination.
+[Inspect the pack timeline](../../observatory-composition.md) to match the
+source checks, case groups, measurement basis and later eligibility to an
+ordinary application comparison. Verify it against retained owner evidence.
 [Reproduce the metered inference controls](intelligence/metered/README.md)
 to see a synthetic publication, an adverse forecast and a recipient trial
 whose favorable fee change cannot override its quality floor.

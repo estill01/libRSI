@@ -6,6 +6,8 @@ from typing import Any
 
 from .comparisons import SCHEMA as PAIRED
 from .comparisons import SOURCE as MEASUREMENT
+from .composition import SCHEMA as COMPOSITION
+from .composition import SOURCE as COMPOSITION_SOURCE
 from .contracts import Document
 from .intelligence import SCHEMA as INTELLIGENCE
 from .intelligence import SOURCE as INTELLIGENCE_SOURCE
@@ -956,6 +958,34 @@ def _reuse(lines: list[str], row: Document) -> None:
     lines.append("Recompute with verify_reuse and the retained inputs, plan and public labels.")
 
 
+def _composition(lines: list[str], row: Document) -> None:
+    _row(lines, "Knowledge pack", row, "panel action state sources blocked")
+    _row(lines, "Measured evidence", row, "groups support minimum overlaps contradictions")
+    _row(lines, "Open questions", row, "missing omissions")
+    if isinstance(reasons := row.get("reasons"), list) and reasons:
+        lines.append("Limits  " + ", ".join(_value(v).replace("_", " ") for v in reasons))
+    _roots(lines, row, "pack_root root target previous comparison_root")
+    if isinstance(members := row.get("members"), list):
+        for index, member in enumerate(members, 1):
+            if not isinstance(member, dict):
+                continue
+            _row(lines, f"Member {index}", member, "kind access check measured basis group")
+            if isinstance(parents := member.get("parents"), list) and parents:
+                lines.append("Depends on members  " + ", ".join(_value(v) for v in parents))
+            if member.get("outside"):
+                _row(lines, "Parents outside pack", member, "outside")
+            _roots(lines, member, "root")
+    lines.append(
+        "Group 0 has no measurements. Shared evidence or ancestry links measurements in the same group. Support counts distinct positive groups for the best-supported equivalent claim. Distinct groups alone cannot establish independent replication."
+    )
+    lines.append(
+        "Scope applies only to the named use and output. Readiness for a test does not authorize one."
+    )
+    lines.append(
+        "Verify this projection with verify_composition and the earlier review. Check current permissions and local measurements separately."
+    )
+
+
 def _consultation(lines: list[str], c: Document) -> None:
     _row(lines, "Consultation", c, "stage status dispatched used elapsed covered")
     for key in ("maximum", "actual"):
@@ -1040,6 +1070,12 @@ def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
         and item["kind"] == "experiment"
     ):
         _paired(lines, row)
+    elif (
+        item.get("source") == COMPOSITION_SOURCE
+        and row.get("schema") == COMPOSITION
+        and item["kind"] == "decision"
+    ):
+        _composition(lines, row)
     elif (
         item.get("source") == INTELLIGENCE_SOURCE
         and row.get("schema") == INTELLIGENCE

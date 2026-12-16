@@ -172,8 +172,11 @@ const panelView = (() => {
       "comparisonPanel",
     );
   }
+  function specialized(e) {
+    return [economicsView, intelligenceView, compositionView].find((view) => view.known(e));
+  }
   function details(event) {
-    if (!known(event)) return economicsView.details(event) || intelligenceView.details(event);
+    if (!known(event)) return specialized(event)?.details(event) || "";
     const d = event.evidence;
     const line = (lo, hi) =>
       [lo, hi].map((v) => (v == null ? "Unavailable" : exact(v))).join(" to ");
@@ -228,27 +231,27 @@ const panelView = (() => {
   }
 
   function read(r) {
-    const events = r.events.filter(
-      (e) => known(e) || economicsView.known(e) || intelligenceView.known(e),
-    );
+    const events = r.events.filter((e) => known(e) || specialized(e));
     if (!events.length) return null;
     const latest = events.at(-1);
     const d = latest.evidence;
-    const pilot = economicsView.known(latest);
-    const intel = intelligenceView.known(latest);
-    const special = pilot ? economicsView : intel ? intelligenceView : null;
+    const special = specialized(latest);
+    const note =
+      special === economicsView
+        ? "Pilot support applies only to the observed horizon"
+        : special === intelligenceView
+          ? "An external answer alone cannot authorize a change"
+          : special === compositionView
+            ? "Each review applies only to one requested use"
+            : preference(d);
     const pilots = events.filter(economicsView.known);
     const choices = events.filter(intelligenceView.known);
     const primary = !special && d.criteria.find((c) => c.primary);
     const failed = !special && d.criteria.filter((c) => c.hard_failed);
-    const render = (e) =>
-      intelligenceView.known(e)
-        ? intelligenceView.panel(e, events)
-        : economicsView.known(e)
-          ? economicsView.panel(e)
-          : panel(e);
+    const render = (e) => specialized(e)?.panel(e, events) ?? panel(e);
     const row = (e) => {
       const item = e.evidence;
+      if (compositionView.known(e)) return compositionView.row(e);
       if (intelligenceView.known(e)) return intelligenceView.row(e);
       if (economicsView.known(e))
         return trace.item(
@@ -270,7 +273,11 @@ const panelView = (() => {
     return {
       facts: special
         ? special.facts(d)
-        : trace.fact("Comparisons", trace.num(events.length - choices.length), "In this history") +
+        : trace.fact(
+            "Comparisons",
+            trace.num(events.filter(known).length + pilots.length),
+            "In this history",
+          ) +
           trace.fact("Latest check", cap(d.status), cap(d.stage)) +
           trace.fact(
             "Primary gain",
@@ -290,7 +297,7 @@ const panelView = (() => {
         "Evidence in order",
         "layers",
         trace.table("panel steps", events, row, trace.rows, latest) +
-          `<small>${pilot ? "Pilot support applies only to the observed horizon" : intel ? "An external answer alone cannot authorize a change" : esc(preference(d))}. The host supplies the cases and decides how to act.</small>`,
+          `<small>${esc(note)}. The host supplies the cases and decides how to act.</small>`,
       ),
       get measure() {
         return (

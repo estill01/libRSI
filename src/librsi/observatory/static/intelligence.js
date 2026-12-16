@@ -204,20 +204,23 @@ const intelligenceView = (() => {
       ${!c.actual ? '<p class="warning">The charge is unknown. Reconcile it before retrying.</p>' : c.covered === false ? '<p class="warning">The recorded debit falls short of the receipt. Reconcile the host account.</p>' : !c.used && c.actual.cost_usd > 0 ? "<small>The source reported a charge even though its answer was withheld.</small>" : ""}
       </section>`;
   }
+  const representations = {
+    portable: "Standalone graph",
+    attached: "Release-linked graph",
+    published: "Published graph",
+    scoped: "Scoped claim",
+    external: "External representation",
+    observation: "Measured finding",
+  };
+  const representation = (kind) => obj(representations, kind, "Unknown");
   function review(r) {
     if (!r) return "";
-    const kinds = {
-      portable: "Standalone graph",
-      attached: "Release-linked graph",
-      published: "Published graph",
-      scoped: "Scoped claim",
-    };
     return `<section class="stack tight panelMetric">
       <div class="between"><h3>${r.previous ? "Recheck conditions" : "Condition check"}</h3>${tag(cap(r.verdict), r.verdict === "supported" ? "violet" : "orange")}</div>
       <p>${esc(verdicts[r.verdict])}</p>
       ${dl(
         [
-          ["Representation", obj(kinds, r.kind, "Unknown")],
+          ["Representation", representation(r.kind)],
           ["Conclusions", exact(r.conclusions)],
           r.previous && ["Claims with changed inputs or results", exact(r.changed)],
           r.missing > 0 && ["Missing inputs", exact(r.missing)],
@@ -386,5 +389,292 @@ const intelligenceView = (() => {
       <small>Use verify_consultation with the original action, request and retained receipt. The local experiment tests the proposal.</small>
       </section>`;
   }
-  return { known, facts, row, panel, bills, details, nativeNote, nativeDetails };
+  return { known, facts, row, panel, bills, details, nativeNote, nativeDetails, representation };
+})();
+
+/* Evidence groups reflect the recipient's recorded assessment. Never infer
+ * permission, recalculate support or follow an external reference here. */
+const compositionView = (() => {
+  const actions = {
+    inspect: "Inspect sources",
+    evaluate: "Evaluate",
+    compose: "Combine sources",
+    adapt: "Adapt",
+    derive: "Create a derivative",
+    disclose: "Disclose content",
+    deliver: "Deliver original",
+    contribute: "Contribute",
+    enrich: "Enrich",
+    train: "Train",
+  };
+  const states = {
+    ready_to_test:
+      "The combination cleared the local screen. A test still needs a budget and host authorization.",
+    permitted:
+      "These members passed the requested permission check at review time. Delivery requires a fresh check of the exact output and its holders.",
+    denied: "The requested use is blocked. Check each source’s access status before proceeding.",
+    stale:
+      "Recheck the affected sources and anything that depends on them. Earlier conclusions may no longer apply.",
+    incomplete:
+      "The evidence is incomplete. Resolve the open questions before relying on this combination.",
+    conflict:
+      "The evidence conflicts. Resolve the conflicting claims before testing this combination.",
+    refuted: "Current evidence contradicts a requirement. Revisit the proposal before testing.",
+  };
+  const limits = {
+    no_permission: "Permission missing",
+    expired: "Permission expired",
+    corrected: "Source corrected",
+    withdrawn: "Source withdrawn",
+    superseded: "Source replaced",
+    not_current: "Revision no longer current",
+    missing_dependency: "Dependency missing",
+    missing_review: "Review missing",
+    missing_premise: "Unresolved premise",
+    lossy: "Meaning omitted",
+    opaque: "Opaque representation",
+    counterexample: "Counterexample found",
+    conflict: "Conflicting evidence",
+    overlap: "Shared evidence or ancestry",
+    excluded_basis: "Measurement type excluded from support",
+    insufficient_support: "Insufficient support",
+    negative: "Adverse evidence",
+    forecast: "Forecast only",
+    unmeasured: "Trial failed or inconclusive",
+    out_of_scope: "Outside scope",
+  };
+  const known = (e) => {
+    const d = e.evidence;
+    return (
+      e.kind === "decision" &&
+      e.source === "librsi.intelligence.composition" &&
+      d?.schema === "librsi.composition-review/v1" &&
+      typeof d.panel === "string" &&
+      typeof d.root === "string" &&
+      typeof d.pack_root === "string" &&
+      e.disposition === d.state &&
+      Object.hasOwn(states, d.state) &&
+      Object.hasOwn(actions, d.action) &&
+      Array.isArray(d.reasons) &&
+      d.reasons.every((reason) => Object.hasOwn(limits, reason)) &&
+      Array.isArray(d.members) &&
+      Number.isInteger(d.sources) &&
+      d.sources > 0 &&
+      d.members.length >= d.sources &&
+      d.members.length <= 32 &&
+      d.members.every(
+        (m) =>
+          m &&
+          typeof m.root === "string" &&
+          intelligenceView.representation(m.kind) !== "Unknown" &&
+          (m.access === "permitted" || Object.hasOwn(limits, m.access)) &&
+          ["none", "recorded", "generated", "simulated"].includes(m.basis) &&
+          ["positive", "negative", "none", "mixed", "inconclusive", "failed"].includes(
+            m.measured,
+          ) &&
+          [
+            "missing",
+            "matched",
+            "supported",
+            "refuted",
+            "out_of_scope",
+            "unresolved",
+            "conflict",
+            "stale",
+            "forecast",
+          ].includes(m.check) &&
+          Number.isInteger(m.group) &&
+          m.group >= 0 &&
+          m.group <= d.groups &&
+          Array.isArray(m.parents) &&
+          m.parents.every((i) => Number.isInteger(i) && i > 0 && i <= d.members.length),
+      )
+    );
+  };
+  const signal = (d) =>
+    tag(cap(d.state), ["permitted", "ready_to_test"].includes(d.state) ? "violet" : "orange");
+  const scope = (d) =>
+    d.target ? "Output " + trace.short(d.target) : "Pack " + trace.short(d.pack_root);
+  function facts(d) {
+    return (
+      trace.fact("Requested use", actions[d.action], scope(d)) +
+      trace.fact("Review", cap(d.state), "At this step") +
+      trace.fact("Members", exact(d.members.length), trace.count(d.sources, "source owner")) +
+      trace.fact("Supporting groups", exact(d.support), "Minimum " + exact(d.minimum))
+    );
+  }
+  function row(e) {
+    const d = e.evidence;
+    return trace.item(
+      e,
+      (d.previous ? "Recheck · " : "") + actions[d.action],
+      d.panel + " · " + trace.count(d.members.length, "member"),
+      signal(d),
+    );
+  }
+
+  function source(d, m, number) {
+    const name = intelligenceView.representation(m.kind);
+    const dependents = d.members.flatMap((other, i) =>
+      other.parents.includes(number) ? [i + 1] : [],
+    );
+    const names = (numbers) => numbers.map((i) => "#" + i).join(", ");
+    const access =
+      m.access === "permitted"
+        ? "Permitted"
+        : m.access === "corrected"
+          ? "Affected by correction"
+          : obj(limits, m.access, "Unknown");
+    const measured = m.measured === "none" ? "No measurement" : cap(m.measured);
+    const highlight =
+      m.access !== "permitted"
+        ? access
+        : m.check === "missing"
+          ? m.kind === "observation"
+            ? "No computational claim"
+            : "Condition not checked"
+          : cap(m.check);
+    const outcome = m.measured === "none" ? "" : " · " + measured + " result";
+    return `<details>
+      <summary>${esc("#" + number + " · " + name + " · " + highlight + outcome)}</summary>
+      ${dl(
+        [
+          ["Use of this source", access],
+          ["Condition check", m.check === "matched" ? "Same workload contract" : cap(m.check)],
+          m.basis && m.basis !== "none" && ["Measurement basis", cap(m.basis)],
+          ["Measured outcome", measured],
+          m.parents.length > 0 && ["Depends on", names(m.parents)],
+          m.outside > 0 && ["Other dependencies", exact(m.outside)],
+          dependents.length > 0 && ["Used by", names(dependents)],
+          ["Member", m.root],
+        ],
+        "compact",
+      )}
+    </details>`;
+  }
+  function members(d) {
+    const groups = new Map();
+    d.members.forEach((m, i) => {
+      if (!groups.has(m.group)) groups.set(m.group, []);
+      groups.get(m.group).push(source(d, m, i + 1));
+    });
+    return [...groups]
+      .sort(([a], [b]) => (a || Infinity) - (b || Infinity))
+      .map(
+        ([index, rows]) =>
+          `<section class="stack tight panelMetric">
+        <div class="between"><h3>${index ? "Evidence group " + esc(exact(index)) : "No measured evidence"}</h3>${tag(trace.count(rows.length, "member"), rows.length > 1 && index ? "violet" : "")}</div>
+        ${rows.join("")}
+      </section>`,
+      )
+      .join("");
+  }
+  function findings(d) {
+    return `<div class="between"><b>${esc(actions[d.action])}</b>${signal(d)}</div>
+      <p>${esc(states[d.state])}</p>
+      ${d.target ? `<small>Only the specified output is in scope · ${esc(trace.short(d.target))}</small>` : ""}
+      ${d.reasons.length ? `<p class="note">${esc(d.reasons.map((r) => limits[r]).join(" · "))}</p>` : ""}
+      <div class="panelGains">
+        <div><small>Supporting groups</small><b>${esc(exact(d.support))}</b><span>Required minimum ${esc(exact(d.minimum))}</span></div>
+        <div><small>Measured groups</small><b>${esc(exact(d.groups))}</b><span>${esc(trace.count(d.overlaps, "linked pair"))}</span></div>
+      </div>
+      ${dl(
+        [
+          ["Blocked members", exact(d.blocked) + " of " + exact(d.members.length)],
+          d.contradictions > 0 && ["Contradictions", exact(d.contradictions)],
+          d.missing > 0 && ["Missing dependencies, checks or inputs", exact(d.missing)],
+          d.omissions > 0 && ["Omissions", exact(d.omissions)],
+        ],
+        "compact",
+      )}`;
+  }
+  function links(e, events) {
+    const d = e.evidence;
+    const prior =
+      d.previous &&
+      events.findLast((p) => p.seq < e.seq && known(p) && p.evidence.root === d.previous);
+    const test =
+      d.comparison_root &&
+      events.findLast(
+        (p) =>
+          p.seq < e.seq &&
+          p.evidence.schema === "librsi.paired-comparison/v1" &&
+          p.evidence.assessment === d.comparison_root,
+      );
+    const pieces = [];
+    if (prior) {
+      const p = prior.evidence;
+      const note =
+        actions[p.action] +
+        " · " +
+        cap(p.state) +
+        " · " +
+        trace.count(p.support, "supporting group") +
+        " · " +
+        exact(p.blocked) +
+        " blocked";
+      pieces.push(trace.line("Earlier review", note, trace.open(prior, "Inspect prior review")));
+      if (p.action === d.action && p.pack_root === d.pack_root) {
+        const changed = d.members.flatMap((m, i) => {
+          const old = p.members.find((v) => v.root === m.root);
+          return old && (m.access !== old.access || m.check !== old.check) ? ["#" + (i + 1)] : [];
+        });
+        if (changed.length)
+          pieces.push(trace.line("Access or condition changed", changed.join(", ")));
+      }
+    } else if (d.previous) {
+      pieces.push(
+        trace.line("Earlier review", "Outside this history · " + trace.short(d.previous)),
+      );
+    }
+    if (test) {
+      pieces.push(
+        trace.line(
+          "Local comparison",
+          test.evidence.panel + " · " + cap(test.disposition),
+          trace.open(test, "Inspect local comparison"),
+        ),
+      );
+    } else if (d.comparison_root) {
+      pieces.push(
+        trace.line("Local comparison", "Reference only · " + trace.short(d.comparison_root)),
+      );
+    }
+    return pieces.length ? trace.rows(pieces) : "";
+  }
+  function panel(e, events) {
+    const d = e.evidence;
+    return trace.card(
+      d.panel,
+      "layers",
+      findings(d) +
+        links(e, events) +
+        (d.groups === 0
+          ? "<small>No measurements support this pack. Links can come from dependencies alone. Open a member to see its conditions and access checks.</small>"
+          : "<small>Shared evidence or ancestry counts once. Support uses the strongest claim and its declared equivalents. Separate groups alone cannot prove replication. Open a member to check its dependencies.</small>") +
+        members(d),
+      trace.open(e, "Inspect review"),
+      "comparisonPanel compositionPanel",
+    );
+  }
+  function details(e) {
+    if (!known(e)) return "";
+    const d = e.evidence;
+    return `<section class="stack panelProof"><h3>Knowledge pack</h3>
+      ${findings(d)}
+      ${dl(
+        [
+          ["Pack", d.pack_root],
+          ["Review", d.root],
+          ["Earlier review", d.previous],
+          ["Output in scope", d.target],
+          ["Local comparison", d.comparison_root],
+        ],
+        "compact",
+      )}
+      <small>Use verify_composition with the retained review to check this projection. Check the original measurements and current permissions separately.</small>
+      ${members(d)}
+      </section>`;
+  }
+  return { known, facts, row, panel, details };
 })();

@@ -63,7 +63,7 @@ worker or reversing a deployed change requires its own operation.
 | Production | Discovery Catalog and [replayable findings](../../../intelligence-production.md), L10 and L16 | Record methods, failed attempts, controls, evidence identities, conditions, uncertainty and open questions. An ordinary observation works offline without an application-specific knowledge processor. |
 | Multi-source reuse | [Pack and Library](../../../intelligence-composition.md), L17–L20, Catalog and its [live issuer](../../../discovery-issuer.md) | A pack references its members. Recheck the complete dependency chain, holders, grants and recipient facts. Count dependent evidence once. Imported content retains its original restrictions. |
 | Independent transfer | [Exchange](../../../exchange.md), [recipient](../../../exchange-recipient.md), L12, L22–L23 | A standalone graph has no package. An attached publication must match an actual release. A pack identity never fills the package field. Test against the recipient's own incumbent. |
-| Explanation and verification | [Application and native receipts](../../../observatory-intelligence.md), L11 and L19 | An operator sees decisions, alternatives, ineligible choices, ceilings, actual costs, evidence and reversals. Opening a view or replaying an export must never reissue work. |
+| Explanation and verification | [Application and native receipts](../../../observatory-intelligence.md) and [composition reviews](../../../observatory-composition.md), L11 and L19 | An operator sees decisions, alternatives, ineligible choices, ceilings, actual costs, evidence and reversals. Opening a view or replaying an export must never reissue work. |
 
 ## Wire and storage boundaries
 
@@ -105,6 +105,7 @@ by the host enforcing that approval.
 | Multi-source reuse | `librsi.intelligence.pack/v1`, `librsi.intelligence.pack-review/v1` | [Manifest, current grants, evidence groups and target](../../../intelligence-composition.md). A retained review has no present authority. |
 | Issuer to recipient | `librsi.discovery.grant/v1`, `librsi.discovery.challenge/v1`, `librsi.discovery.snapshot/v1` | [Authenticated live issuer](../../../discovery-issuer.md), exact audience, roots, purpose and grant revision |
 | Recipient calculation | `librsi.understanding.v1` | [Native interpretation](../../../intelligence-understanding.md), fact versions and provenance, explicit projection losses |
+| Operator evidence | `librsi.composition-review/v1` | [Match the redacted projection](../../../observatory-composition.md) to the owner review and measured comparison. No credentials or calls to authorities. |
 | Control study | [Metered inference v1](metered/README.md) | Match both fixture hashes, rerun arithmetic, screening, contribution and local trial decisions |
 
 Use the decoder for that exact operation. Refuse unknown envelope versions,

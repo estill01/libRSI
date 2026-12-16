@@ -2131,7 +2131,7 @@
       ],
       "acceptance": "Use an outside suggestion, check its conditions, measure it locally, decide on net value, record evidence and reconsider when conditions change. A separate recipient must evaluate a producer record in a changed context, combine it with another finding and retain a useful result.",
       "verify": "Exercise an accepted change, an accurate but uneconomic suggestion and a stronger local alternative from an installed package. Reconcile the observable outcome. Reopen after an upstream change and confirm loss of eligibility without erasing historical measurements.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -2331,9 +2331,16 @@
       ],
       "acceptance": "Show the independent producer, acquisition, composition, recipient trial, outcome and upstream reconsideration in the core and operating view.",
       "verify": "Compare the live and saved application view with owner evidence. Test redaction, stale and absent rights, duplicate support, incomplete projections and independent replay of versioned records. Keep the measurement basis, source groups, permission failures and trial identity visible without disclosing member bodies. Confirm that inspecting an old result never recontacts an issuer.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A saved application view showed grouping, denial, a scoped permission check, a trial and the later correction. Review and comparison pins verified independently. A 32-member projection kept 496 links. Opening history neither refreshes authority nor reissues work.",
+      "evidence": [
+        "src/librsi/observatory/composition.py",
+        "docs/observatory-composition.md",
+        "tests/test_observe_composition.py::test_corrected_ancestor_reopens_descendants_without_changing_previous_view",
+        "tests/test_observe_composition.py::test_related_positive_findings_and_conflicting_premises",
+        "tests/test_observe_composition.py::test_dense_pack_retains_all_links_and_counts_an_absent_parent",
+        "tests/test_observe_composition.py::test_measured_outcome_has_no_computational_claim_and_access_can_lapse"
+      ]
     },
     {
       "id": "L20",
