@@ -180,16 +180,18 @@
         "K55"
       ],
       "acceptance": "Give each metric its definition, comparator, direction, panel, observation and authority. Expose incomplete, negative and stale results accessibly.",
-      "verify": "Check real browser navigation, mobile overflow, keyboard path, chart labels, event detail, history and reports.",
+      "verify": "Check real browser navigation, mobile overflow, keyboard path, chart labels, event detail, history and reports. Delay the checked journal read until keyboard focus is on the index entry, then follow the same name to the actual decision.",
       "state": "checked",
-      "effect": "Desktop and mobile checks covered unrelated readings, precision, paired panels, two delayed control replies, a lost connection, an incompatible history, preserved inspection focus, prefixes and reports. Cancellation retained all three dispatched reads. Five owner checks passed.",
+      "effect": "Desktop and mobile checks covered unrelated readings, precision, paired panels, two delayed control replies, a lost connection, an incompatible history, preserved inspection focus, prefixes and reports. Cancellation retained all three dispatched reads. Five owner checks passed. A labeled pass kept its name and focus across validation in Overview and Investigations at 360 and 1,360 pixels. A running host retained its name through completion.",
       "evidence": [
         "docs/implementation/operations/workspace.md",
         "docs/implementation/operations/applications/panels.md",
         "docs/implementation/operations/browser.py",
         "docs/implementation/operations/workspace_host.py",
         "tests/test_observe_workspace.py::test_pause_stop_and_retained_charges",
-        "tests/test_observe_native.py::test_never_publishes_when_the_writer_advances_during_projection"
+        "tests/test_observe_native.py::test_never_publishes_when_the_writer_advances_during_projection",
+        "src/librsi/observatory/static/workspace.js",
+        "src/librsi/observatory/static/history.js"
       ]
     },
     {

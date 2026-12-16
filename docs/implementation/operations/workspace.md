@@ -30,6 +30,13 @@ back further. A changed leading page is merged by ID and cursor. If the
 entire window has been replaced, load earlier pages again. Independent
 requests do not guarantee a simultaneous snapshot across applications.
 
+The journal name stays visible while its evidence loads. For example, the
+[learning walkthrough](../../observatory.md#inspect-an-application) keeps
+**Integer offset search** as its link in Overview and Investigations.
+After validation the decision and cost appear underneath. Without a reviewed
+label, use the generated journal handle. The approved task description
+can explain the goal separately.
+
 **Demonstrations** owns the learning catalog, example goal and demonstration
 history. A recording, newly run demonstration and ordinary job have distinct
 identities. Even in a workspace containing only examples, Overview prompts

@@ -253,6 +253,9 @@ def main() -> None:
     )
     args = parser.parse_args()
     output = args.output.absolute()
+    # Use the same path rule as the native watcher before paying for any work.
+    if ".." in output.parts:
+        parser.error("Choose a new output directory without '..' so its journals can be watched.")
     result = exercise(output, compare_package(args.wheel))
     (output / "result.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"

@@ -122,7 +122,10 @@ const library = (() => {
   }
 
   function look() {
-    if (!$("#results")) return;
+    if ($("#results")) retainFocus(renderResults);
+  }
+
+  function renderResults() {
     if (source === "watched") {
       $("#results").innerHTML = watched();
       return;

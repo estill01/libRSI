@@ -89,19 +89,23 @@ const workspace = (() => {
       return `<div class="listItem">${glyph("help", "orange")}<div class="grow"><b>History unavailable</b><small>Check the host or recover an intact backup.</small></div></div>`;
     const watched = r.mode === "native";
     const last = r.events?.at(-1);
-    const title = r.outcome?.title || last?.title || r.latest || r.plan.title;
+    // Keep the same host name as the unchecked index and the investigation heading.
+    const title = r.plan.title;
+    const progress = r.outcome?.title || last?.title || r.latest;
+    const input = watched && r.events?.[0]?.captions?.input;
     const pass = watched && r.plan.key === "native-learning" ? last?.evidence?.decision : null;
     const sub = watched
       ? [
-          r.events?.[0]?.captions?.input || r.plan.title,
+          ...(input && input !== title ? [input] : []),
           ...(pass?.sequence ? ["Pass " + exact(pass.sequence)] : []),
           pass?.unknown_charges > 0 ? "Charge unconfirmed" : "Saved by host",
         ]
-      : [r.plan.title, date(r.updated)];
+      : [date(r.updated)];
     const note = spend(r);
     return `<a class="listItem opRow" href="#${esc(urlFor(r.id))}">
       ${glyph(watched ? "eye" : r.outcome ? "findings" : "activity", attention(r) ? "orange" : watched ? "blue" : "")}
       <div class="grow"><b class="itemTitle">${esc(title)}</b>
+        ${progress && progress !== title ? `<small>${esc(progress)}</small>` : ""}
         <small>${esc(sub.join(" · "))}</small>${note ? `<small>${esc(note)}</small>` : ""}</div>
       ${status(r)}${ico("right")}</a>`;
   }
@@ -221,7 +225,7 @@ const workspace = (() => {
           const r = observed.get(j.id);
           return r?.plan
             ? row(r)
-            : `<a href="#${esc(urlFor(j.id))}" class="listItem opRow">${glyph("eye", "blue")}<span class="grow"><b>${esc(j.title)}</b>
+            : `<a href="#${esc(urlFor(j.id))}" class="listItem opRow">${glyph("eye", "blue")}<span class="grow"><b class="itemTitle">${esc(j.title)}</b>
           <small>${r?.error ? "Snapshot unavailable. Check the writer and saved records." : "Checking saved evidence…"}</small></span>${ico("right")}</a>`;
         })
         .join("")}</div>

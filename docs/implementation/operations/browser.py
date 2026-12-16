@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Page, Route, expect, sync_playwright
 
 from ..observatory.browser import click, serve, shot, snapshot
 
@@ -154,6 +154,7 @@ def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
         active = page.locator(f"main a[href='#run/{state['id']}']")
         failed = page.locator(f"main a[href='#run/{state['failure']}']")
         expect(active).to_contain_text("Measuring item totals", timeout=12000)
+        expect(active.locator(".itemTitle")).to_have_text("Count items")
         expect(failed).to_be_visible()
         expect(page.locator("main")).not_to_contain_text("Private callback details")
         expect(page.locator("main")).not_to_contain_text("Shrink log archives")
@@ -164,6 +165,7 @@ def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
         active.focus()
         assert next_state("finish")["calls"] == 1
         expect(active).to_contain_text("Keep the current counter", timeout=12000)
+        expect(active.locator(".itemTitle")).to_have_text("Count items")
         expect(active).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("main")).to_contain_text("Keep the current counter")
@@ -490,6 +492,37 @@ def exports(page: Page, label="Export evidence") -> tuple[dict, str]:
     return json.loads(data[0]), data[1]
 
 
+def named_learning(page: Page, url: str, folder: Path, view: dict) -> None:
+    """Follow the same journal while its index label acquires a checked result."""
+    title = "Integer offset search"
+    endpoint = url + "api/runs/" + view["id"]
+    watched = page.locator(f"main a[href='#run/{view['id']}']")
+    pending: list[Route] = []
+    for width in (1360, 360):
+        resize(page, width)
+        for route in ("overview", "runs?source=watched"):
+            page.route(endpoint, lambda read: pending.append(read), times=1)
+            with page.expect_request(endpoint):
+                visit(page, url, route)
+            expect(watched).to_be_visible()
+            # Hold one real checked read until the user has focused the index entry.
+            expect(watched.get_by_text(title, exact=True)).to_be_visible()
+            expect(watched).not_to_contain_text(view["outcome"]["title"])
+            watched.focus()
+            expect(watched).to_be_focused()
+            assert len(pending) == 1
+            pending.pop().continue_()
+            expect(watched).to_contain_text(view["outcome"]["title"], timeout=12000)
+            expect(watched).to_contain_text("18 adapter calls")
+            expect(watched.get_by_text(title, exact=True)).to_be_visible()
+            expect(watched).to_be_focused()
+            shot(page, folder, f"named-{route.split('?')[0]}-{width}")
+            page.keyboard.press("Enter")
+            expect(page.locator("h1")).to_have_text(title)
+            expect(page.locator(".traceHero")).to_contain_text("4.5 → 1.5")
+    resize(page, 1360)
+
+
 def learning(page: Page, binary: Path, home: Path, folder: Path) -> None:
     resize(page, 1360)
     viewer = home / "lesson-reader"
@@ -503,6 +536,7 @@ def learning(page: Page, binary: Path, home: Path, folder: Path) -> None:
     with serve(binary, home, *watched, "--labels", str(labels)) as url:
         view = journal(page, url, "learning")
         assert view["revision"] != record["revision"]
+        named_learning(page, url, folder, view)
         route = "run/" + view["id"]
         visit(page, url, route)
         expect(page.locator(".traceHero")).to_contain_text("4.5 → 1.5")
