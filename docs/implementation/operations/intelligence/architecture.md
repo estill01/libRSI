@@ -145,6 +145,12 @@ pricing decisions. Keep the historical review when upstream evidence
 changes. Only a fresh check can justify continuing use. This local
 two-installation check leaves independent operation and field value open.
 
+[Recompute the six strategies](strategies/README.md) for L13. A single
+training history governs both later windows. The host pays each cost
+exactly once, including the cost of learning and choices it later rejects.
+The predeclared model stand-in and local worker leave live provider value
+open. Preserve the losing comparison against fixed delegation.
+
 ## Resume a change
 
 1. Check `git status --short` and `git log -5 --oneline`. Open the graph at

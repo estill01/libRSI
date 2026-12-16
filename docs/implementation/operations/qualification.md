@@ -14,6 +14,16 @@ The installed check and a second clean build reproduced the same
 The exercised boundary is live permission and local reconsideration on
 generated data. It has no authority to qualify another operator.
 
+## Matched acquisition
+
+The [six-route comparison](intelligence/strategies/README.md) reproduced
+348 decisions on both installations. The separate reader recomputes
+the selection and development receipts as well as prices, outcomes and
+paired contrasts. Automatic choice beat stopping after all charges.
+Fixed local delegation earned more in these tasks even before deducting
+the automatic strategy's learning bill. A model stand-in, generated
+panels and hypothetical prices cannot establish an independent gain.
+
 ## Installed handoff
 
 The [ab52039 consumer check](installed.md) adds the final-page accounting

@@ -47,6 +47,9 @@ whose favorable fee change cannot override its quality floor.
 from separate installed wheels. Compare the fresh local outcome with a
 cheaper rival, a costlier installation and a shift in quality. Trace
 the blocked derivative and fallback after withdrawal.
+[Recompute six matched routes](intelligence/strategies/README.md) with
+training cost, two windows, paired uncertainty and independent arithmetic.
+This synthetic comparison uses a model stand-in and a local worker.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled

@@ -2162,9 +2162,23 @@
       ],
       "acceptance": "Compare local, model, computation, retrieved knowledge, delegation and automatic choice on matched tasks including changes in conditions. Label all stand-ins.",
       "verify": "Retain inputs, matched units, uncertainty, decisions, losses, time, work, total costs, missed gains, learned evidence and later reuse. Recompute independently.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Synthetic, 24 families across two windows with a predeclared model stand-in. Automatic saved 2,416,200 microUSD after development. Fixed local delegation saved 3,755,360. Independent field effect unmeasured.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/strategies/README.md",
+        "docs/implementation/operations/intelligence/strategies/protocol.md",
+        "docs/implementation/operations/intelligence/strategies/design-v1.json",
+        "docs/implementation/operations/intelligence/strategies/model-v1.json",
+        "docs/implementation/operations/intelligence/strategies/routes.py",
+        "docs/implementation/operations/intelligence/strategies/study.py",
+        "docs/implementation/operations/intelligence/strategies/ledger-v1.jsonl",
+        "docs/implementation/operations/intelligence/strategies/verify.py",
+        "docs/implementation/operations/intelligence/strategies/summary-v1.json",
+        "tests/test_intelligence_strategies.py::test_standard_library_rebuilds_all_costs_decisions_and_receipts",
+        "tests/test_intelligence_strategies.py::test_protected_cases_keep_exclusions_stops_and_losses",
+        "tests/test_intelligence_strategies.py::test_reader_rejects_rewriting_evidence_or_assignments",
+        "tests/test_intelligence_strategies.py::test_replay_all_routes_on_isolated_interpreter"
+      ]
     },
     {
       "id": "L14",

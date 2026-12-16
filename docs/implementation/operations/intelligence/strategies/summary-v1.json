@@ -1,0 +1,655 @@
+{
+  "automatic_minus": {
+    "compute": {
+      "families_ahead": 3,
+      "families_behind": 21,
+      "high": -9360.83,
+      "low": -32927.5,
+      "mean": -21575.83,
+      "total": -1035640,
+      "total_before_training": 250160
+    },
+    "delegate": {
+      "families_ahead": 2,
+      "families_behind": 22,
+      "high": 2870.83,
+      "low": -50507.5,
+      "mean": -27899.17,
+      "total": -1339160,
+      "total_before_training": -53360
+    },
+    "local": {
+      "families_ahead": 7,
+      "families_behind": 17,
+      "high": 11529.17,
+      "low": -31915.83,
+      "mean": -11080.83,
+      "total": -531880,
+      "total_before_training": 753920
+    },
+    "model": {
+      "families_ahead": 2,
+      "families_behind": 22,
+      "high": 19257.5,
+      "low": -22112.5,
+      "mean": -6260.0,
+      "total": -300480,
+      "total_before_training": 985320
+    },
+    "retrieve": {
+      "families_ahead": 13,
+      "families_behind": 11,
+      "high": 22975.0,
+      "low": -13791.67,
+      "mean": 4195.83,
+      "total": 201400,
+      "total_before_training": 1487200
+    },
+    "stop": {
+      "families_ahead": 15,
+      "families_behind": 9,
+      "high": 86929.17,
+      "low": 17205.83,
+      "mean": 50337.5,
+      "total": 2416200,
+      "total_before_training": 3702000
+    }
+  },
+  "basis": "synthetic",
+  "currency": "microUSD",
+  "field_effect": "unmeasured",
+  "inputs": {
+    "design-v1.json": "91fac6abdbb034d11d421eddcef9f84c122da8bd7da0d6830a24e3c73c1c39ca",
+    "model-v1.json": "74d31402673e25e7c1935c746f716aa3068cb6cb8fe4162f3a8f1926c4b3b663",
+    "protocol.md": "76eb85fad5927d4dcd3ee165ff7851e89f99168867d11d3346b18dfb304ac689"
+  },
+  "ledger_sha256": "a431940cf5141eaa7813fa06ada4ac23799b6c66203c0f29a20df4fb0562cc4a",
+  "provider": "predeclared-stand-in",
+  "schema": "librsi.metered.comparison/v1",
+  "training": {
+    "cash": 1257000,
+    "delay_cost": 28800,
+    "episodes": 60,
+    "evaluations": 674,
+    "expense": 1285800,
+    "fee": 288000,
+    "implementation": 801000,
+    "outcome": 225,
+    "probes": 108,
+    "root": "f481fe4f93bec372d2a6afe0eff9615b4eaca7e2899cebd804ed5be084d2f47a",
+    "seconds": 144,
+    "uses": 5760,
+    "verification": 168000,
+    "verify": 168
+  },
+  "windows": {
+    "assessment": {
+      "automatic": {
+        "before_training": 2365920,
+        "cash": 589200,
+        "choices": {
+          "compute": 13,
+          "local": 1,
+          "model": 4,
+          "stop": 6
+        },
+        "delay_cost": 5200,
+        "evaluations": 48,
+        "expense": 1237300,
+        "fee": 47600,
+        "gross": 2960320,
+        "implementation": 487600,
+        "losses": 9,
+        "missed": 1064200,
+        "net": 1723020,
+        "outcome": 85,
+        "probes": 1,
+        "seconds": 26,
+        "statuses": {
+          "breach": 1,
+          "quality_veto": 1,
+          "saved": 16,
+          "stop": 6
+        },
+        "tasks": 24,
+        "training": 642900,
+        "uses": 2176,
+        "verification": 54000,
+        "verify": 54
+      },
+      "compute": {
+        "before_training": 2167080,
+        "cash": 763800,
+        "choices": {
+          "compute": 24
+        },
+        "delay_cost": 4800,
+        "evaluations": 80,
+        "expense": 768600,
+        "fee": 19200,
+        "gross": 2935680,
+        "implementation": 672600,
+        "losses": 9,
+        "missed": 620140,
+        "net": 2167080,
+        "outcome": 85,
+        "probes": 0,
+        "seconds": 24,
+        "statuses": {
+          "breach": 2,
+          "cost_veto": 5,
+          "quality_veto": 2,
+          "saved": 15
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 2176,
+        "verification": 72000,
+        "verify": 72
+      },
+      "delegate": {
+        "before_training": 2119820,
+        "cash": 896300,
+        "choices": {
+          "delegate": 21,
+          "stop": 3
+        },
+        "delay_cost": 21000,
+        "evaluations": 1008,
+        "expense": 917300,
+        "fee": 178500,
+        "gross": 3037120,
+        "implementation": 654800,
+        "losses": 6,
+        "missed": 667400,
+        "net": 2119820,
+        "outcome": 80,
+        "probes": 168,
+        "seconds": 105,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 5,
+          "saved": 15,
+          "stop": 3
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 2048,
+        "verification": 63000,
+        "verify": 63
+      },
+      "local": {
+        "before_training": 1535480,
+        "cash": 499400,
+        "choices": {
+          "local": 24
+        },
+        "delay_cost": 4800,
+        "evaluations": 72,
+        "expense": 504200,
+        "fee": 28800,
+        "gross": 2039680,
+        "implementation": 398600,
+        "losses": 14,
+        "missed": 1251740,
+        "net": 1535480,
+        "outcome": 60,
+        "probes": 24,
+        "seconds": 24,
+        "statuses": {
+          "breach": 2,
+          "cost_veto": 5,
+          "quality_veto": 7,
+          "saved": 10
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1536,
+        "verification": 72000,
+        "verify": 72
+      },
+      "model": {
+        "before_training": 1844360,
+        "cash": 704000,
+        "choices": {
+          "model": 21,
+          "stop": 3
+        },
+        "delay_cost": 12600,
+        "evaluations": 21,
+        "expense": 716600,
+        "fee": 189000,
+        "gross": 2560960,
+        "implementation": 452000,
+        "losses": 7,
+        "missed": 942860,
+        "net": 1844360,
+        "outcome": 75,
+        "probes": 0,
+        "seconds": 63,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 6,
+          "saved": 14,
+          "stop": 3
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1920,
+        "verification": 63000,
+        "verify": 63
+      },
+      "retrieve": {
+        "before_training": 1320000,
+        "cash": 704000,
+        "choices": {
+          "retrieve": 24
+        },
+        "delay_cost": 9600,
+        "evaluations": 24,
+        "expense": 713600,
+        "fee": 108000,
+        "gross": 2033600,
+        "implementation": 548000,
+        "losses": 15,
+        "missed": 1467220,
+        "net": 1320000,
+        "outcome": 50,
+        "probes": 0,
+        "seconds": 48,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 4,
+          "quality_veto": 2,
+          "saved": 9,
+          "withheld": 8
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1280,
+        "verification": 48000,
+        "verify": 48
+      }
+    },
+    "both": {
+      "automatic": {
+        "before_training": 3702000,
+        "cash": 1071600,
+        "choices": {
+          "compute": 26,
+          "local": 2,
+          "model": 8,
+          "stop": 12
+        },
+        "delay_cost": 10400,
+        "evaluations": 96,
+        "expense": 2367800,
+        "fee": 95200,
+        "gross": 4784000,
+        "implementation": 868400,
+        "losses": 24,
+        "missed": 2552020,
+        "net": 2416200,
+        "outcome": 140,
+        "probes": 2,
+        "seconds": 52,
+        "statuses": {
+          "breach": 2,
+          "quality_veto": 8,
+          "saved": 26,
+          "stop": 12
+        },
+        "tasks": 48,
+        "training": 1285800,
+        "uses": 3584,
+        "verification": 108000,
+        "verify": 108
+      },
+      "compute": {
+        "before_training": 3451840,
+        "cash": 1420800,
+        "choices": {
+          "compute": 48
+        },
+        "delay_cost": 9600,
+        "evaluations": 160,
+        "expense": 1430400,
+        "fee": 38400,
+        "gross": 4882240,
+        "implementation": 1238400,
+        "losses": 23,
+        "missed": 1516380,
+        "net": 3451840,
+        "outcome": 140,
+        "probes": 0,
+        "seconds": 48,
+        "statuses": {
+          "breach": 3,
+          "cost_veto": 7,
+          "quality_veto": 13,
+          "saved": 25
+        },
+        "tasks": 48,
+        "training": 0,
+        "uses": 3584,
+        "verification": 144000,
+        "verify": 144
+      },
+      "delegate": {
+        "before_training": 3755360,
+        "cash": 1733200,
+        "choices": {
+          "delegate": 42,
+          "stop": 6
+        },
+        "delay_cost": 42000,
+        "evaluations": 2016,
+        "expense": 1775200,
+        "fee": 357000,
+        "gross": 5530560,
+        "implementation": 1256200,
+        "losses": 14,
+        "missed": 1212860,
+        "net": 3755360,
+        "outcome": 145,
+        "probes": 336,
+        "seconds": 210,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 10,
+          "quality_veto": 1,
+          "saved": 28,
+          "stop": 6,
+          "withheld": 2
+        },
+        "tasks": 48,
+        "training": 0,
+        "uses": 3712,
+        "verification": 120000,
+        "verify": 120
+      },
+      "local": {
+        "before_training": 2948080,
+        "cash": 998800,
+        "choices": {
+          "local": 48
+        },
+        "delay_cost": 9600,
+        "evaluations": 156,
+        "expense": 1008400,
+        "fee": 57600,
+        "gross": 3956480,
+        "implementation": 797200,
+        "losses": 28,
+        "missed": 2020140,
+        "net": 2948080,
+        "outcome": 120,
+        "probes": 48,
+        "seconds": 48,
+        "statuses": {
+          "breach": 4,
+          "cost_veto": 10,
+          "quality_veto": 14,
+          "saved": 20
+        },
+        "tasks": 48,
+        "training": 0,
+        "uses": 3072,
+        "verification": 144000,
+        "verify": 144
+      },
+      "model": {
+        "before_training": 2716680,
+        "cash": 1283400,
+        "choices": {
+          "model": 42,
+          "stop": 6
+        },
+        "delay_cost": 25200,
+        "evaluations": 42,
+        "expense": 1308600,
+        "fee": 378000,
+        "gross": 4025280,
+        "implementation": 779400,
+        "losses": 20,
+        "missed": 2251540,
+        "net": 2716680,
+        "outcome": 115,
+        "probes": 0,
+        "seconds": 126,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 10,
+          "quality_veto": 9,
+          "saved": 22,
+          "stop": 6
+        },
+        "tasks": 48,
+        "training": 0,
+        "uses": 2944,
+        "verification": 126000,
+        "verify": 126
+      },
+      "retrieve": {
+        "before_training": 2214800,
+        "cash": 1372400,
+        "choices": {
+          "retrieve": 48
+        },
+        "delay_cost": 19200,
+        "evaluations": 48,
+        "expense": 1391600,
+        "fee": 216000,
+        "gross": 3606400,
+        "implementation": 1060400,
+        "losses": 32,
+        "missed": 2753420,
+        "net": 2214800,
+        "outcome": 90,
+        "probes": 0,
+        "seconds": 96,
+        "statuses": {
+          "breach": 2,
+          "cost_veto": 6,
+          "quality_veto": 8,
+          "saved": 16,
+          "withheld": 16
+        },
+        "tasks": 48,
+        "training": 0,
+        "uses": 2304,
+        "verification": 96000,
+        "verify": 96
+      }
+    },
+    "later": {
+      "automatic": {
+        "before_training": 1336080,
+        "cash": 482400,
+        "choices": {
+          "compute": 13,
+          "local": 1,
+          "model": 4,
+          "stop": 6
+        },
+        "delay_cost": 5200,
+        "evaluations": 48,
+        "expense": 1130500,
+        "fee": 47600,
+        "gross": 1823680,
+        "implementation": 380800,
+        "losses": 15,
+        "missed": 1487820,
+        "net": 693180,
+        "outcome": 55,
+        "probes": 1,
+        "seconds": 26,
+        "statuses": {
+          "breach": 1,
+          "quality_veto": 7,
+          "saved": 10,
+          "stop": 6
+        },
+        "tasks": 24,
+        "training": 642900,
+        "uses": 1408,
+        "verification": 54000,
+        "verify": 54
+      },
+      "compute": {
+        "before_training": 1284760,
+        "cash": 657000,
+        "choices": {
+          "compute": 24
+        },
+        "delay_cost": 4800,
+        "evaluations": 80,
+        "expense": 661800,
+        "fee": 19200,
+        "gross": 1946560,
+        "implementation": 565800,
+        "losses": 14,
+        "missed": 896240,
+        "net": 1284760,
+        "outcome": 55,
+        "probes": 0,
+        "seconds": 24,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 2,
+          "quality_veto": 11,
+          "saved": 10
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1408,
+        "verification": 72000,
+        "verify": 72
+      },
+      "delegate": {
+        "before_training": 1635540,
+        "cash": 836900,
+        "choices": {
+          "delegate": 21,
+          "stop": 3
+        },
+        "delay_cost": 21000,
+        "evaluations": 1008,
+        "expense": 857900,
+        "fee": 178500,
+        "gross": 2493440,
+        "implementation": 601400,
+        "losses": 8,
+        "missed": 545460,
+        "net": 1635540,
+        "outcome": 65,
+        "probes": 168,
+        "seconds": 105,
+        "statuses": {
+          "cost_veto": 5,
+          "quality_veto": 1,
+          "saved": 13,
+          "stop": 3,
+          "withheld": 2
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1664,
+        "verification": 57000,
+        "verify": 57
+      },
+      "local": {
+        "before_training": 1412600,
+        "cash": 499400,
+        "choices": {
+          "local": 24
+        },
+        "delay_cost": 4800,
+        "evaluations": 84,
+        "expense": 504200,
+        "fee": 28800,
+        "gross": 1916800,
+        "implementation": 398600,
+        "losses": 14,
+        "missed": 768400,
+        "net": 1412600,
+        "outcome": 60,
+        "probes": 24,
+        "seconds": 24,
+        "statuses": {
+          "breach": 2,
+          "cost_veto": 5,
+          "quality_veto": 7,
+          "saved": 10
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1536,
+        "verification": 72000,
+        "verify": 72
+      },
+      "model": {
+        "before_training": 872320,
+        "cash": 579400,
+        "choices": {
+          "model": 21,
+          "stop": 3
+        },
+        "delay_cost": 12600,
+        "evaluations": 21,
+        "expense": 592000,
+        "fee": 189000,
+        "gross": 1464320,
+        "implementation": 327400,
+        "losses": 13,
+        "missed": 1308680,
+        "net": 872320,
+        "outcome": 40,
+        "probes": 0,
+        "seconds": 63,
+        "statuses": {
+          "cost_veto": 4,
+          "quality_veto": 9,
+          "saved": 8,
+          "stop": 3
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1024,
+        "verification": 63000,
+        "verify": 63
+      },
+      "retrieve": {
+        "before_training": 894800,
+        "cash": 668400,
+        "choices": {
+          "retrieve": 24
+        },
+        "delay_cost": 9600,
+        "evaluations": 24,
+        "expense": 678000,
+        "fee": 108000,
+        "gross": 1572800,
+        "implementation": 512400,
+        "losses": 17,
+        "missed": 1286200,
+        "net": 894800,
+        "outcome": 40,
+        "probes": 0,
+        "seconds": 48,
+        "statuses": {
+          "breach": 1,
+          "cost_veto": 2,
+          "quality_veto": 6,
+          "saved": 7,
+          "withheld": 8
+        },
+        "tasks": 24,
+        "training": 0,
+        "uses": 1024,
+        "verification": 48000,
+        "verify": 48
+      }
+    }
+  }
+}
