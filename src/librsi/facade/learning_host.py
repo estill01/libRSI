@@ -45,7 +45,14 @@ from ..records import (
 )
 from ..rsi import evaluation_command_from_action, make_evaluation_result
 from ..runtime import Action, ActionResult, RuntimeFailure
-from .learning_records import LearningAdapter, LearningCase, LearningPolicy, TaskMeasurement
+from .learning_records import (
+    LearningAdapter,
+    LearningCase,
+    LearningPolicy,
+    TaskMeasurement,
+    bound_measurement,
+    stage_fields,
+)
 from .learning_store import LearningStore
 from .learning_telemetry import clock, elapsed
 
@@ -92,18 +99,20 @@ class LearningHost:
         expected_refs = (self.inputs.ref, snapshot.ref, case.record.ref)
         cached = self.store.cached(self.pass_id, key)
         if cached is not None:
-            if (
-                not isinstance(cached, Observation)
-                or cached.kind not in {"learning.measurement", "learning.measurement-failure"}
-                or cached.source_refs != expected_refs
-                or cached.target_snapshot != snapshot
-                or cached.value["adapter_id"] != self.adapter.adapter_id
-            ):
-                raise ValueError("cached measurement does not match its exact inputs")
+            cached = bound_measurement(
+                cached,
+                inputs=self.inputs,
+                snapshot=snapshot,
+                case=case.record,
+                stage=stage,
+                adapter_id=self.adapter.adapter_id,
+                source="cached",
+            )
             if cached.kind == "learning.measurement-failure":
                 raise _AdapterFailure(cached.value["message"])
             self._scores(cached)
             return cached
+        fields = stage_fields(self.inputs, stage)
         version = self.inputs.value.get("learning_version")
         started = clock()
         try:
@@ -134,6 +143,7 @@ class LearningHost:
                         value={
                             "adapter_id": self.adapter.adapter_id,
                             "message": message,
+                            **fields,
                             **({"operation": operation} if version == 2 else {}),
                         },
                         metadata={"operation": operation} if version == 3 else {},
@@ -151,6 +161,7 @@ class LearningHost:
                 "output": measured.output,
                 "value": measured.value,
                 "adapter_id": self.adapter.adapter_id,
+                **fields,
                 **(telemetry if version == 2 else {}),
             },
             metadata=telemetry if version == 3 else {},

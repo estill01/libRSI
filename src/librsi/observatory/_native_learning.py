@@ -11,7 +11,7 @@ from ..comparison import SelectionDecision
 from ..facade.learning import _winner
 from ..facade.learning_history import _criteria
 from ..facade.learning_reasoning import dispatch_marker, usage_scope
-from ..facade.learning_records import LearningPolicy
+from ..facade.learning_records import STAGE_BINDING, LearningPolicy, binds_stage
 from ..improvement import ImprovementResult
 from ..records import Metric
 from ._learning_proof import Proof
@@ -263,6 +263,7 @@ class _Pass:
             dict(
                 stage="inputs",
                 input_root=row.inputs.root,
+                measurement_binding=STAGE_BINDING if binds_stage(row.inputs) else "legacy",
                 baseline_root=proof.baseline.root,
                 sequence=row.sequence,
                 follow_up_depth=value.get("follow_up_depth"),
@@ -609,6 +610,8 @@ class _Pass:
             "Reasoning charges exclude unmetered work. "
             "Host records do not authenticate an external invoice."
         )
+        if not binds_stage(self.row.inputs):
+            limitation += " Legacy measurements lack a stage in their identity. Matching scores on repeated cases cannot establish separate calls."
         if self.calls > self.routes:
             limitation += " At least one backend invocation has no model receipt."
         if self.unknown:

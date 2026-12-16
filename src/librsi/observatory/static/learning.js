@@ -405,6 +405,7 @@ const learningView = (() => {
       root.history_count ? trace.count(root.history_count, "prior attempt") : "",
       root.guardrails ? trace.count(root.guardrails, "guardrail") : "",
       root.activation_requested ? "Application requested" : "Evaluation only",
+      root.measurement_binding === "stage-v1" ? "Measurement receipts identify the stage" : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -483,17 +484,19 @@ const learningView = (() => {
           : "A provider charge is uncertain. Read Costs & models before retrying."
         : "",
       final?.rolled_back ? "The earlier strategy was restored after application." : "",
-      final?.planned_repeated_cases > final?.repeated_cases
-        ? "Of " +
-          trace.count(final.planned_repeated_cases, "planned shadow case") +
-          ", " +
-          num(final.repeated_cases) +
-          " had a successful baseline and candidate in both panels."
-        : final?.verification && final.repeated_cases
-          ? "Verification repeated " +
-            trace.count(final.repeated_cases, "shadow case") +
-            ". This is one panel of evidence."
-          : "",
+      inputs.measurement_binding === "legacy"
+        ? "Older receipts omit the stage. Matching scores on repeated cases cannot establish separate calls."
+        : final?.planned_repeated_cases > final?.repeated_cases
+          ? "Of " +
+            trace.count(final.planned_repeated_cases, "planned shadow case") +
+            ", " +
+            num(final.repeated_cases) +
+            " had a successful baseline and candidate in both panels."
+          : final?.verification && final.repeated_cases
+            ? "Verification repeated " +
+              trace.count(final.repeated_cases, "shadow case") +
+              ". This is one panel of evidence."
+            : "",
       r.mode === "native" ? "The record cannot establish what is running now." : "",
     ]
       .filter(Boolean)

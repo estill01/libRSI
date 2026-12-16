@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
 from ..identity import FrozenMap
-from ..records import Metric, Observation
+from ..records import Metric, Observation, TargetSnapshot
 
 
 @dataclass(frozen=True)
@@ -88,6 +88,49 @@ class TaskMeasurement:
         elif len(metric_ids) == 1:
             return {next(iter(metric_ids)): self.value}
         raise ValueError("measurement must match every configured metric exactly")
+
+
+STAGE_BINDING = "stage-v1"
+_MEASUREMENT_STAGES = frozenset({"training", "historical", "forward-shadow", "verification"})
+
+
+def binds_stage(inputs: Observation) -> bool:
+    """An older pass keeps its original observation shape, including on resume."""
+    if "measurement_binding" not in inputs.value:
+        return False
+    if inputs.value["measurement_binding"] != STAGE_BINDING:
+        raise ValueError("unsupported learning measurement binding")
+    return True
+
+
+def stage_fields(inputs: Observation, stage: str) -> dict[str, str]:
+    if stage not in _MEASUREMENT_STAGES:
+        raise ValueError("unknown learning measurement stage")
+    return {"stage": stage} if binds_stage(inputs) else {}
+
+
+def bound_measurement(
+    record: object,
+    *,
+    inputs: Observation,
+    snapshot: TargetSnapshot,
+    case: Observation,
+    adapter_id: str,
+    stage: str,
+    source: str,
+) -> Observation:
+    """Use the same binding for retries, training history and watched gates."""
+    expected = stage_fields(inputs, stage)
+    if (
+        not isinstance(record, Observation)
+        or record.kind not in {"learning.measurement", "learning.measurement-failure"}
+        or record.source_refs != (inputs.ref, snapshot.ref, case.ref)
+        or record.target_snapshot != snapshot
+        or record.value.get("adapter_id") != adapter_id
+        or record.value.get("stage") != expected.get("stage")
+    ):
+        raise ValueError(f"{source} measurement does not match its exact inputs")
+    return record
 
 
 @runtime_checkable

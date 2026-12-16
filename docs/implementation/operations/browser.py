@@ -507,6 +507,9 @@ def learning(page: Page, binary: Path, home: Path, folder: Path) -> None:
         visit(page, url, route)
         expect(page.locator(".traceHero")).to_contain_text("4.5 → 1.5")
         expect(page.locator(".traceHero")).to_contain_text("Verification repeated 2 shadow cases")
+        expect(page.locator("#traceDetail")).to_contain_text(
+            "Measurement receipts identify the stage"
+        )
         expect(page.locator(".traceHero")).to_contain_text("Absolute error (distance units)")
         expect(page.locator("h1")).to_contain_text("Integer offset search")
         for text in [
@@ -2155,6 +2158,7 @@ def interrupted(page: Page, binary: Path, home: Path, folder: Path) -> None:
             assert doc == view and "private-" not in text and "private-" not in json.dumps(doc)
             assert "Planned panel overlap  2 cases. Matched in both panels  0." in text
             assert "phase verification · successful 1 · failed 1 · expected 4" in text
+            assert "measurement binding stage-v1" in text
             assert "adapter failures 1" in text and "repeated cases 2" not in text
             through = gate["seq"] - 1
             visit(page, url, route + "?at=" + str(through))

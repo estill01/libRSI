@@ -89,8 +89,12 @@ def _learn_stage(lines: list[str], row: Document) -> None:
             lines,
             "Comparison design",
             row,
-            "objectives guardrails training shadow verification verification_mode activation_requested",
+            "objectives guardrails training shadow verification verification_mode activation_requested measurement_binding",
         )
+        if row.get("measurement_binding") == "legacy":
+            lines.append(
+                "Legacy measurements lack a stage in their identity. Separate calls cannot be established from matching scores."
+            )
         _row(lines, "Context", row, "follow_up_depth history_count feedback_count")
         _roots(lines, row, "predecessor predecessor_input input_root baseline_root")
     elif stage in {"reflection", "hypothesis-generation"}:

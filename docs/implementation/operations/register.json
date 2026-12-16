@@ -609,6 +609,30 @@
       ],
       "acceptance": "A measurement from one panel must not stand in for a new call on another panel when case, strategy, output and adapter all match. Distinguish earlier passes without this binding.",
       "verify": "Reassign an otherwise identical shadow artifact to verification. Check writer retries, history and watched views. Exercise archived and pending formats and expose the evidence limit.",
+      "state": "checked",
+      "effect": "New passes distinguish otherwise identical measurements at different stages. Reassigned training or verification records were rejected. Pending legacy profiles reopened without upgrades. A separate v2 budget issue is tracked by C18.",
+      "evidence": [
+        "tests/test_learning_measurement_stage.py::test_repeated_panel_assignment_and_migration",
+        "tests/test_learning_measurement_stage.py::test_same_case_cannot_authorize_a_cached_measurement_from_another_stage",
+        "docs/implementation/operations/learning.md",
+        "docs/implementation/operations/browser.py"
+      ]
+    },
+    {
+      "id": "C18",
+      "title": "Resume the original verifier of a pre-v3 pass",
+      "needs": [
+        "C17",
+        "E4"
+      ],
+      "capabilities": [
+        "K02",
+        "K32",
+        "K36",
+        "K48"
+      ],
+      "acceptance": "For the historical single-submission budget, reconstruct a pre-v3 pending pass even when only its action cache survives. Reconcile a generic verifier failure without reissuing it. Retain stricter checks on new receipts and refuse divergent quotes.",
+      "verify": "Use the archived v2 timeout from the repository. Interrupt before and after reconciliation, check exact original bytes, active state, no duplicate work and a redacted watched rollback. Recheck both other saved budget versions and altered terms.",
       "state": "active",
       "effect": "unmeasured",
       "evidence": []
@@ -1370,7 +1394,8 @@
         "C15",
         "C16",
         "H4",
-        "C17"
+        "C17",
+        "C18"
       ],
       "capabilities": [
         "K40",

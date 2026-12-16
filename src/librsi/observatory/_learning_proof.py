@@ -9,7 +9,7 @@ from ..application import VERIFY_APPLICATION_ACTION_KIND, verification_input_fro
 from ..comparison import CandidateAssessment, SelectionDecision
 from ..facade.learning_history import LearningAttempt, _metrics
 from ..facade.learning_inputs import _records
-from ..facade.learning_records import TaskMeasurement
+from ..facade.learning_records import TaskMeasurement, bound_measurement
 from ..improvement import ImprovementResult
 from ..investigation import InvestigationResult
 from ..records import Observation, TargetSnapshot
@@ -146,18 +146,18 @@ class Proof:
     def values(self, row: Observation) -> dict[str, float]:
         return dict(TaskMeasurement(row.value["output"], row.value["value"]).scores(self.ids))
 
-    def _receipt(self, key: str, snapshot: TargetSnapshot, case: Observation) -> Observation:
-        row = self.reader.cached(self.attempt.pass_id, key)
-        if not isinstance(row, Observation):
-            raise ValueError("Missing learning measurement")
-        require(
-            row.kind in {"learning.measurement", "learning.measurement-failure"}
-            and row.target_snapshot == snapshot
-            and row.source_refs == (self.attempt.inputs.ref, snapshot.ref, case.ref)
-            and row.value["adapter_id"] == self.config["adapter_id"],
-            "Learning measurement does not match its inputs",
+    def _receipt(
+        self, stage: str, key: str, snapshot: TargetSnapshot, case: Observation
+    ) -> Observation:
+        return bound_measurement(
+            self.reader.cached(self.attempt.pass_id, key),
+            inputs=self.attempt.inputs,
+            snapshot=snapshot,
+            case=case,
+            adapter_id=self.config["adapter_id"],
+            stage=stage,
+            source="learning",
         )
-        return row
 
     def _batch(self, stage: str, assessment: CandidateAssessment) -> None:
         batch = assessment.batch
@@ -174,7 +174,7 @@ class Proof:
             snapshot = self.baseline if trial.trial.role == "baseline" else candidate
             case = rows[trial.trial.index]
             key = f"measure:{stage}:{snapshot.root}:{case.root}"
-            record = self._receipt(key, snapshot, case)
+            record = self._receipt(stage, key, snapshot, case)
             require(record.kind == "learning.measurement", "Failed measurement in comparison")
             scores = self.values(record)
             require(
@@ -250,7 +250,7 @@ class Proof:
                     break
                 key = f"measure:{stage}:{snapshot.root}:{case.root}"
                 require(key in keys and failure is None, "Invalid comparison prefix")
-                row = self._receipt(key, snapshot, case)
+                row = self._receipt(stage, key, snapshot, case)
                 saved.add(key)
                 if row.kind == "learning.measurement-failure":
                     failure = row.value["message"]

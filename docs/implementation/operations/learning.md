@@ -126,3 +126,31 @@ A learning profile uses the owner's `profile.json`, the original artifact direct
 The [reader](../../../src/librsi/observatory/_learning_reader.py) replays the exact bounded child histories and compares canonical action bytes, including metadata. The [comparison checks](../../../src/librsi/observatory/_learning_proof.py) reconcile criterion batches with stage-specific measurements. An interrupted final write remains pending while the pass binding is pending. A missing or altered input, ambiguous binding or concurrent modification prevents publication. The chronological order of callbacks is not recoverable. This is a logical explanation with aggregate costs. `adapter_calls` counts saved training and gate measurements, including failures and reused panels. The total excludes ordinary task collection, missing receipts and other unmetered work. Never add these amounts to nested runtime histories.
 
 The reader accepts up to a 4 MiB profile, 1,024 checked artifact reads, a 64 MiB combined expanded artifact and runtime history budget per pass, and the [ordinary workspace limits](../../observatory-native.md). Up to four aggregate pass displays are cached per watcher. Each reuse rechecks the saved generation of the database, bindings and touched artifacts. Concurrent writers may require a refresh. Use a trusted local directory. Content checks and hashes detect inconsistency, they do not authenticate a writer. A large host or custom store can publish its own authorized aggregates into the same operator history.
+
+## Verify the stage of a measurement
+
+The request for a new pass records `measurement_binding = "stage-v1"`.
+The measurement includes `stage` in its semantic value. When a verification
+adapter returns exactly the same score and output on a shadow case, the
+two observations still have different identities. The cache reader checks
+stage, pass, snapshot, case and adapter. The history reader checks training
+measurements and the watcher also checks each gate. A new pass with no
+recorded stage in a saved measurement fails this check. Timing remains
+metadata. The host remains responsible for the truth of its observations.
+
+A profile written at `0f3cefd` allowed a verification artifact to be replaced
+with the matching forward-shadow artifact. This changed the profile revision
+but still displayed 18 calls. The [stage checks](../../../tests/test_learning_measurement_stage.py)
+reject the same substitution on a new pass, both in the watched journal
+and at the adapter cache. A training substitution fails history validation.
+A real adapter still sees only two calls when a shadow retry and verification
+are requested. The successful recording and interrupted comparison were
+checked in the browser with `--only learning` and `--only interrupted`.
+
+Pending passes started without the new field keep their exact old input
+and result format. For these passes and earlier exports, matching scores
+cannot establish that an adapter was called separately at each stage.
+Current viewers identify the older binding as `legacy`. Reopening cannot
+add missing evidence. A cached terminal result remains a historical result.
+It neither reruns nor audits the measurement files. Read the native history
+to inspect the evidence.

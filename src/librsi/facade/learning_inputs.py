@@ -10,7 +10,7 @@ from ..identity import FrozenMap, digest, thaw
 from ..records import Observation, record_from_dict
 from .learning_history import attempt, ordered_inputs
 from .learning_host import case_from_record
-from .learning_records import LearningCase, LearningPolicy
+from .learning_records import STAGE_BINDING, LearningCase, LearningPolicy, binds_stage
 from .learning_store import LearningStore
 
 _DEFAULTS = {"history_limit": 2, "reflect_on_failure": False, "max_followups": 1}
@@ -188,6 +188,7 @@ def prepare(
     if existing is not None:
         # Old passes retain their original request shape. Only newly introduced
         # default options are elided; enabling/changing one rejects exact replay.
+        binds_stage(existing)
         saved = existing.value["configuration"]
         for key, default in _DEFAULTS.items():
             if key not in saved["policy"] and configuration["policy"][key] == default:
@@ -296,6 +297,7 @@ def prepare(
         value={
             "pass_id": pass_id,
             "learning_version": 3,
+            "measurement_binding": STAGE_BINDING,
             "sequence": 1 + max((row.value.get("sequence", 0) for row in previous), default=0),
             "configuration": configuration,
             "feedback": [row.to_dict() for row in feedback],

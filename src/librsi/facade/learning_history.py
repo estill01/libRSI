@@ -15,7 +15,13 @@ from ..rsi import RSIResult
 from ..runtime import ActionResult
 from .learning_host import case_from_record
 from .learning_reasoning import check_model_receipt, dispatch_marker, usage_scope
-from .learning_records import TaskMeasurement, metric_binding
+from .learning_records import (
+    STAGE_BINDING,
+    TaskMeasurement,
+    binds_stage,
+    bound_measurement,
+    metric_binding,
+)
 from .learning_requests import proposal_request, reasoning_run, reflection_request
 from .learning_results import LearningResult, LearningTerminal, learning_result
 from .learning_store import LearningReader, LearningStore
@@ -152,6 +158,7 @@ class LearningAttempt:
                 "criteria": stages,
                 "review": review,
                 "verification_mode": configuration.get("verification_mode", "legacy"),
+                "measurement_binding": STAGE_BINDING if binds_stage(self.inputs) else "legacy",
                 "planned_repeated_cases": planned,
                 "repeated_cases": planned,
                 "verification": None if verification is None else verification.disposition,
@@ -310,14 +317,15 @@ def attempt(store: LearningReader, inputs: Observation) -> LearningAttempt:
             row = store.cached(pass_id, key)
             if row is None:
                 continue
-            if (
-                not isinstance(row, Observation)
-                or row.kind not in {"learning.measurement", "learning.measurement-failure"}
-                or row.source_refs != (inputs.ref, snapshot.ref, case.record.ref)
-                or row.target_snapshot != snapshot
-                or row.value["adapter_id"] != inputs.value["configuration"]["adapter_id"]
-            ):
-                raise ValueError("historical measurement does not match its training inputs")
+            row = bound_measurement(
+                row,
+                inputs=inputs,
+                snapshot=snapshot,
+                case=case.record,
+                stage="training",
+                adapter_id=inputs.value["configuration"]["adapter_id"],
+                source="historical",
+            )
             if row.kind == "learning.measurement":
                 TaskMeasurement(row.value["output"], row.value["value"]).scores(ids)
             measurements.append(row)
