@@ -33,6 +33,14 @@ the corresponding table row in the current guide and regenerate the graph.
 A link check establishes that the guide exists. Verify the described operation
 and the privacy and cost boundaries separately.
 
+## Optional intelligence and computational knowledge
+
+The [integration map](intelligence/README.md) traces the existing owners of
+reasoning, experiments, provider charges, prior knowledge and verification.
+Open [L1](graph.html#L1) and choose **Whole branch** for the new work.
+[L14](graph.html#L14) and [L15](graph.html#L15) require separate evidence
+from independently operated systems.
+
 ## Working in parallel
 
 Open [graph.html](graph.html) locally. The initial view follows

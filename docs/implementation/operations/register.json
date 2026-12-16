@@ -11,7 +11,8 @@
     "G": "Application integration",
     "H": "Recursive effectiveness",
     "I": "Transfer qualification",
-    "J": "Installed operation"
+    "J": "Installed operation",
+    "L": "Distributed intelligence and knowledge"
   },
   "items": [
     {
@@ -1763,6 +1764,369 @@
       ],
       "acceptance": "A named deployment needs owner-defined scale and failure objectives, monitoring, isolation and authority to deploy.",
       "verify": "Independent environment-specific load, recovery and operational approval remain required. A local installation has narrower scope.",
+      "state": "external",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L1",
+      "title": "Trace the owner of each decision",
+      "needs": [
+        "A1",
+        "C9",
+        "C10",
+        "D6",
+        "G3",
+        "I1"
+      ],
+      "capabilities": [
+        "K02",
+        "K04",
+        "K06",
+        "K13",
+        "K20",
+        "K23",
+        "K24",
+        "K28",
+        "K42",
+        "K43",
+        "K45",
+        "K53"
+      ],
+      "acceptance": "Follow a native request, a funded inquiry, a claim and a recipient experiment through validation, charges and withdrawal. Identify the missing adapters.",
+      "verify": "Record entry points, data boundaries, existing tests and distinctions between advice, evidence and authority.",
+      "state": "checked",
+      "effect": "At 57e53f6 nine focused checks reproduced native behavior across learning, acquisition, economic ranking, scoped and portable claims, and recipient choice.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/README.md",
+        "tests/test_dsc_information.py::test_dsc_034_acquire",
+        "tests/test_observe_inquiry.py::test_delayed_disputed_answer_settles_once_and_expires_at_the_saved_clock",
+        "tests/test_observe_adaptive.py::test_verified_receipts_match_all_phases_without_writes_or_early_disclosure",
+        "tests/test_observe_research_policy.py::test_advice_can_agree_with_default_but_cannot_raise_the_price",
+        "tests/test_dsc_economics.py::test_dsc_022_alternatives",
+        "tests/test_exchange_portable.py::test_two_domains_share_the_rule_and_produce_different_witnesses",
+        "tests/test_exchange_scoped.py::test_contradiction_overrides_exclusion_and_missing_with_sorted_conflicts",
+        "tests/test_exchange_recipient.py::test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback",
+        "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Identify an exact consumer build",
+      "needs": [
+        "L1",
+        "J2"
+      ],
+      "capabilities": [
+        "K06",
+        "K43",
+        "K52",
+        "K53",
+        "K57"
+      ],
+      "acceptance": "Compare an installed package with a pinned wheel, full Python source identity and evaluator subset. Preserve exact version checks independently of interface probes.",
+      "verify": "Verify a clean installation. Change a non-evaluator file, the evaluator, or a digest and check which identities and permissions survive.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L3",
+      "title": "Bind typed intelligence requests and replies",
+      "needs": [
+        "L1"
+      ],
+      "capabilities": [
+        "K01",
+        "K04",
+        "K05",
+        "K06",
+        "K20",
+        "K25",
+        "K41",
+        "K53"
+      ],
+      "acceptance": "Allow a host to expose selected advisory stages through versioned, scoped, replayable messages. Refuse substitutions, undeclared fields, excess data and implicit authority.",
+      "verify": "Check round trips with an independent adapter, input minimization, reply identity, stale versions, malformed proposals and attempts to set policy.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L4",
+      "title": "Govern consultation and account for interrupted work",
+      "needs": [
+        "L3",
+        "L7",
+        "E4"
+      ],
+      "capabilities": [
+        "K06",
+        "K08",
+        "K13",
+        "K14",
+        "K20",
+        "K39",
+        "K40"
+      ],
+      "acceptance": "Admit a selected provider only within a current owner grant and funded ceiling. Preserve late fees, cancellation, held amounts and explicit denial without effect escalation.",
+      "verify": "Test preflight, changed permissions at return, provider refusal, missing verifier, overrun, uncertain settlement, replay and competing dispatches.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L5",
+      "title": "Use advice inside ordinary investigations",
+      "needs": [
+        "L4"
+      ],
+      "capabilities": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K10",
+        "K16",
+        "K17",
+        "K19",
+        "K20",
+        "K22",
+        "K25",
+        "K26",
+        "K30",
+        "K39"
+      ],
+      "acceptance": "Pass selected reasoning and retrieval into existing applications and compare outcomes locally. Support a host that operates without a provider and one that requires a verifier.",
+      "verify": "Exercise native proposals, interpretation and revision, inquiry, delegated work, bounded fallback and independent result checks through public interfaces.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L6",
+      "title": "Review evolving computational claims",
+      "needs": [
+        "L1",
+        "C6"
+      ],
+      "capabilities": [
+        "K19",
+        "K20",
+        "K22",
+        "K23",
+        "K41",
+        "K43",
+        "K44"
+      ],
+      "acceptance": "Bind premises, conditions, dependencies, counterexamples and revisions to checked results. Preserve scoped claims, bounded graphs, opaque representations and release boundaries.",
+      "verify": "Recompute on changed observations. Check missing, conflicting, stale and inapplicable evidence, meaning changes, invalid conversions and discriminating tests.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L7",
+      "title": "Compare intelligence sources after costs",
+      "needs": [
+        "L1",
+        "G2"
+      ],
+      "capabilities": [
+        "K11",
+        "K13",
+        "K15",
+        "K21",
+        "K28",
+        "K33",
+        "K37"
+      ],
+      "acceptance": "Rank authorized local, model, computational, knowledge and delegated options, combinations, deferral and doing nothing using independent owner estimates.",
+      "verify": "Check exact budget edges, uncertainty, latency, downstream charges, insufficient evidence, cheaper controls, unavailable routes and reproducible rankings.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L8",
+      "title": "Learn when to acquire intelligence",
+      "needs": [
+        "L7",
+        "C9"
+      ],
+      "capabilities": [
+        "K21",
+        "K23",
+        "K24",
+        "K34",
+        "K35",
+        "K36",
+        "K37",
+        "K38"
+      ],
+      "acceptance": "Learn by context from measured costs, failures and outcomes. Pin selection policy revisions and require independent qualification and owner approval.",
+      "verify": "Check separation of training and qualification, total effort, policy abstention, independently measured gain, drift, retirement and fallback.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L9",
+      "title": "Consider external research requests",
+      "needs": [
+        "L1",
+        "G2",
+        "G7"
+      ],
+      "capabilities": [
+        "K13",
+        "K26",
+        "K28",
+        "K30",
+        "K33",
+        "K53"
+      ],
+      "acceptance": "Treat demand, replications and commissioned questions as optional inputs to ordinary local prioritization. Keep host metrics and authority intact.",
+      "verify": "Compare against local candidates. Refuse unknown issuers, replays outside their scope, expired grants, withdrawn work and altered limits.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L10",
+      "title": "Retain qualified findings for reuse",
+      "needs": [
+        "L6"
+      ],
+      "capabilities": [
+        "K23",
+        "K32",
+        "K42",
+        "K43",
+        "K44",
+        "K45"
+      ],
+      "acceptance": "Carry positive and negative evidence, restrictions, comparisons, applicability and dependencies into a reusable record with explicit contribution rights.",
+      "verify": "Check adverse observations, changed conditions, separate licensing and disclosure, host withdrawal and rejection of unattached release claims.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L11",
+      "title": "Observe intelligence decisions in applications",
+      "needs": [
+        "L4",
+        "L6",
+        "C24"
+      ],
+      "capabilities": [
+        "K33",
+        "K47",
+        "K48",
+        "K49",
+        "K50",
+        "K56"
+      ],
+      "acceptance": "Explain selected and declined alternatives, authority, maximum and actual charges, knowledge status and independent outcomes in ordinary live and saved investigations.",
+      "verify": "Compare each displayed step with the host, verify protected fields are absent and check receipt changes, two viewport widths, offline playback and export fidelity.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L12",
+      "title": "Run a complete recipient investigation",
+      "needs": [
+        "L5",
+        "L10",
+        "L11"
+      ],
+      "capabilities": [
+        "K02",
+        "K13",
+        "K23",
+        "K30",
+        "K32",
+        "K33",
+        "K43",
+        "K45",
+        "K49"
+      ],
+      "acceptance": "Use an outside suggestion, check its conditions, measure it locally, decide on net value, record evidence and reconsider when conditions change.",
+      "verify": "Exercise an accepted change, an accurate but uneconomic suggestion and a stronger local alternative from an installed package. Reconcile the observable outcome.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L13",
+      "title": "Measure six matched acquisition strategies",
+      "needs": [
+        "L8",
+        "L12"
+      ],
+      "capabilities": [
+        "K13",
+        "K24",
+        "K33",
+        "K37",
+        "K38",
+        "K44",
+        "K46",
+        "K58"
+      ],
+      "acceptance": "Compare local, model, computation, retrieved knowledge, delegation and automatic choice on matched tasks including changes in conditions. Label all stand-ins.",
+      "verify": "Retain inputs, matched units, uncertainty, decisions, losses, time, work, total costs, missed gains, learned evidence and later reuse. Recompute independently.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L14",
+      "title": "Qualify independently maintained adapters",
+      "needs": [
+        "L2",
+        "L5",
+        "L9",
+        "L10",
+        "L11"
+      ],
+      "capabilities": [
+        "K04",
+        "K06",
+        "K20",
+        "K39",
+        "K43",
+        "K45",
+        "K52",
+        "K53",
+        "K58"
+      ],
+      "acceptance": "Qualify a named consumer and provider on their approved builds with real permissions and independent review of the negotiated contracts.",
+      "verify": "Owners must authorize exact artifacts, expiry and withdrawal tests, supported operations and cross-process replay. A local fixture cannot approve a different runtime.",
+      "state": "external",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "L15",
+      "title": "Measure independent incremental benefit",
+      "needs": [
+        "L13",
+        "L14"
+      ],
+      "capabilities": [
+        "K24",
+        "K33",
+        "K38",
+        "K44",
+        "K46",
+        "K58"
+      ],
+      "acceptance": "Run the six matched configurations with actual providers on independent applications, comparing direct alternatives after all charges.",
+      "verify": "Require owner-authorized workloads, calibrated prices, history, independently measured outcomes, shift and predeclared statistical analysis.",
       "state": "external",
       "effect": "unmeasured",
       "evidence": []

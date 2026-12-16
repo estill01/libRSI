@@ -19,6 +19,11 @@ demonstration catalog. Follow a matching fixture into the native workflow,
 including its decision, accounting, authority and persistence, before proposing
 new infrastructure.
 
+For work on optional intelligence, start with the [integration map](../docs/implementation/operations/intelligence/README.md)
+and [L1 dependencies](../docs/implementation/operations/graph.html#L1).
+Trace the owner of the request, authorization, measurement and invoice.
+Keep consumer-specific approval lists and credentials outside this repository.
+
 ### See an actual decision
 
 Follow [the ordinary host](../docs/observatory.md#inspect-an-application)
