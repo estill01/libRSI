@@ -1,0 +1,6 @@
+{
+  "schema": "librsi.metered.proposal/v1",
+  "source": "predeclared-stand-in",
+  "prompt_sha256": "cfd7445efc8ade30af0ca1173cdf4083560abda12c6965886a9ed5eac7694aa9",
+  "forwarded": [560, 640, 680]
+}

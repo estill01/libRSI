@@ -98,3 +98,22 @@ Report the 2.5% and 97.5% ordered endpoints (indices 100 and 3899)
 of the mean difference per task. These descriptive ranges summarize
 variation across constructed families. No significance or population
 claim follows from them.
+
+## Recording conventions before scoring
+
+The version 1 model interface returned no usable response. Freeze the
+[predeclared stand-in](model-v1.json). A subsequent response would require
+a new study. The stored proposal digest covers the exact synthetic prompt.
+The numerical projection alone cannot establish where a response originated.
+
+Record integer microUSD per task. Preserve the exact training total for
+the paired calculation, rounding reported means and interval endpoints
+to two decimal places only at display time. Ordered families are by
+ascending hint then index. Use 24 successive `randrange(24)` calls
+per draw. For each task report missed gain against the best fixed route
+or zero. Include the automatic training share when reporting its missed
+gain. Count gross savings only after verification and outcome checks.
+Report acquired probe batches, evaluation counts, verification and
+outcome batches, and the number of batches represented by each successful
+implementation separately. Time is a synthetic quote in seconds. Development
+uses the ordinary tariff, with disclosure allowed and no later shift.
