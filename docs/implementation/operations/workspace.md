@@ -65,3 +65,20 @@ navigation was unavailable in this test environment.
 See [learning](learning.md), [ordinary investigations](applications/observer.md),
 [recursive selection](recursion/observer.md), [Sessions](sessions.md) and
 [repeated read costs](performance/polling.md).
+
+
+## Inspect a running application
+
+The supervisor appends each control and observation. Polls and control replies can arrive out of order. The open page checks that both histories agree through their last common revision. It keeps the later observation. An incompatible prefix raises a warning and preserves the last readable record. This continuity check complements the journal’s server-side integrity checks. The native reader uses its own revisions because a projection can change shape.
+
+A failure to refresh marks the current view stale, including an open inspection dialog. Resume requires an up-to-date view. Pause and cancel remain available as requests to the host, and you need a subsequent receipt to know whether the request took effect. An already dispatched callback can finish and incur charges. Inspect the recorded usage before resubmission. The owner of a read-only connection operates controls separately.
+
+| Focused check on top of `bc17120` | Observation |
+| --- | --- |
+| `browser.py --only controls` | An ordinary application paused after one read, resumed, then cancelled during a third read. Two delayed replies could previously rewind the screen. The final export matched all three completed reads and the cancellation record. |
+| Same check with a lost connection and an incompatible response | The paused view kept the last result. The stale warning reached an open dialog. Focus returned to the same activity item across a later update. The original journal stayed authoritative. |
+| `--only observations` | Six unrelated observations used the same metric with two scales and two units. A similarly named finding could assign a false rejection. Only the single experiment counted. Exact small values survived in the report. The registered archive comparison still used nine development observations. |
+| `--only panels` | A [standalone application](applications/panels.md) reproduced its two panels. Both browser widths showed a reduction in payload size alongside the failed preservation rule. |
+| Five owner-level cases | [Pause, cancellation, in-flight invoices and queue behavior](../../../tests/test_observe_workspace.py) and [projection during a write](../../../tests/test_observe_native.py) retained their scoped guarantees. |
+
+Use `--only workspace` on the command above to repeat just the initial boundary check. Browser tests exercise localhost with isolated disposable hosts. A stale viewer cannot prove that a remote callback stopped, that a payment settled or that a host successfully applied a decision.

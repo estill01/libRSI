@@ -104,12 +104,7 @@ def populated(folder: Path) -> None:
 
 def counters(home: Path) -> None:
     """Host-supplied aggregates on an isolated server, using only the installed reader."""
-    import socket
-
-    import uvicorn
-
     from librsi.observatory.application_map import ProjectMap
-    from librsi.observatory.server import create_app
     from librsi.observatory.service import Service
     from librsi.tuning import Activity
 
@@ -121,14 +116,64 @@ def counters(home: Path) -> None:
     assert not window.record_total("outside", calls=9, elapsed_ns=10)
     approved = json.loads((home / "captions.json").read_bytes())
     mapped = ProjectMap(home / "inventory", labels=approved, activity=window)
-    with Observatory(home / "store", readonly=True) as station, socket.socket() as listener:
+    with Observatory(home / "store", readonly=True) as station:
+        serve(Service(station, application_map=mapped))
+
+
+def controls(home: Path) -> None:
+    """Hold an application callback across an actual cooperative control request."""
+    from librsi.observatory.service import Service
+
+    def run(ctx: Context) -> Outcome:
+        ctx.emit("plan", "Check three work items")
+        for i in range(1, 4):
+            ctx.checkpoint()
+            ctx.emit("stage", f"Reading item {i}", "Finish this read before changing state.")
+            command = input()
+            if command != "finish":
+                raise ValueError("Unexpected command")
+            print(json.dumps({"read": i}), flush=True)
+            ctx.emit("experiment", f"Read item {i}", usage={"evaluations": i})
+        return Outcome(
+            "All items checked",
+            "Finished",
+            "hold",
+            "Local test.",
+            "None.",
+            usage={"evaluations": 3},
+        )
+
+    with Observatory(home / "operations") as owner:
+        job = Investigation(
+            "reader",
+            "Read three items",
+            "Local test",
+            "Measurement",
+            "Check three items",
+            "Independent reads",
+            (),
+            {"evaluations": 3},
+            "Held callbacks",
+            run,
+        )
+        key = owner.submit(job, submission="reader")
+        serve(Service(owner), id=key)
+
+
+def serve(service, **meta) -> None:
+    import socket
+
+    import uvicorn
+
+    from librsi.observatory.server import create_app
+
+    with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         port = listener.getsockname()[1]
-        service = Service(station, application_map=mapped)
         site = create_app(service, port=port)
         server = uvicorn.Server(uvicorn.Config(site, access_log=False, log_level="warning"))
-        print(json.dumps({"url": f"http://127.0.0.1:{port}/"}), flush=True)
+        print(json.dumps({"url": f"http://127.0.0.1:{port}/", **meta}), flush=True)
         try:
             server.run(sockets=[listener])
         except KeyboardInterrupt:
@@ -140,5 +185,7 @@ def counters(home: Path) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "counters":
         counters(Path.cwd())
+    elif sys.argv[1] == "controls":
+        controls(Path.cwd())
     else:
         populated(Path(sys.argv[1]))

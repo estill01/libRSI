@@ -181,9 +181,16 @@
       ],
       "acceptance": "Give each metric its definition, comparator, direction, panel, observation and authority. Expose incomplete, negative and stale results accessibly.",
       "verify": "Check real browser navigation, mobile overflow, keyboard path, chart labels, event detail, history and reports.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Desktop and mobile checks covered unrelated readings, precision, paired panels, two delayed control replies, a lost connection, an incompatible history, preserved inspection focus, prefixes and reports. Cancellation retained all three dispatched reads. Five owner checks passed.",
+      "evidence": [
+        "docs/implementation/operations/workspace.md",
+        "docs/implementation/operations/applications/panels.md",
+        "docs/implementation/operations/browser.py",
+        "docs/implementation/operations/workspace_host.py",
+        "tests/test_observe_workspace.py::test_pause_stop_and_retained_charges",
+        "tests/test_observe_native.py::test_never_publishes_when_the_writer_advances_during_projection"
+      ]
     },
     {
       "id": "C1",
@@ -1195,7 +1202,7 @@
       ],
       "acceptance": "Keep current behavior, measured effects, historical evidence, limitations and external gates distinguishable on a single supported path.",
       "verify": "Validate the graph, scope of each cited test, recorded protocols and open dependencies. Recheck changed inputs before making claims.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

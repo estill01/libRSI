@@ -159,8 +159,10 @@ remove only that dedicated workspace.
 **Pause** and **Cancel** act at cooperative boundaries. An operation already
 under way can finish and be charged. **Resume** continues a paused run in
 the same process. A fast comparison may finish between screen updates. A
-lost connection leaves the last observation stale. Reopen the investigation
-before acting on it. On the next writable startup, unfinished work left by
+lost connection marks the last observation stale. Resume becomes available
+again after a successful read. You can still request cancellation. Verify
+the subsequent journal state before assuming a stop. A delayed control
+reply cannot undo a newer observation on the same history. On the next writable startup, unfinished work left by
 a previous owner is marked interrupted. Treat the last confirmed total as a
 lower bound. Check provider receipts and host state before starting another
 study. A cancelled or interrupted investigation is never restarted by replay.

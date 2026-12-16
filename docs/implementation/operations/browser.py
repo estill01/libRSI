@@ -67,6 +67,8 @@ def consumer(cli: Path, home: Path, task: str | None = None):
                 proc.send_signal(signal.SIGINT)
             assert proc.wait(timeout=10) == 0
         finally:
+            if proc.stdin and task == "controls":
+                proc.stdin.close()
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=15)
@@ -1870,6 +1872,108 @@ def panels(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def controls(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Delay control receipts behind a poll. The viewer must not move backwards."""
+    with consumer(binary, home, "controls") as source:
+        meta = source()
+        url = meta["url"]
+        endpoint = url + "api/runs/" + meta["id"]
+        visit(page, url, "run/" + meta["id"])
+        live = page.locator(".decision")
+        expect(live).to_contain_text("Reading item 1")
+        held = []
+
+        def delay(route):
+            receipt = route.fetch()
+            assert receipt.ok
+            held.append((route, receipt))
+
+        def dispatch(name):
+            click(page, name)
+            for _ in range(500):
+                if held:
+                    return
+                page.wait_for_timeout(10)
+            raise AssertionError("No control receipt")
+
+        def release():
+            route, response = held.pop()
+            with page.expect_response(lambda r: r.url == endpoint + "/control"):
+                route.fulfill(response=response)
+            page.wait_for_timeout(95)
+
+        page.route(endpoint + "/control", delay, times=1)
+        dispatch("Pause")
+        assert held[0][1].json()["state"] == "pausing"
+        assert source("finish") == dict(read=1)
+        expect(live).to_contain_text("Paused before another operation")
+        # The next GET has already acknowledged the pause. Keep this state
+        # visible even when the original control finally returns.
+        page.route(endpoint, lambda r: r.abort())
+        release()
+        assert "Paused before another operation" in live.inner_text(), live.inner_text()
+        resume = page.get_by_role("button", name="Resume", exact=True)
+        expect(page.locator("#fault")).to_contain_text("stale")
+        expect(resume).to_be_disabled()
+        expect(page.get_by_role("button", name="Cancel", exact=True)).to_be_enabled()
+        shot(page, folder, "control-stale")
+        page.unroute(endpoint)
+        expect(page.locator("#fault")).to_be_hidden()
+        expect(resume).to_be_enabled()
+        click(page, "Resume")
+        expect(live).to_contain_text("Reading item 2")
+        resize(page, 375)
+        inspect = page.locator("#activity .listItem").first
+        target = inspect.get_attribute("data-v")
+        inspect.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("dialog")).to_contain_text("Reading item 2")
+        # Feed a status with an incompatible prefix through a disposable
+        # browser response. Neither the displayed evidence nor the journal
+        # should change. The dialog must surface the stale warning too.
+        incompatible = page.request.get(endpoint).json()
+        incompatible["events"][-1]["revision"] = "a" * 64
+        incompatible["revision"] = "a" * 64
+        incompatible["events"][-1]["title"] = "Unrelated record"
+        page.route(endpoint, lambda r: r.fulfill(json=incompatible))
+        expect(page.locator("#connectionWarning")).to_contain_text("stale")
+        expect(page.locator("#connectionWarning")).to_be_visible()
+        expect(page.locator("#fault")).to_contain_text("differs")
+        expect(live).to_contain_text("Reading item 2")
+        page.unroute(endpoint)
+        expect(page.locator("#connectionWarning")).to_be_hidden()
+        assert source("finish") == dict(read=2)
+        expect(live).to_contain_text("Reading item 3")
+        expect(page.locator("dialog")).to_contain_text("Reading item 2")
+        page.keyboard.press("Escape")
+        expect(page.locator(f'#activity [data-v="{target}"]')).to_be_focused()
+        page.route(endpoint + "/control", delay, times=1)
+        dispatch("Cancel")
+        assert held[0][1].json()["state"] == "cancelling"
+        expect(live).to_contain_text("Waiting for work already dispatched")
+        assert source("finish") == dict(read=3)
+        expect(live).to_contain_text("Investigation cancelled")
+        release()
+        assert "Investigation cancelled" in live.inner_text()
+        expect(page.locator("[data-act=cancel]")).to_have_count(0)
+        shot(page, folder, "control-cancelled")
+        current = page.request.get(endpoint).json()
+        receipt, _ = exports(page)
+        assert (
+            current["state"] == "cancelled"
+            and current["usage"] == {"evaluations": 3}
+            and current == receipt
+        )
+        assert [e["title"] for e in current["events"] if e["kind"] == "experiment"] == [
+            "Read item 1",
+            "Read item 2",
+            "Read item 3",
+        ]
+        print(
+            "Verified pause, resume, stale recovery, keyboard focus and cancellation with two delayed control responses"
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1892,6 +1996,7 @@ def main() -> None:
             "comparisons",
             "observations",
             "panels",
+            "controls",
             "branches",
             "trials",
             "followup",
@@ -1921,6 +2026,7 @@ def main() -> None:
                 comparisons,
                 observations,
                 panels,
+                controls,
                 branches,
                 trials,
                 followup,

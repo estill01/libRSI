@@ -253,6 +253,9 @@ function toast(message) {
 }
 function fault(message = "") {
   stale = Boolean(message);
+  const resume = doc.querySelector('[data-act="resume"]');
+  if (resume) resume.disabled = stale;
+  if (dialog.open && $("#connectionWarning")) $("#connectionWarning").hidden = !stale;
   $("#fault").hidden = !stale;
   $("#fault").innerHTML = stale
     ? `<div class="between"><span>${esc(message)}</span>${btn("retry", "Refresh", "replay", "sm")}</div>`
@@ -295,7 +298,7 @@ function show(title, html) {
   stopPlay();
   if (run && playback != null) present();
   $("#popup").innerHTML =
-    `<div class="dialogTitle"><h2 id="dialogTitle">${esc(title)}</h2>${iconBtn("close", "close", "Close")}</div><div class="dialogBody"><div hidden class="notice" role="alert" id="modalError"></div>${html}</div>`;
+    `<div class="dialogTitle"><h2 id="dialogTitle">${esc(title)}</h2>${iconBtn("close", "close", "Close")}</div><div class="dialogBody"><div hidden class="notice" role="alert" id="modalError"></div><div id="connectionWarning" class="notice" role="status" ${stale && run ? "" : "hidden"}>The connection needs attention. This snapshot may be stale.</div>${html}</div>`;
   if (!dialog.open) {
     restoreFocus = document.activeElement;
     dialog.showModal();
@@ -305,11 +308,12 @@ function show(title, html) {
     preventScroll: true,
   });
 }
+const errorText = (e) =>
+  e instanceof ApiError
+    ? e.message
+    : "The view is unavailable. Refresh the workspace and inspect the last saved report.";
 function problem(e) {
-  const message =
-    e instanceof ApiError
-      ? e.message
-      : "The view is unavailable. Refresh the workspace and inspect the last saved report.";
+  const message = errorText(e);
   if (dialog.open && $("#modalError")) {
     $("#modalError").hidden = false;
     $("#modalError").textContent = message;
@@ -1073,32 +1077,55 @@ function runButtons(r) {
         buttons +=
           r.state === "running"
             ? btn("pause", "Pause", "pause")
-            : btn("resume", "Resume", "play", "primary");
+            : btn("resume", "Resume", "play", "primary", "", stale);
       }
       if (r.state !== "cancelling") buttons += btn("cancel", "Cancel", "stop", "danger");
     } else if (fromDemo) buttons += btn("demo", "Review a new run", "play", "primary", r.plan.key);
   }
   return buttons;
 }
+// A poll can replace the live page while its older evidence is open in a
+// modal. Keep the trigger, including which copy of the event was selected.
+function retainFocus(render) {
+  const modal = dialog.open;
+  const el = modal ? restoreFocus : document.activeElement;
+  if (!el || !doc.contains(el)) return render();
+  const action = el.dataset.act,
+    value = el.dataset.v,
+    href = el.getAttribute("href");
+  const inPlot = Boolean(el.closest("#plot"));
+  const cls = el.getAttribute("class") || "";
+  const id = el.id;
+  render();
+  if (el.isConnected) return;
+  const hits = Array.from(doc.querySelectorAll("button,[tabindex],input,select,a,summary")).filter(
+    (n) =>
+      id
+        ? n.id === id
+        : href
+          ? href === n.getAttribute("href")
+          : action
+            ? n.dataset.act === action && n.dataset.v === value
+            : n.tagName === "SUMMARY" &&
+              el.tagName === "SUMMARY" &&
+              el.textContent === n.textContent,
+  );
+  const match =
+    hits.find(
+      (n) => (n.getAttribute("class") || "") === cls && Boolean(n.closest("#plot")) === inPlot,
+    ) ||
+    hits[0] ||
+    (["pause", "resume"].includes(action) &&
+      doc.querySelector('[data-act="pause"],[data-act="resume"]')) ||
+    doc;
+  if (modal) restoreFocus = match;
+  else match.focus({ preventScroll: true });
+}
 function preserve(html) {
-  const el = document.activeElement,
-    focused = el && doc.contains(el);
-  const anchor = focused
-    ? { action: el.dataset.act, v: el.dataset.v, id: el.id, href: el.getAttribute("href") }
-    : null;
-  doc.innerHTML = html;
-  draw();
-  if (anchor) {
-    const replacement = Array.from(doc.querySelectorAll("button,[tabindex],input,select,a")).find(
-      (n) =>
-        anchor.id
-          ? n.id === anchor.id
-          : anchor.href
-            ? anchor.href === n.getAttribute("href")
-            : anchor.action && n.dataset.act === anchor.action && n.dataset.v === anchor.v,
-    );
-    replacement?.focus({ preventScroll: true });
-  }
+  retainFocus(() => {
+    doc.innerHTML = html;
+    draw();
+  });
 }
 function present() {
   const r = run;
@@ -1318,21 +1345,36 @@ function schedule(version) {
   if (!offline && playback == null && run && (!terminal(run.state) || run.mode === "native"))
     poll = setTimeout(() => observe(version), run.mode === "native" ? 2200 : 480);
 }
+// A control reply and a poll can finish in any order. A supervisor's
+// history is append-only. Native projections may legitimately change shape.
+function receive(data) {
+  if (data.id !== run.id || data.mode !== run.mode)
+    throw new ApiError("Unexpected history. Reopen the investigation.");
+  if (run.mode !== "native") {
+    const earlier = data.seq < run.seq ? data : run;
+    const later = earlier === data ? run : data;
+    if (later.events[earlier.seq - 1]?.revision !== earlier.revision)
+      throw new ApiError(
+        "This history differs from the last observation. Verify the original journal before continuing.",
+      );
+    if (data.seq < run.seq) return;
+  }
+  if (stale) fault();
+  if (run.revision === data.revision) return;
+  const recent = findings(data.events);
+  if (recent.length > lastFinding) toast("New finding · " + recent.at(-1).title);
+  lastFinding = recent.length;
+  latest = run = data;
+  present();
+}
 async function observe(version) {
   if (version !== generation || playback != null || !run) return;
   try {
     const data = await getRun(run.id);
     if (version !== generation || playback != null) return;
-    if (stale) fault();
-    if (run.revision !== data.revision && (run.mode === "native" || data.seq >= run.seq)) {
-      const recent = findings(data.events);
-      if (recent.length > lastFinding) toast("New finding · " + recent.at(-1).title);
-      lastFinding = recent.length;
-      latest = run = data;
-      present();
-    }
+    receive(data);
   } catch (e) {
-    if (version === generation) problem(e);
+    if (version === generation && playback == null) fault(errorText(e));
   }
   if (version === generation) schedule(version);
 }
@@ -1602,12 +1644,24 @@ async function action(name, value) {
     case "pause":
     case "resume":
     case "cancel": {
-      const id = run.id;
-      const data = await api(dataPath(id) + "/control", { action: name });
-      if (run?.id === id && playback == null) {
-        latest = run = data;
-        present();
-        schedule(generation);
+      if (
+        !run ||
+        playback != null ||
+        info.readonly ||
+        run.mode === "native" ||
+        (name === "resume" && stale)
+      )
+        return;
+      const id = run.id,
+        version = generation;
+      try {
+        const data = await api(dataPath(id) + "/control", { action: name });
+        if (version === generation && run?.id === id && playback == null) {
+          receive(data);
+          schedule(version);
+        }
+      } catch (e) {
+        if (version === generation && playback == null) throw e;
       }
       return;
     }
@@ -1704,6 +1758,6 @@ document.addEventListener("change", (e) => {
 window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", () => {
   if (innerWidth > 1050) menu(false);
-  draw();
+  retainFocus(draw);
 });
 navigate();
