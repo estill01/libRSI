@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from fractions import Fraction
+from math import ceil
 
 from ...discovery.economics import _amount
 from ...identity import digest
@@ -170,6 +172,91 @@ def compare(
         max_delay=max_delay,
         policy=policy,
         binding=binding,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PriceLimit:
+    """What-if sensitivity to one price, in exact owner units. No bidding authority."""
+
+    selection: str
+    route: str
+    competitor: str
+    quantum: Fraction
+    maximum: Fraction | None
+    cash_limit: Fraction | None
+    break_even: Fraction | None
+    blocked: tuple[str, ...]
+
+
+def price_limit(
+    demand: Demand,
+    alternatives: Sequence[Alternative],
+    route: str,
+    *,
+    quantum: float,
+    now: int,
+    available: float,
+    permit: Permit = _deny,
+    delay_price: float = 0,
+    margin: float = 0,
+    max_delay: float | None = None,
+) -> PriceLimit:
+    """Highest whole price increment strictly beating the best feasible rival.
+
+    Vary just the route's quoted cost, holding its other commitments fixed.
+    The cash limit is inclusive. Matching a rival or the owner's margin is
+    insufficient. This is a direct forecast, independent of learned advice.
+    Every actual new quote requires another comparison and terms review.
+    """
+    tick = _price(_amount(quantum))
+    if not tick:
+        raise ValueError("supply a positive price increment")
+    plan = compare(
+        demand,
+        alternatives,
+        now=now,
+        available=available,
+        permit=permit,
+        delay_price=delay_price,
+        margin=margin,
+        max_delay=max_delay,
+    )
+    if route not in plan.estimates:
+        raise ValueError("unknown alternative")
+    best = next(name for name in plan.ranking if name != route)
+    row = plan.estimates[route]
+    # A price change cannot clear a held premise, even if the owner chose
+    # the same reason text as the native price or margin checks.
+    blocked = set(row["offer"]["blocked"])
+    blocked.update(set(row["reasons"]) - {"cap:dollars", "low_value"})
+    if blocked:
+        return PriceLimit(plan.root, route, best, tick, None, None, None, tuple(sorted(blocked)))
+
+    def net(name: str) -> Fraction:
+        result = plan.estimates[name]
+        if "net_ratio" in result:
+            return Fraction(*result["net_ratio"])
+        return _price(result["net"])
+
+    offer = row["offer"]
+    cash = _price(available) - _price(offer["implementation"]) - _price(offer["verification"])
+    threshold = _price(margin) if best == "stop" else max(_price(margin), net(best))
+    limit = net(route) + _price(offer["cost"]) - threshold
+    ticks = min(cash // tick, ceil(limit / tick) - 1)
+    if cash < 0:
+        blocked.add("fixed_cost")
+    if limit <= 0:
+        blocked.add("insufficient_advantage")
+    return PriceLimit(
+        plan.root,
+        route,
+        best,
+        tick,
+        ticks * tick if ticks >= 0 else None,
+        cash,
+        limit,
+        tuple(sorted(blocked)),
     )
 
 

@@ -16,6 +16,7 @@ from librsi.intelligence.demand import (
     compare,
     derive,
     prepare,
+    price_limit,
     receive,
 )
 from librsi.intelligence.opportunities import Grant, Signal, consider
@@ -314,6 +315,10 @@ def test_joint_value_needs_joint_evidence_and_live_members():
     with pytest.raises(ValueError, match="joint assessment"):
         replace(pair, assessment=BUY.assessment)
     assert compare(NEED, [BUY, pair], now=20, permit=allow, available=10).choice == "both"
+    threshold = price_limit(
+        NEED, [BUY, pair], "buy", now=20, permit=allow, available=10, quantum=0.01
+    )
+    assert threshold.competitor == "both" and threshold.maximum is None
     assert (
         compare(
             NEED, [BUY, pair], now=20, permit=lambda c: c.subject != extra.root, available=10

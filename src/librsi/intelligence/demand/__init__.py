@@ -4,7 +4,7 @@ from ._attention import Attention, Feedback, Preview, fit_attention, preview
 from ._evidence import Assessment, Evidence, Request, assess, prepare, receive
 from ._followup import Outcome, Window, followup
 from ._leads import Check, Interest, Lead, Match, Permit, Scan, disclose, scan
-from ._menu import Alternative, commission, compare
+from ._menu import Alternative, PriceLimit, commission, compare, price_limit
 from ._needs import Demand, Requirement, Target, derive
 
 __all__ = [
@@ -21,6 +21,7 @@ __all__ = [
     "Outcome",
     "Permit",
     "Preview",
+    "PriceLimit",
     "Request",
     "Requirement",
     "Scan",
@@ -35,6 +36,7 @@ __all__ = [
     "followup",
     "prepare",
     "preview",
+    "price_limit",
     "receive",
     "scan",
 ]

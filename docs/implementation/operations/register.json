@@ -2898,9 +2898,14 @@
       ],
       "acceptance": "Show a local break-even price against credible alternatives on the same horizon, including cash, delay, risk and setup. Preserve unavailable reasons and do not infer a seller price, authority or a buyer bid.",
       "verify": "Exercise a stronger experiment, stopping, an unknown benefit, a price cap, a changed license, a competing bundle and exact ties under fractional values.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "An exact price grid bounds one quote by cash and strict advantage over the best eligible competing route or the owner's minimum. Unknown inputs and rights blocks yield no usable price.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_price.py::test_maximum_beats_the_next_best_choice_and_margin_strictly",
+        "tests/test_intelligence_demand_price.py::test_exact_decimal_cost_and_risk_limits_match_fresh_comparisons",
+        "tests/test_intelligence_demand_menu.py::test_joint_value_needs_joint_evidence_and_live_members"
+      ]
     },
     {
       "id": "M17",

@@ -205,6 +205,34 @@ benefit cannot win. The selection retains a zero-value stop option and
 the reasons for every ineligible route. Feed only permitted development
 work to the existing [acquisition policy](intelligence-selection.md).
 
+## Check the price against a rival
+
+Use `price_limit` privately to vary one quoted cost. It recomputes the
+direct forecast at current terms and holds the rest of the route fixed.
+
+```python
+from fractions import Fraction
+from librsi.intelligence.demand import price_limit
+
+grants.add(Check(need.root, "inspect", lead.root))
+limit = price_limit(need, [trial, buy], "index", now=113, available=20,
+                    quantum=0.01, delay_price=0.5, permit=grants.__contains__)
+assert limit.competitor == "pilot" and limit.break_even == 6
+assert limit.maximum == Fraction(599, 100)
+```
+
+Here the method is worth 10 before paying the seller. The experiment
+is worth 4. A price of 6 would only tie. The highest cent increment that
+strictly improves on the experiment is 5.99. A cash cap of 6 would leave
+just 3 after fixed setup and verification charges. Use one quantum of the
+declared currency. `maximum=None` means no defensible price under the
+stated assumptions. Zero means the route still wins at zero cost to
+acquire. The owner's minimum margin is also strict. The result is
+sensitive to alternatives, volume, deadlines and risk. Reprice a bundle
+as a whole. The calculation omits any learned override. Never treat the
+result as a bid, negotiating instruction or permission to accept a
+different quote. Recheck the actual new commitments in a fresh comparison.
+
 ## Request a commission
 
 Use `commission(need, menu, plan, signal, now=..., available=..., permit=...)`
