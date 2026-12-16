@@ -47,6 +47,7 @@ OBSERVATORY_ASSETS = (
     "static/project.js",
     "static/workers.js",
     "static/workers.json",
+    "static/targets.js",
     "static/history.js",
     "static/goals.js",
     "static/app.css",

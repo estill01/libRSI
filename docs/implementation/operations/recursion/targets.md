@@ -70,3 +70,14 @@ of 24 distinct inputs yet lost 97/47 units per request at the recorded
 frequencies. No additional case was run by the reader. The application
 files were unchanged. A further 15-objective case preserved a failure
 at position 15 even when the 12 displayed metrics passed.
+
+The [browser driver](../browser.py) (`--only targets`) used nine ordinary
+watched profiles. A proposed selector tied grid search after 24 paid
+evaluations. A second selector used 72 of 84 total evaluations and its
+protected projected benefit exceeded its cost by 22 utility units. This
+remains conditional on future searches. Other cases cover an unpaid hold,
+nested decline, interrupted measurement, the three target vetoes and an
+automatic adoption. The browser opened the matching governance pass and
+refused a different result digest. Earlier snapshots omitted subsequent
+comparisons and the pass link. JSON and text exports were checked alongside
+the desktop and 360 px views. The watched trees were unchanged.

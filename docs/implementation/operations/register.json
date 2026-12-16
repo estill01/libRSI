@@ -447,12 +447,14 @@
       ],
       "acceptance": "Keep selector outcomes independent from target qualification. Preserve anonymous priority order, paired uncertainty, rule failures, supplied request weights, adoption, repeat verification and optional forecasts in watched investigations.",
       "verify": "Show a favorable primary metric overruled by a protected criterion, a failed rule, a repeated or independent verification, a weighted veto and a pending invoice. Fail on inconsistent aggregate evidence, check redaction, earlier steps, browser and export.",
-      "state": "active",
-      "effect": "Twelve focused cases include three distinct vetoes, six inconsistent journals, two verified adoptions and a protected failure outside the displayed subset. Text and JSON retained the reasons. Browser comparison pending.",
+      "state": "checked",
+      "effect": "Twelve focused cases and nine watched investigations verified protected and weighted vetoes, inclusive cost, nested selection, incomplete work and parent-to-pass identity. Six rehashed inconsistencies and a mismatched pass link were rejected. The 15th protected check still vetoed beyond the 12 displayed.",
       "evidence": [
         "docs/implementation/operations/recursion/targets.md",
         "tests/test_observe_targets.py",
-        "src/librsi/observatory/_native_targets.py"
+        "src/librsi/observatory/_native_targets.py",
+        "docs/implementation/operations/browser.py",
+        "src/librsi/observatory/static/targets.js"
       ]
     },
     {

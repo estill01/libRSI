@@ -105,7 +105,7 @@ const trace = (() => {
     const last = r.events.at(-1);
     const out = r.outcome;
     const status = out?.decision || (playback != null ? "saved step" : r.state);
-    const note = out?.summary || last.detail || issue(r);
+    const note = context.explanation || out?.summary || last.detail || issue(r);
     const heading = out
       ? r.mode === "native"
         ? "Host decision"
@@ -115,7 +115,7 @@ const trace = (() => {
         : "Last observation";
     return `<section class="card traceHero">
       <div class="stack tight"><div class="actions"><span class="eyebrow">${esc(heading)}</span>${statusTag(status)}</div>
-      <h2>${esc(out?.title || last.title)}</h2><p>${esc(note)}</p>
+      <h2>${esc(context.headline || out?.title || last.title)}</h2><p>${esc(note)}</p>
       ${context.caution ? `<p class="caution">${ico("help")}${esc(context.caution)}</p>` : ""}
       <div class="actions">${open(last, out ? "Inspect decision" : "Inspect step")}${btn("plan", "Method & permissions", "target", "link")}</div></div>
       ${context.facts ? `<div class="traceFacts">${context.facts}</div>` : ""}
@@ -182,6 +182,7 @@ const trace = (() => {
     if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
       return networkView.verification(r);
     if (r.plan.key === "matching" && teaching.lesson(r)) return controllerView.matches(r);
+    if (r.mode === "native" && r.plan.key === "native-investigation") return targetView.read(r);
     if (r.mode === "native" && r.plan.key === "native-runtime") return runtimeView.read(r);
     if (r.mode === "native" && r.plan.key === "native-session") return controllerView.read(r);
     const adaptive = r.mode === "native" && r.plan.key === "native-learning";
@@ -205,6 +206,7 @@ const trace = (() => {
         : "";
     return (
       labels +
+      (owner && r.plan.key === "native-investigation" ? targetView.detail(e) : "") +
       (owner && r.plan.key === "native-runtime" ? runtimeView.detail(e) : "") +
       (owner && r.plan.key === "native-session" ? controllerView.detail(e) : "") +
       (evidence.stage && evidence.threshold != null ? learningView.details(e, r) : "") +

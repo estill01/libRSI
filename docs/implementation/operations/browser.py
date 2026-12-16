@@ -1472,6 +1472,131 @@ def workers(page: Page, binary: Path, home: Path, folder: Path) -> None:
     print("Verified immutable receipt, seven gates, 420 assignments, mobile and no dispatch")
 
 
+def targets(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    fixture = profiles(home, "targets")
+    before = snapshot(fixture)
+    writes = []
+
+    def check(request):
+        if request.method != "GET":
+            writes.append(request.method)
+
+    page.on("request", check)
+    examples = {
+        "veto": [
+            "tied Grid search",
+            "24 evaluations within total",
+            "Selector versus grid",
+            "qualification lower bound Unmeasured",
+            "322",
+        ],
+        "passed": [
+            "Selector qualified for this investigation",
+            "72 evaluations within total",
+            "Prior studies",
+            "Baseline at completion",
+        ],
+        "held": ["Estimated benefit falls short against Grid", "0 evaluations within total"],
+        "nested": [
+            "Selector depth 2",
+            "26 evaluations including deeper work",
+            "55 evaluations within total",
+            "recommendation only",
+        ],
+        "pending": [
+            "An evaluation is unsettled",
+            "1 evaluation within total",
+            "Target",
+            "Unconfirmed",
+        ],
+        "weighted": [
+            "47 requests across 24 distinct cases",
+            "23 wins",
+            "1 failed frequency check",
+            "-2.06383 per request",
+        ],
+        "constraint": ["violated a hard rule on 1 metric"],
+        "protected": ["Protected objective 2 required a gain", "1 missed threshold"],
+        "governed": [
+            "The host adopted a verified change",
+            "Inspect matching AdaptiveLoop pass",
+            "13",
+        ],
+    }
+    for name, expected in examples.items():
+        resize(page, 1360)
+        with serve(binary, home, "--read-only", "--watch", str(fixture / name)) as url:
+            items = page.request.get(url + "api/native").json()["journals"]
+            key = next(o["id"] for o in items if o["kind"] == "investigation")
+            route = "run/" + key
+            view = page.request.get(url + "api/runs/" + key).json()
+            visit(page, url, route)
+            main = page.locator("main")
+            for phrase in expected:
+                expect(main).to_contain_text(phrase)
+            expect(main).not_to_contain_text("undefined")
+            result = view["events"][-1]["evidence"]["decision"]
+            downloaded, report = exports(page)
+            assert view == downloaded
+            assert "account_sensitive" not in report + json.dumps(downloaded)
+            if name == "veto":
+                assert result["recursion"]["controls"][0]["development_gain"] == 0
+                shot(page, folder, "grid-tie")
+                click(page, "Measurements")
+                page.locator(".traceItem").first.press("Enter")
+                expect(page.locator("dialog")).to_contain_text("Expected reward")
+                page.keyboard.press("Escape")
+            if name == "passed":
+                assert result["recursion"]["repayment"]["net"] == 22
+                click(page, "Costs & models")
+                expect(main).to_contain_text("Estimated net after checks")
+                expect(main).to_contain_text("22")
+                expect(main).to_contain_text("Actual future value is unknown")
+                shot(page, folder, "estimated-reuse")
+                stop = next(
+                    e["seq"]
+                    for e in view["events"]
+                    if e["evidence"].get("stage") == "selector-development"
+                )
+                visit(page, url, route + "?at=" + str(stop))
+                expect(main).not_to_contain_text("Selector qualified")
+                partial, text = exports(page, f"Export through step {stop}")
+                assert not partial.get("outcome")
+                assert result["recursion"]["study_root"] not in text + json.dumps(partial)
+            if name == "weighted":
+                assert "requests 47" in report and "failed metrics 1" in report
+                shot(page, folder, "frequency-veto")
+                click(page, "Measurements")
+            resize(page, 360)
+            if name == "weighted":
+                main.get_by_text(
+                    "Protected objective 2 · Higher is better", exact=True
+                ).first.scroll_into_view_if_needed()
+            shot(page, folder, "target-" + name + "-mobile")
+            if name == "governed":
+                assert result["native_root"] in report and result["learning_journal"] in report
+                click(page, "Inspect matching AdaptiveLoop pass", link=True)
+                expect(main).to_contain_text("Change verified at pass end")
+                client, summary = exports(page)
+                assert client["id"] == result["learning_journal"]
+                assert (
+                    client["events"][-1]["evidence"]["decision"]["result_root"]
+                    == result["native_root"]
+                )
+                assert result["native_root"] in summary
+                bad = page.url.replace(result["native_root"], "0" * 64)
+                page.goto(bad)
+                expect(page.locator("#fault")).to_contain_text("does not match")
+                expect(page.locator(".traceHero")).to_have_count(0)
+                visit(page, url, route + "?at=" + str(view["seq"] - 1))
+                expect(main).not_to_contain_text("Inspect matching AdaptiveLoop pass")
+    assert snapshot(fixture) == before and not writes
+    page.remove_listener("request", check)
+    print(
+        "Verified 9 watched investigations, protected and recursive decisions, held prefixes and pass identity"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1488,6 +1613,7 @@ def main() -> None:
             "reasoning",
             "accounts",
             "controllers",
+            "targets",
             "decisions",
             "intelligence",
             "branches",
@@ -1513,6 +1639,7 @@ def main() -> None:
                 reasoning,
                 accounts,
                 controllers,
+                targets,
                 decisions,
                 intelligence,
                 branches,

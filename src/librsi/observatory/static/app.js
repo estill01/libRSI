@@ -1067,7 +1067,7 @@ function present() {
     .join("");
   const summary = heading(
     r.plan.title,
-    r.plan.objective,
+    rich?.subheading || r.plan.objective,
     runButtons(r),
     `<div class="row">${scope}${badge}</div>`,
   );
@@ -1316,6 +1316,15 @@ async function navigate() {
       const query = new URLSearchParams(params);
       const at = query.get("at");
       const pin = query.get("revision");
+      const companion = query.get("result");
+      if (
+        companion !== null &&
+        (at !== null ||
+          pin !== null ||
+          !/^[a-f0-9]{64}$/.test(companion) ||
+          !/^native-[a-f0-9]{32}$/.test(id))
+      )
+        throw new ApiError("Choose the recorded verification pass.");
       if (
         pin !== null &&
         (!/^[a-f0-9]{64}$/.test(pin) || at !== null || !/^live-[a-f0-9]{32}$/.test(id))
@@ -1340,6 +1349,15 @@ async function navigate() {
         if (pin && (current.state !== "completed" || current.revision !== pin))
           throw new ApiError("The recorded application revision is unavailable.");
         if (version !== generation) return;
+        if (
+          companion !== null &&
+          (current.mode !== "native" ||
+            current.plan.key !== "native-learning" ||
+            current.events.at(-1)?.evidence?.decision?.result_root !== companion)
+        )
+          throw new ApiError(
+            "This pass does not match the parent investigation. Reopen the matching journal.",
+          );
         latest = run = current;
       }
       shell();
@@ -1347,7 +1365,8 @@ async function navigate() {
       present();
       const event = Number(query.get("inspect"));
       if (Number.isInteger(event) && event >= 1 && event <= run.seq) inspect(event);
-      schedule(version);
+      // This link identifies one completed result. Never poll into a different pass.
+      if (companion === null) schedule(version);
       return;
     }
     if (["runs", "findings", "demo-history"].includes(route))

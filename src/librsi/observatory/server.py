@@ -37,6 +37,7 @@ ASSETS = {
     "project.js": "text/javascript",
     "workers.js": "text/javascript",
     "workers.json": "application/json",
+    "targets.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",

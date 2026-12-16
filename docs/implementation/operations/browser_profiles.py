@@ -207,6 +207,49 @@ def decisions(path: Path) -> None:
     diag.test_nonadditive_quantiles_get_no_synthetic_contrasts(path / "quantile")
 
 
+def targets(path: Path) -> None:
+    from shutil import copytree
+
+    from examples.strategy_reuse import investigation, populate
+    from librsi.autonomous import RSI
+    from librsi.contextual import ReuseEconomics
+    from tests.test_observe_recursion import _nested
+    from tests.test_observe_targets import _adopt, _case
+    from tests.test_selector_preflight import _request
+
+    _nested(path / "nested")
+    _case(path / "weighted", "weighted")
+    _case(path / "protected", "protected")
+    _case(path / "constraint", "constraint")
+    for name, args in (
+        ("veto", _request("tie", method="grid")),
+        ("passed", _request("selected", method="random", terms=ReuseEconomics(200, 2, 1, 5.25))),
+        ("held", _request("held", method="grid", floor=1)),
+    ):
+        if name != "held" and not (path / "source").exists():
+            assert populate(RSI.open(path / "source")) == 48
+        if name != "held":
+            copytree(path / "source", path / name)
+        RSI.open(path / name).improve(**args)
+
+    params = investigation("pending")
+    original = params["evaluator"]
+
+    def interrupted(config, case):
+        if config["wait"] != 63:
+            raise KeyboardInterrupt
+        return original(config, case)
+
+    params["evaluator"] = interrupted
+    try:
+        RSI.open(copytree(path / "source", path / "pending")).improve(**params)
+    except KeyboardInterrupt:
+        pass
+    else:
+        raise AssertionError("Expected unsettled callback")
+    _adopt(path / "governed", False)
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
@@ -215,6 +258,7 @@ if __name__ == "__main__":
         "reasoning": reasoning,
         "controllers": controllers,
         "branches": branches,
+        "targets": targets,
         "decisions": decisions,
         "accounts": accounts,
         "later": later,
