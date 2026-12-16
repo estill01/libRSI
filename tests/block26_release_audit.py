@@ -50,6 +50,7 @@ OBSERVATORY_ASSETS = (
     "static/targets.js",
     "static/contrasts.js",
     "static/panels.js",
+    "static/intelligence.js",
     "static/economics.js",
     "static/history.js",
     "static/goals.js",

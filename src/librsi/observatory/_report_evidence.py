@@ -7,6 +7,8 @@ from typing import Any
 from .comparisons import SCHEMA as PAIRED
 from .comparisons import SOURCE as MEASUREMENT
 from .contracts import Document
+from .intelligence import SCHEMA as INTELLIGENCE
+from .intelligence import SOURCE as INTELLIGENCE_SOURCE
 from .reuse import LEGACY as LEGACY_REUSE
 from .reuse import SCHEMA as REUSE
 from .reuse import SOURCE as PILOT
@@ -55,7 +57,7 @@ def _learning(lines: list[str], data: Document) -> None:
         lines,
         "Reasoning",
         data,
-        "reflected reasoning_calls model_receipts provider_attempts unknown_charges",
+        "reflected reasoning_calls model_receipts intelligence_receipts provider_attempts unknown_charges",
     )
     _row(
         lines,
@@ -113,6 +115,12 @@ def _learn_stage(lines: list[str], row: Document) -> None:
             "action_status failure_class model_evidence uses_reflection reasoning_usage_scope",
         )
         _roots(lines, row, "request_root result_root")
+        if row.get("intelligence_incomplete"):
+            lines.append("Incomplete consultation. Check the local account before retrying.")
+        if isinstance(c := row.get("intelligence"), dict):
+            _row(lines, "Source selection", c, "kind reason count eligible")
+            _consultation(lines, c)
+            _roots(lines, c, "selection_root consultation_root receipt_root")
         for i, root in enumerate(row.get("candidate_roots", []), start=1):
             lines.append(f"Candidate {i} root  {root}")
     elif stage == "investigation":
@@ -948,6 +956,78 @@ def _reuse(lines: list[str], row: Document) -> None:
     lines.append("Recompute with verify_reuse and the retained inputs, plan and public labels.")
 
 
+def _consultation(lines: list[str], c: Document) -> None:
+    _row(lines, "Consultation", c, "stage status dispatched used elapsed covered")
+    for key in ("maximum", "actual"):
+        fields = c.get(key)
+        if isinstance(fields, dict):
+            _row(
+                lines,
+                key.capitalize(),
+                fields,
+                "cost_usd model_calls tokens evaluations compute_units",
+            )
+        else:
+            lines.append(key.capitalize() + "  unknown")
+    if c.get("actual") is None:
+        lines.append("Charge unknown. Recorded usage can include the full hold.")
+    _roots(lines, c, "root operation grant_root question_root answer_root")
+
+
+def _intelligence(lines: list[str], row: Document) -> None:
+    options = row.get("options")
+    if (
+        not isinstance(options, list)
+        or not all(isinstance(a, dict) and isinstance(a.get("reasons"), list) for a in options)
+        or any(
+            not isinstance(row.get(key, {}), dict)
+            for key in ("policy", "exclusions", "consultation", "review", "assessment")
+        )
+    ):
+        lines.append("Incomplete source selection. Check the original records.")
+        return
+    _row(lines, "Source selection", row, "panel reason count eligible")
+    _row(lines, "Local limits", row, "available margin max_delay delay_price")
+    _row(
+        lines,
+        "Reasons for exclusion (can overlap)",
+        row.get("exclusions"),
+        "cap:dollars cap:delay insufficient_information low_value restricted",
+    )
+    _row(lines, "Research policy", row.get("policy"), "status changed training_cost")
+    lines.append("Selected rank  " + (_value(row["choice"]) if row.get("choice") else "No action"))
+    lines.append("A rank applies only to eligible options. No action has zero expected net.")
+    for a in options:
+        _row(lines, "Option", a, "kind eligible" if a.get("rank") is None else "rank kind eligible")
+        if a["reasons"]:
+            lines.append("Excluded by  " + ", ".join(_value(r) for r in a["reasons"]))
+        _row(lines, "Price forecast (USD)", a, "cost verification implementation total")
+        _row(lines, "Benefit forecast (USD)", a, "gross risk uncertainty benefit delay_cost net")
+        _reuse_ratios(lines, a, "total benefit delay_cost net")
+        if isinstance(a.get("history"), dict):
+            _row(
+                lines, "Prior observations", a["history"], "support attempts failures missing score"
+            )
+    if row.get("count") != len(options):
+        lines.append(f"Partial preview of {len(options)} options. Check the full selection.")
+    _roots(lines, row, "selection_root")
+    if c := row.get("consultation"):
+        _consultation(lines, c)
+        _roots(lines, c, "request_root")
+    if r := row.get("review"):
+        _row(lines, "Conditions", r, "kind verdict conclusions changed")
+        _row(lines, "Limits", r, "missing counterexamples conflicts omissions")
+        _roots(lines, r, "previous root")
+    if a := row.get("assessment"):
+        scope = "Measured" if a.get("measured") else "Projected"
+        _row(lines, f"{scope} outcome (USD)", a, "disposition benefit cost net uncertainty")
+        _roots(lines, a, "root comparison_root")
+    lines.append(
+        "Each checkpoint is cumulative. Repeated references can describe the same charge."
+        " Check this projection with verify_intelligence and the owner records."
+    )
+
+
 def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
     """Use explicit workflow fields. Free-form metadata stays outside the text view."""
     row = item.get("evidence") or {}
@@ -960,6 +1040,12 @@ def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
         and item["kind"] == "experiment"
     ):
         _paired(lines, row)
+    elif (
+        item.get("source") == INTELLIGENCE_SOURCE
+        and row.get("schema") == INTELLIGENCE
+        and item["kind"] == "decision"
+    ):
+        _intelligence(lines, row)
     elif (
         item.get("source") == PILOT
         and row.get("schema") in (REUSE, LEGACY_REUSE)

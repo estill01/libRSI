@@ -231,6 +231,7 @@ const trace = (() => {
       (r.mode === "live" ? panelView.details(e) : "") +
       (owner && r.plan.key === "native-investigation" ? targetView.detail(e) : "") +
       (owner && r.plan.key === "native-runtime" ? runtimeView.detail(e) : "") +
+      (owner && r.plan.key === "native-learning" ? intelligenceView.nativeDetails(e) : "") +
       (owner && r.plan.key === "native-session" ? controllerView.detail(e) : "") +
       (evidence.stage && evidence.threshold != null ? learningView.details(e, r) : "") +
       (child || prior

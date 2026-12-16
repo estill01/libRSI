@@ -115,6 +115,7 @@ class LearningAttempt:
         See native pass evidence for saved comparisons and interrupted calls.
         """
         accounts = []
+        consultations = self._reasoning_metadata("intelligence_receipt")
         index = 0
         for operation in self.operations:
             if operation.action.kind != REASONING_ACTION_KIND:
@@ -171,6 +172,7 @@ class LearningAttempt:
                 "reasoning_accounts": accounts,
                 "reasoning_usage": self._reasoning_metadata("reasoning_usage"),
                 "model_receipts": self._reasoning_metadata("model_receipt"),
+                **({"intelligence_receipts": consultations} if consultations else {}),
                 "historical_only": True,
             }
         )

@@ -60,6 +60,19 @@ def check_model_receipt(operation: ActionResult, request: ReasoningRequest) -> N
     """Check correlation and accidental drift. Metadata is not a signed invoice."""
     usage_scope(operation)
     metadata = operation.metadata
+    if "intelligence_incomplete" in metadata and (
+        metadata["intelligence_incomplete"] is not True
+        or operation.disposition != "failed"
+        or operation.resource_usage.get("calls") != 1
+        or metadata.get("reasoning_usage_scope") not in ("invocation", "unattributed")
+        or any(k in metadata for k in ("model_receipt", "intelligence_receipt"))
+    ):
+        raise ValueError("invalid incomplete consultation")
+    if "intelligence_receipt" in metadata or "intelligence_receipt_root" in metadata:
+        from ..intelligence.native import verify_consultation
+
+        verify_consultation(operation, request)
+        return
     if "model_receipt" not in metadata and "model_receipt_root" not in metadata:
         return  # Plain backends and historical operations need no model receipt.
     receipt = metadata.get("model_receipt")
@@ -128,24 +141,50 @@ def reason(
             # even identical requests. Its route invoice belongs to this call
             # alone. Never take a delta of a shared ledger or read a tail item.
             capture = getattr(type(backend), "_capture_model_receipt", None)
-            metered = account is not None or capture is not None
+            advise = getattr(type(backend), "_capture_intelligence", None)
+            metered = account is not None or capture is not None or advise is not None
             if metered:
                 host.store.remember(host.pass_id, key, dispatch)
             receipts: list[FrozenMap] = []
+            consultations: list[FrozenMap] = []
+            received = False
+
+            def receive(value: object) -> None:
+                from ..intelligence.native import _summary
+
+                nonlocal received
+                if not calls or received:
+                    consultations.clear()
+                    raise ValueError("expected a single consultation")
+                received = True
+                consultations.append(_summary(request, value))
+
             usage: dict[str, int | float] = {}
             calls = 0
             try:
                 if account is not None:
                     account.check()
-                scope = (
-                    capture(backend, request, receipts.append)
-                    if capture is not None
-                    else nullcontext()
-                )
+                if advise is not None:
+                    if capture is not None or account is None:
+                        raise ValueError("a consultation needs one scoped account")
+                    scope = advise(backend, request, receive)
+                elif capture is not None:
+                    scope = capture(backend, request, receipts.append)
+                else:
+                    scope = nullcontext()
                 monitor = account._invocation_usage() if account else nullcontext(usage)
                 with scope, monitor as usage:
                     calls = 1
                     proposal = backend.respond(request)
+                if advise is not None:
+                    from ..intelligence.native import _covered
+
+                    if (
+                        not consultations
+                        or not consultations[0]["used"]
+                        or not _covered(consultations[0], usage)
+                    ):
+                        raise ValueError("no usable, metered consultation")
                 if account is not None:
                     account.check()
                 result = make_reasoning_action_result(
@@ -206,18 +245,37 @@ def reason(
                 return replace(result, metadata=metadata)
             if account is None:
                 return result
-            if not calls:
-                # A refused preflight never entered the backend. Do not read
+            if not calls or (consultations and not consultations[0]["dispatched"] and not usage):
+                # A refused preflight or an unsent consultation with a
+                # confirmed zero invoice has no provider debit. Do not read
                 # previous spend on this named account as a new debit.
                 usage = dict.fromkeys(account.usage, 0)
-            return replace(
+            result = replace(
                 result,
                 metadata={
                     **result.metadata,
                     "reasoning_usage_scope": "invocation" if usage else "unattributed",
                     **({"reasoning_usage": usage} if usage else {}),
+                    **(
+                        {"intelligence_incomplete": True}
+                        if advise is not None and calls and not consultations
+                        else {}
+                    ),
                 },
             )
+            if consultations:
+                from ..intelligence.native import _binding
+
+                (advice,) = consultations
+                result = replace(
+                    result,
+                    metadata={
+                        **result.metadata,
+                        "intelligence_receipt": advice,
+                        "intelligence_receipt_root": _binding(result, advice),
+                    },
+                )
+            return result
 
         result = recorded_action(host.store, host.pass_id, action, execute)
         if interrupted is not None:

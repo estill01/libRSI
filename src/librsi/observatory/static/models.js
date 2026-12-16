@@ -670,6 +670,16 @@ function modelPanel(r) {
     const scopes = r.events.filter(
       (e) => e.evidence?.stage === "hypothesis-generation" || e.evidence?.stage === "reflection",
     );
+    if (
+      r.events.some(
+        (e) =>
+          e.evidence?.intelligence ||
+          e.evidence?.intelligence_incomplete ||
+          (intelligenceView.known(e) && e.evidence.consultation),
+      )
+    )
+      return `<section class="card stack"><h2>Model activity</h2>${warning}
+      <p>Consultation receipts show reported usage and spending limits. A retained allowance can exceed the final bill. There is no separate model routing receipt in this history.</p></section>`;
     if (!unresolved && !scopes.length && !count) return "";
     return `<section class="card stack"><h2>${unresolved ? "Model use unconfirmed" : "Reasoning and inference"}</h2>${warning}
       ${count ? `<p>The host reported ${fmt(count)} model call${count === 1 ? "" : "s"} in its totals.</p>` : ""}

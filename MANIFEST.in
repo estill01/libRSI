@@ -30,6 +30,7 @@ include src/librsi/observatory/static/workers.json
 include src/librsi/observatory/static/targets.js
 include src/librsi/observatory/static/contrasts.js
 include src/librsi/observatory/static/panels.js
+include src/librsi/observatory/static/intelligence.js
 include src/librsi/observatory/static/economics.js
 include src/librsi/observatory/static/history.js
 include src/librsi/observatory/static/goals.js

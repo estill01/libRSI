@@ -313,7 +313,11 @@ const learningView = (() => {
       "coin",
       trace.rows(
         charges.map((e) =>
-          trace.item(e, scope(e.evidence), accountScope.get(e.evidence.reasoning_usage_scope)),
+          trace.item(
+            e,
+            scope(e.evidence),
+            intelligenceView.nativeNote(e) || accountScope.get(e.evidence.reasoning_usage_scope),
+          ),
         ),
       ) +
         "<small>The ledger shows cumulative charges at each step. For memory, compare the highest observed peak. Missing amounts are unknown.</small>",
@@ -332,7 +336,9 @@ const learningView = (() => {
             : d.uses_reflection
               ? "Proposed after reflection"
               : "Proposed changes";
-        const provider = d.model_evidence ? "Provider receipt recorded" : "No provider receipt";
+        const provider =
+          intelligenceView.nativeNote(e) ||
+          (d.model_evidence ? "Provider receipt recorded" : "No provider receipt");
         const result = e.captions?.result;
         return `<div class="stack tight">
         <div class="between"><h3>${esc(d.action_status === "succeeded" ? role : scope(d))}</h3>${open(e, "Step")}</div>
@@ -383,7 +389,7 @@ const learningView = (() => {
                           : cap(d.verification || "No verification")
                         : d.schema === "librsi.model-use/v1"
                           ? trace.count(d.attempts.length, "provider attempt")
-                          : e.captions?.result || "";
+                          : intelligenceView.nativeNote(e) || e.captions?.result || "";
         return `<div class="traceNode">${trace.item(e, e.title, hint)}${child ? `<div class="traceLink">${child}</div>` : ""}</div>`;
       })
       .join("");
@@ -459,9 +465,11 @@ const learningView = (() => {
       ? fact(
           prefix + "Reasoning calls",
           num(final.reasoning_calls),
-          final.model_receipts
+          final.model_receipts || final.intelligence_receipts
             ? trace.count(final.provider_attempts, "provider attempt")
-            : "No provider receipts",
+            : latest.events.some((e) => e.evidence.intelligence_incomplete)
+              ? "Consultation incomplete"
+              : "No provider receipts",
         )
       : fact(
           prefix + "Reasoning steps",

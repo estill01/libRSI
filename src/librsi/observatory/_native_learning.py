@@ -216,6 +216,8 @@ class _Pass:
         self.handle = handle
         self.calls = 0
         self.routes = 0
+        self.consultations = 0
+        self.incomplete = False
         self.sends = 0
         self.unknown = 0
         self.interrupted = False
@@ -303,6 +305,7 @@ class _Pass:
                 scope = "pending"
                 self.interrupted = True
                 self.unknown += 1
+        extra: Document = {}
         if action is not None:
             self.calls += int(action.resource_usage.get("calls", 0))
             charge = action.metadata.get("reasoning_usage")
@@ -311,6 +314,26 @@ class _Pass:
                 self.interrupted |= scope == "interrupted"
             elif charge:
                 _sum(self.usage, charge)
+            if action.metadata.get("intelligence_incomplete"):
+                self.incomplete = True
+                self.unknown += int(scope == "invocation")
+                extra["intelligence_incomplete"] = True
+            if (advice := action.metadata.get("intelligence_receipt")) is not None:
+                from ..intelligence.native import _covered
+
+                # attempt() checked the entire closed vocabulary and the
+                # action binding. Usage above includes this debit exactly once.
+                covered = _covered(advice, charge or {})
+                self.consultations += 1
+                self.sends += int(advice["dispatched"])
+                self.unknown += int(
+                    scope == "invocation" and (advice["actual"] is None or not covered)
+                )
+                extra["intelligence"] = dict(
+                    **advice,
+                    receipt_root=action.metadata["intelligence_receipt_root"],
+                    covered=covered,
+                )
             if (bill := receipt(action, role)) is not None:
                 self.routes += 1
                 self.sends += len(bill["attempts"])
@@ -343,6 +366,21 @@ class _Pass:
         else:
             title = "Hypothesis generation" if generated else "Reflection"
             detail = "No validated result. Consult the linked action for its state."
+        if extra.get("intelligence_incomplete"):
+            detail += (
+                " No confirmed consultation receipt. Check the owner’s ledger before retrying."
+            )
+        elif (call := extra.get("intelligence")) is not None:
+            if call["actual"] is None:
+                detail += " The final charge is unknown. Recorded usage may include a full hold."
+            elif not call["covered"]:
+                detail += (
+                    " The recorded debit falls short of the receipt. Reconcile the host account."
+                )
+            elif not call["dispatched"]:
+                detail += " No question was sent."
+            elif not result:
+                detail += " The reported charge still applies."
         if scope == "legacy-account":
             detail += " The historical account can include earlier work. Its balance is excluded from this pass."
         elif scope == "unattributed":
@@ -358,6 +396,7 @@ class _Pass:
             dict(
                 stage=role,
                 reasoning_usage_scope=scope,
+                **extra,
                 child=self.child(suffix),
                 action_status=None if action is None else action.disposition,
                 failure_class=action.failure.classification if action and action.failure else None,
@@ -586,7 +625,8 @@ class _Pass:
             adapter_failures=failures + sum(row["failed"] for row in p.incomplete.values()),
             reasoning_calls=None if self.interrupted else self.calls,
             model_receipts=self.routes,
-            provider_attempts=None if self.interrupted else self.sends,
+            **({"intelligence_receipts": self.consultations} if self.consultations else {}),
+            provider_attempts=None if self.interrupted or self.incomplete else self.sends,
             unknown_charges=self.unknown,
             reflected=self.row.reflection is not None,
             independent_review=p.review.disposition if p.review else None,
@@ -617,7 +657,7 @@ class _Pass:
         )
         if not binds_stage(self.row.inputs):
             limitation += " Legacy measurements lack a stage in their identity. Matching scores on repeated cases cannot establish separate calls."
-        if self.calls > self.routes:
+        if self.calls > self.routes + self.consultations:
             limitation += " At least one backend invocation has no model receipt."
         if self.unknown:
             limitation += " Unknown usage can retain a full allowance."

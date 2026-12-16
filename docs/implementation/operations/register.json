@@ -1921,8 +1921,12 @@
       "acceptance": "Pass selected reasoning and retrieval into existing applications and compare outcomes locally. Support a host that operates without a provider and one that requires a verifier.",
       "verify": "Exercise native proposals, interpretation and revision, inquiry, delegated work, bounded fallback and independent result checks through public interfaces.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "All nine structured tasks retained the host's request lineage. A scoped model session reported its charge once. Inquiry and commissioned work still need integration checks.",
+      "evidence": [
+        "docs/intelligence-adapters.md",
+        "tests/test_intelligence_adapters.py::test_all_structured_stages_rebind_to_the_owner_only_after_validation",
+        "tests/test_intelligence_adapters.py::test_native_connections_charge_one_real_session_to_one_request"
+      ]
     },
     {
       "id": "L6",
@@ -2082,9 +2086,18 @@
       ],
       "acceptance": "Explain selected and declined alternatives, authority, maximum and actual charges, knowledge status and independent outcomes in ordinary live and saved investigations.",
       "verify": "Compare each displayed step with the host, verify protected fields are absent and check receipt changes, two viewport widths, offline playback and export fidelity.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "An ordinary AdaptiveLoop pass retained scoped charges, six training measurements and its decision across restart. Live and offline readers distinguished a held fee from a settled charge and a true but uneconomic suggestion. Checked narrow and wide layouts.",
+      "evidence": [
+        "docs/observatory-intelligence.md",
+        "tests/test_observe_intelligence_native.py::test_bound_consultation_survives_restart_without_relaunch_or_history_leak",
+        "tests/test_observe_intelligence_native.py::test_no_eligible_route_sends_nothing_and_needs_no_spend_reconciliation",
+        "tests/test_observe_intelligence_native.py::test_unconfirmed_or_inconsistent_calls_retain_ledger_and_withhold_proposal",
+        "tests/test_observe_intelligence.py::test_knowledge_change_visible_after_restart_without_names_or_later_evidence",
+        "tests/test_observe_intelligence.py::test_exact_net_and_delay_terms_survive_browser_precision",
+        "tests/test_observe_intelligence.py::test_local_loss_visible_even_with_a_supported_claim_and_a_paid_answer",
+        "tests/test_observe_intelligence.py::test_policy_counterfactual_and_support_survive_closing_memory"
+      ]
     },
     {
       "id": "L12",
