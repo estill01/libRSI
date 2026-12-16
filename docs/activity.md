@@ -187,8 +187,8 @@ Each pair must restore identical results through the normal reader.
 `break_even_files` uses all database files created in the example and
 the mean byte reduction in those six pairs. It omits CPU cost, file
 retention, filesystem overhead and actual disk writes. See the
-[comparison protocol](implementation/audit/runtime-protocol.md) and
-[measured results](implementation/audit/runtime-results.md). On that
+[comparison protocol](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/runtime-protocol.md) and
+[measured results](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/runtime-results.md). On that
 workload the forecast chose short answers, while the lower-volume full
 traces would have saved more file bytes. Actual compression, latency and
 break-even counts depend on the data and SQLite installation.

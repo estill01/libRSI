@@ -65,12 +65,12 @@ at $16.54**, under a cap of 3,392 at $16.96. No provider fees were incurred.
 The Exchange trials and local Sessions have separate allowances. The trial's
 conditional return excludes additional downstream experiments.
 
-The [measurement counters](implementation/operations/transfer/measurement.md)
+The [measurement counters](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/transfer/measurement.md)
 record 1,024 prepaid and 1,024 returned calls in each recipient window.
 Both loops settled before B reviewed the evidence. The monitor's
 `withdrawn=false` records the state at loop exit. The subsequent
 `Agent.audit` establishes withdrawal and the refusal of a new lease
-confirms its effect. Reopening a [session decision](implementation/operations/sessions.md)
+confirms its effect. Reopening a [session decision](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/sessions.md)
 shows the historical source of advice without granting permission.
 
 For the implementation see the [demonstration](../src/librsi/observatory/_network_demo.py)
@@ -214,7 +214,7 @@ and around the final review. Losing it during measurement stops the trial,
 even on the last callback.
 
 During verification, `Network.view()["verification"]["measurement"]`
-reports aggregate [callback counters](implementation/operations/transfer/measurement.md).
+reports aggregate [callback counters](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/transfer/measurement.md).
 It uses `MeasurementProgress.cached()`, which never opens a journal,
 rechecks a grant or calls the host. A blocked callback can remain
 `outstanding` after withdrawal. Read `withdrawn=null` as unknown.
@@ -230,7 +230,7 @@ Refreshing or reopening a connection reconstructs durable trial status
 without guessing callback counts. A disconnect removes the private
 snapshot. Read the live run history for earlier counts.
 
-In the [focused integration checks](../tests/test_observe_network.py),
+In the [focused integration checks](https://github.com/estill01/libRSI/blob/main/tests/test_observe_network.py),
 revocation before the first dispatch suppressed all 512 prepaid calls.
 Revocation during the first callback let that call return and suppressed
 511. Supervisor cancellation at the same boundary preserved the same

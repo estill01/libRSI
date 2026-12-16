@@ -77,7 +77,7 @@ the last slot, qualification fails after 30 checks. The policy stays
 unchanged. Including history, that is 122 checks or 12.2 illustrative units.
 
 The [selector protocol](contextual-recursion.md) tests a narrow mechanism.
-The separate [E2E-009 investigation](implementation/audit/recursion-results.md)
+The separate [E2E-009 investigation](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/recursion-results.md)
 found no qualified revisions in 72 attempts across 36 streams. Whether a
 successfully revised selector generalizes remains open.
 

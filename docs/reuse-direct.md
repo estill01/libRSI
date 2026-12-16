@@ -101,7 +101,7 @@ unequal probabilities, the probability of zero events is at most
 require about 6.42 points per job after adoption. This unadjusted
 planning calculation cannot predict outcomes on other workloads.
 
-The [replay and planning sensitivity](implementation/audit/revision-cost.md)
+The [replay and planning sensitivity](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/revision-cost.md)
 show the eight stricter comparisons and the additional costs at four uses.
 
 For a new study, separate independent learning histories and downstream

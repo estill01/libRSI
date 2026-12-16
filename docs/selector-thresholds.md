@@ -40,5 +40,5 @@ differ near a boundary. Keep those records and check both gates before
 relying on an earlier recommendation. Qualification here proposes a
 revision for the investigation. It does not activate a persistent policy.
 
-[Focused regressions](../tests/test_selector_thresholds.py) ·
+[Focused regressions](https://github.com/estill01/libRSI/blob/main/tests/test_selector_thresholds.py) ·
 [Contextual qualification and reuse costs](contextual-recursion.md)

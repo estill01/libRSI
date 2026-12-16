@@ -91,7 +91,7 @@ these files or host bindings are trusted.
 
 To inspect a session without loading its callbacks, run
 `librsi observe --read-only --watch PROFILE` with a trusted profile
-and follow [the decision and its receipts](implementation/operations/sessions.md).
+and follow [the decision and its receipts](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/sessions.md).
 The last attempt and the recommended round can differ.
 
 ## Lifecycle of a decision

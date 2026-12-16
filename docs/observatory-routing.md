@@ -80,7 +80,7 @@ The fitting event includes measured elapsed seconds separately.
 The [scenario](../src/librsi/observatory/_routing_demo.py) records the
 requested and reported fixture identities, revisions and effort. A mismatched
 identity, exhausted budget or interruption stops the comparison. The
-[focused tests](../tests/test_observe_routing.py) check the invoices,
+[focused tests](https://github.com/estill01/libRSI/blob/main/tests/test_observe_routing.py) check the invoices,
 reconstruct the expected amounts independently and compare the retained
 evidence with the reopened monitor.
 

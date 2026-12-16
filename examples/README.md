@@ -3,7 +3,7 @@
 To see what an ordinary application records, follow the
 [AdaptiveLoop walkthrough](../docs/observatory.md#inspect-an-application).
 It uses a local rule to propose new strategies, reopens a learning store
-and checks a later task. The [application examples](../docs/implementation/operations/applications/README.md)
+and checks a later task. The [application examples](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/README.md)
 also show how to start with measured activity or an explicit goal.
 
 ## Try a demonstration
@@ -28,8 +28,8 @@ other terminal demos run with the base installation.
 
 Use **Demonstrations → Quick tour** for a [seven-minute walkthrough](../docs/observatory.md#give-a-seven-minute-tour) of compression, learning after failure, model proposals and the cost of improving search.
 
-The [retrieval investigation](../docs/implementation/operations/retrieval/README.md)
-and [staffing investigation](../docs/implementation/operations/generation/typed-results.md)
+The [retrieval investigation](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/retrieval/README.md)
+and [staffing investigation](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/generation/typed-results.md)
 use saved model outputs. Open them under **Demonstrations** to inspect
 the measured gains, rejected changes and costs without new inference.
 
@@ -52,10 +52,10 @@ starts a temporary HTTP service on this machine. None calls a live AI provider.
 
 | Command | What to inspect |
 | --- | --- |
-| `librsi demo adaptive` | [AdaptiveLoop on a database writer](../docs/implementation/operations/adaptive-demo.md) derives a timer after failure, then reopens the scratch profile and checks a fresh stream. |
-| `librsi demo matching` | [Catalog matching](../docs/implementation/operations/discovery-demo.md) spends a limited probe budget, changes its next proposal with the results and can withhold a remedy. |
-| `librsi demo cartons` | [Four construction methods](../docs/implementation/operations/invention.md) compete on identical orders. Count rejected attempts and verification costs. |
-| `librsi demo reuse` | [Learning how to search](../docs/implementation/operations/recursion/demo.md) recomputes paired gains from archived cache observations with cheaper controls and a change in price. |
+| `librsi demo adaptive` | [AdaptiveLoop on a database writer](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/adaptive-demo.md) derives a timer after failure, then reopens the scratch profile and checks a fresh stream. |
+| `librsi demo matching` | [Catalog matching](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/discovery-demo.md) spends a limited probe budget, changes its next proposal with the results and can withhold a remedy. |
+| `librsi demo cartons` | [Four construction methods](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/invention.md) compete on identical orders. Count rejected attempts and verification costs. |
+| `librsi demo reuse` | [Learning how to search](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/recursion/demo.md) recomputes paired gains from archived cache observations with cheaper controls and a change in price. |
 | `librsi demo archive` | [Log compression](../src/librsi/observatory/_archive_demo.py) compares nine levels and checks size, decoding and encoding time. |
 | `librsi demo discovery` | [Inbox classification](../src/librsi/observatory/goals.py) tests competing ideas for reducing rule lookups while keeping at least 98% accuracy on the supplied messages. |
 | `librsi demo context` | [Membership tests](../docs/exchange-conditions.md) show why constructing an index helps a large batch and wastes work on one query. |
@@ -88,7 +88,7 @@ machine may change the recommendation.
 
 [Telemetry encoding](observatory_payloads.py) publishes an application’s own
 measurements, separate historical and active controls, and a failed accuracy
-check. [Reproduce the comparison](../docs/implementation/operations/applications/panels.md)
+check. [Reproduce the comparison](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/panels.md)
 from an installed package without a repository import.
 
 | Start here | What to look for |

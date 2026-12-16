@@ -139,7 +139,7 @@ without an improvement journal. Only for the original one-unit submission
 with zero retries, the loop reconstructs the v1 budget from the frozen
 request. The recovered verification must match the exact action and the
 currently applied snapshot. The original failure remains intact. Read
-[the compatibility check](implementation/operations/learning.md#resume-the-original-verifier)
+[the compatibility check](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/learning.md#resume-the-original-verifier)
 before changing either encoding.
 
 ## Choose the next investigation or stop

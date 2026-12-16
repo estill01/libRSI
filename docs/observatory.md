@@ -36,7 +36,7 @@ registered targets. To inspect existing native history, use
 `librsi observe --watch /path/to/profile --read-only`. To inspect another
 supervisor's application jobs, use
 `librsi observe --workspace /path/to/history --read-only`.
-[How these sources differ](implementation/operations/workspace.md).
+[How these sources differ](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/workspace.md).
 
 Choose **Demonstrations** to explore examples and their saved recordings.
 Stop the server with Ctrl+C. It cancels queued work and waits for an active
@@ -53,7 +53,7 @@ Pick the starting point that matches the authority you have.
 | A separate supervisor runs experiments | `librsi observe --read-only --workspace ./history` | Inspect the last committed state. Confirm worker liveness with the owner. |
 | A registered host can evaluate a change | Follow [application goals](observatory-goals.md) or [instrument a workflow](tuning-scout.md) | The host defines authority, cost limits, correctness and which cases are held back. |
 
-The [application map](implementation/operations/applications/map.md) reads
+The [application map](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/map.md) reads
 a bounded snapshot once at startup. It imports no project code. Use a
 reviewed `--map-labels` file to name components and a separate `--labels`
 file for watched journals. Omit both for private defaults. Restart to
@@ -74,10 +74,10 @@ path**, compare the training means with the check on shadow cases. In
 rule. See [the native reader](observatory-native.md) for interpretation
 and [Check a download](#check-a-download) to recheck the saved decision.
 
-An application can also publish its own [opportunity choices](implementation/operations/applications/observer.md),
-[later performance](implementation/operations/applications/followup.md),
-[paired comparisons](implementation/operations/applications/panels.md) and
-[recursion costs](implementation/operations/recursion/application.md). Use
+An application can also publish its own [opportunity choices](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/observer.md),
+[later performance](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/followup.md),
+[paired comparisons](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/panels.md) and
+[recursion costs](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/recursion/application.md). Use
 these adapters when the host owns the evidence. Each guide explains what
 to retain to verify a conclusion. The [integration inventory on GitHub](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/current.md)
 links the source guides omitted from install archives.
@@ -182,7 +182,7 @@ remove only that dedicated workspace.
    on fresh files. **Resources** plots cumulative charges. **Size saved**
    compares compression levels on the same development files. Ordinary
    samples sharing a unit remain separate observations. Applications can
-   [publish matched comparisons](implementation/operations/applications/panels.md)
+   [publish matched comparisons](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/applications/panels.md)
    with explicit controls, panel definitions and protected criteria.
 3. **Inspect evidence** separates the observed candidate, independent result,
    approval and active setting. A qualified alternative can stay unused.
@@ -251,7 +251,7 @@ To make an interactive copy from a checked JSON snapshot, add
 source. Use a new output filename. The receipt includes a separate SHA-256
 for the HTML. A large history may require a shorter prefix or JSON alone.
 
-Read [what the receipt establishes](implementation/operations/downloads.md)
+Read [what the receipt establishes](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/downloads.md)
 before interpreting its result. For an actual replication rerun the relevant
 experiment or apply the host's verifier to retained observations.
 
@@ -272,7 +272,7 @@ submits the exact plan, polls for a terminal record and exports the report
 at that revision. Retry the same command for the same result. A polling
 timeout leaves the job under supervision. Inspect it before choosing a new ID.
 
-For ordinary applications, choose the [agent interface](implementation/operations/interfaces.md)
+For ordinary applications, choose the [agent interface](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/interfaces.md)
 that matches the host. Registered targets and costs come from that host.
 The [service protocol](service-protocol.md) covers separate external
 controllers and transports.

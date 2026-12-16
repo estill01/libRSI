@@ -229,8 +229,8 @@ model.
 
 Use `librsi observe --provider-factory my_app.models:register` with a
 trusted importable factory returning a `Provider`. See the
-[local fixture](implementation/observatory/fixture_models.py) and
-[browser walkthrough](implementation/observatory/browser-notes.md#optional-model-connections).
+[local fixture](https://github.com/estill01/libRSI/blob/main/docs/implementation/observatory/fixture_models.py) and
+[browser walkthrough](https://github.com/estill01/libRSI/blob/main/docs/implementation/observatory/browser-notes.md#optional-model-connections).
 
 An operator can register any bounded `Provider` in Python. Its callable
 receives an `Inference` with the approved model, effort, prompt, optional
@@ -326,8 +326,8 @@ choice consults the current policy, including a restored incumbent after a
 suspension. Changed expert roots, missing permissions or unsupported required
 checks block use. Pins retain priority over learned choices.
 
-[Connection tests](../tests/test_observe_connections.py) cover registration,
-loopback HTTP, persistence and discovery. [Routing tests](../tests/test_observe_connections_routing.py)
+[Connection tests](https://github.com/estill01/libRSI/blob/main/tests/test_observe_connections.py) cover registration,
+loopback HTTP, persistence and discovery. [Routing tests](https://github.com/estill01/libRSI/blob/main/tests/test_observe_connections_routing.py)
 exercise fixed endpoints through protocol fixtures, account and revision
 checks, cancellation, shared budgets, escalation and monitored recovery.
 They establish behavior with deterministic inputs. Live provider quality,

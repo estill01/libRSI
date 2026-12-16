@@ -68,9 +68,9 @@ Each pilot costs at most 160 reads in this model. The two pilots plus
 one full trial cost at most 560. The smaller operation could save ten
 reads on each of 500 uses, leaving 4,440. The larger could save one
 read per use, leaving 1,440. The settings and readings here are
-illustrative. The [earlier database experiment](implementation/audit/runtime-results.md)
+illustrative. The [earlier database experiment](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/runtime-results.md)
 shows why measured work alone can give a poor ranking. In a separate
-[preregistered comparison](implementation/audit/pilot-results.md), the
+[preregistered comparison](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/pilot-results.md), the
 pilot recovered most of the missed opportunity in one workload. Its
 own cost sometimes outweighed the information gained.
 

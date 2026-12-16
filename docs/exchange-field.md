@@ -71,7 +71,7 @@ Keep the projection digest of the chosen design. In the host's registration
 and permission checks, call `check_registration(study, limits, projection)`
 alongside the release, roster and consent checks. This verifies the mix
 and assumptions only. It grants no authorization. See the [worked example
-and local JSON tool](implementation/audit/field-readiness.md).
+and local JSON tool](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/field-readiness.md).
 
 ## Bind the screen and the measurement
 

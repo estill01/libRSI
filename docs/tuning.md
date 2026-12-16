@@ -164,7 +164,7 @@ and saves compact checkpoints. SQLite can spill pages to temporary storage.
 The connection closes and the directory is removed on return or error.
 The trial object reuses its completed result in this process only.
 An interrupted disposable trial cannot resume. See the
-[comparison with the earlier disposable journal](implementation/audit/disposable-results.md).
+[comparison with the earlier disposable journal](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/disposable-results.md).
 
 To keep a [durable journal](journal.md), pass
 `profile=RSI.open(directory)`, a stable `name`, an explicit `version`

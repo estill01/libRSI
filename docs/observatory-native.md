@@ -7,9 +7,9 @@ Observation grants no permission to run an evaluator, change a budget,
 resume a worker or activate a configuration.
 
 For a learning application, select the directory containing the original
-profile and runtime. The [start-to-finish learning guide](implementation/operations/learning.md)
+profile and runtime. The [start-to-finish learning guide](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/learning.md)
 explains pass lineage, scoring, governance, private defaults and optional
-operator-approved labels. [Session decisions](implementation/operations/sessions.md)
+operator-approved labels. [Session decisions](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/sessions.md)
 cover proposals, acquisition, costs and the direct audit.
 
 ## Poll from Python
@@ -95,7 +95,7 @@ Directory links and multiply linked or nonregular files are skipped.
 Discovery stops at 512 entries per directory, 64 profile locations or 100
 journals. The inventory reports `limited` when a search bound is reached.
 Within a learning profile, pending precedes the newest readable passes by
-native sequence. The [learning guide](implementation/operations/learning.md#boundaries-and-failure-cases)
+native sequence. The [learning guide](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/learning.md#boundaries-and-failure-cases)
 explains the bounded input scan, ordering warnings and older bookmarked passes.
 
 The adapter opens an existing SQLite file in immutable, query-only mode.
@@ -109,7 +109,7 @@ SQLite backup. Copying only the main file can omit committed work.
 Runtime SQLite files can be up to 1 GiB. Each selected history or learning
 pass still has a 64 MiB allowance, counting the larger of the stored and
 expanded lengths of each record. Other databases retain a 64 MiB file
-limit. See the [five-pass check](implementation/operations/performance/retained.md).
+limit. See the [five-pass check](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/performance/retained.md).
 The reader limits SQLite values and rows to 8 MiB, a timeline to 500
 entries and an investigation to 4,096 measurements. Unsupported, busy, oversized or inconsistent sources
 can raise `ValueError` without exposing private exception details. For larger

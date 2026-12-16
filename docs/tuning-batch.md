@@ -107,6 +107,6 @@ Initial state | What to do
 
 On a local 17-file example, opening, collecting, preparing and pricing
 four comparisons took 119 project file reads after profiling, down from
-323 with separate scans. The [read-count test](../tests/test_tuning_phase.py)
+323 with separate scans. The [read-count test](https://github.com/estill01/libRSI/blob/main/tests/test_tuning_phase.py)
 checks seven reads per file for both one operation and several. Elapsed
 time and overall memory consumption were outside that check.
