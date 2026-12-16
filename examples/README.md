@@ -70,6 +70,11 @@ machine may change the recommendation.
 
 ### Integrate an application
 
+[Telemetry encoding](observatory_payloads.py) publishes an application’s own
+measurements, separate historical and active controls, and a failed accuracy
+check. [Reproduce the comparison](../docs/implementation/operations/applications/panels.md)
+from an installed package without a repository import.
+
 | Start here | What to look for |
 | --- | --- |
 | [local_hypothesis.py](local_hypothesis.py) and [local_validation.py](local_validation.py) | Run a tiny command with an explicit success condition, then see how a separate claim is validated against supplied evidence. |

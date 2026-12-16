@@ -1784,6 +1784,92 @@ def observations(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def panels(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    path = home / "telemetry"
+    program = home / "app_payloads.py"
+    program.write_bytes((ROOT / "examples/observatory_payloads.py").read_bytes())
+
+    def client(*flags):
+        return json.loads(
+            subprocess.check_output(
+                [
+                    str(binary.with_name("python")),
+                    "-IB",
+                    str(program),
+                    "--workspace",
+                    str(path),
+                    *flags,
+                ],
+                cwd=home,
+                env={
+                    "HOME": str(home),
+                    "PATH": os.defpath,
+                    "LC_ALL": "C.UTF-8",
+                    "OPENBLAS_NUM_THREADS": "1",
+                },
+                text=True,
+            )
+        )
+
+    original = client()
+    before = snapshot(path)
+    repeated = client("--verify")
+    assert original == dict(repeated, verified=False) and repeated["verified"]
+    with serve(binary, home, "--workspace", str(path), "--read-only") as url:
+        route = "run/" + original["id"]
+        resize(page, 1400)
+        visit(page, url, route)
+        hero = page.locator(".traceHero")
+        expect(hero).to_contain_text("Keep compact JSON")
+        expect(hero).to_contain_text("+496 bytes")
+        result = page.locator(".comparisonPanel")
+        expect(result).to_contain_text("4 of 12 cases failed")
+        expect(result).to_contain_text("Veto")
+        expect(result).to_contain_text("-33.333 pp")
+        expect(result).to_contain_text("66.667%")
+        widths = result.locator("progress").evaluate_all(
+            "nodes=>nodes.map(n=>n.getBoundingClientRect().width)"
+        )
+        assert len(widths) == 6 and min(widths) == max(widths) > 80
+        shot(page, folder, "telemetry")
+        click(page, "Measurements")
+        expect(result).to_have_count(2)
+        expect(result.first).to_contain_text("Qualified")
+        expect(result.last).to_contain_text("Infeasible")
+        shot(page, folder, "telemetry-both")
+        resize(page, 360)
+        shot(page, folder, "telemetry-narrow")
+        click(page, "Inspect panel · 6")
+        dialog = page.locator("dialog")
+        expect(dialog).to_contain_text("Gain vs reference840")
+        expect(dialog).to_contain_text("Gain vs active496")
+        expect(dialog).to_contain_text("0.6666666666666666")
+        expect(dialog).to_contain_text("verify_comparison")
+        shot(page, folder, "telemetry-proof")
+        page.keyboard.press("Escape")
+        click(page, "Costs & models")
+        expect(page.locator(".budget")).to_contain_text("72 / 72")
+        expect(page.locator(".budget")).to_contain_text("Model calls")
+        page.locator("#metric").select_option("round_trips")
+        expect(page.locator(".point")).to_have_count(2)
+        data, text = exports(page)
+        assert data["revision"] == original["revision"]
+        assert data["outcome"] == original["outcome"]
+        assert "increment 496" in text and "failed cases 4" in text
+        assert "batch-1-" not in json.dumps(data)
+        visit(page, url, route + "?at=4")
+        expect(hero).to_contain_text("Qualified")
+        expect(hero).not_to_contain_text("Recorded decision")
+        expect(page.locator("main")).not_to_contain_text("Readings with optional fields")
+        early, report = exports(page, "Export through step 4")
+        assert early["usage"] == {"round_trips": 36} and early["outcome"] is None
+        assert "failed cases 4" not in report
+    assert before == snapshot(path)
+    print(
+        "Reproduced two ordinary panels, distinct comparator gains, veto, accurate bar lengths and scoped reports"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1805,6 +1891,7 @@ def main() -> None:
             "intelligence",
             "comparisons",
             "observations",
+            "panels",
             "branches",
             "trials",
             "followup",
@@ -1833,6 +1920,7 @@ def main() -> None:
                 intelligence,
                 comparisons,
                 observations,
+                panels,
                 branches,
                 trials,
                 followup,

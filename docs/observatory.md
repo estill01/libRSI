@@ -137,8 +137,11 @@ remove only that dedicated workspace.
    and check whether later evidence narrowed or overturned the claim.
 2. **Performance** shows measured outcomes. In the archive example the curve
    shows development measurements. The top row reports a separate comparison
-   on fresh files. **Resources** plots cumulative charges. **Gain vs. cost**
-   appears where baseline and candidate measurements share a unit and a meter.
+   on fresh files. **Resources** plots cumulative charges. **Size saved**
+   compares compression levels on the same development files. Ordinary
+   samples sharing a unit remain separate observations. Applications can
+   [publish matched comparisons](implementation/operations/applications/panels.md)
+   with explicit controls, panel definitions and protected criteria.
 3. **Inspect evidence** separates the observed candidate, independent result,
    approval and active setting. A qualified alternative can stay unused.
    A hold or a counterexample can save an unnecessary rollout.
@@ -217,7 +220,7 @@ persist their own IDs before issuing requests.
 The same projections and operations are available from
 [`Service`](../src/librsi/observatory/service.py) in process. A custom host
 can use [`Observatory`](../src/librsi/observatory/supervisor.py) with a
-[`Demo` callback, `Context` and `Outcome`](../src/librsi/observatory/contracts.py).
+[`Investigation`, `Context` and `Outcome`](../src/librsi/observatory/contracts.py).
 Bind the complete host approval and scorer version with `binding=`. Use the
 application's own authorization, budget reservations and deadlines **before**
 dispatch. Call `ctx.checkpoint()` before callbacks and `ctx.emit(...)` with

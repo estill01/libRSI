@@ -139,7 +139,7 @@ const tone = (status) => {
     return "green";
   if (/^(failed|revoked|error|invalid|unavailable|withdrawn)$/.test(status)) return "red";
   if (
-    /^(hold|rejected|paused|pausing|cancelled|abstained|interrupted|declined|suspended|warning|expired|refused|adverse|cancelling)$/.test(
+    /^(hold|rejected|infeasible|inconclusive|paused|pausing|cancelled|abstained|interrupted|declined|suspended|warning|expired|refused|adverse|cancelling)$/.test(
       status,
     )
   )
@@ -576,8 +576,8 @@ function stats(r) {
   }
   return `<section aria-label="Investigation metrics" class="stats">${metrics}</section>`;
 }
-function chart(r) {
-  const samples = measurements(r),
+function chart(r, resourcesOnly = false) {
+  const samples = resourcesOnly ? [] : measurements(r),
     archive = r.plan.key === "archive" && !!teaching.lesson(r),
     metrics = [
       ...new Set(
@@ -621,7 +621,7 @@ function chart(r) {
       )
     : [];
   if (chartTab === "gain" && !axes.length) chartTab = "measure";
-  if (r.mode === "native" && !metrics.length && budgets.length) chartTab = "usage";
+  if (!metrics.length && budgets.length) chartTab = "usage";
   const choose = chartTab === "measure" ? metrics : chartTab === "gain" ? axes : budgets;
   const selected = choose.includes(metric) ? metric : choose[0];
   const groups = samples.filter(
@@ -711,7 +711,7 @@ function chart(r) {
         : "Recorded observations";
   }
   const modes =
-    r.mode === "native" && !metrics.length
+    !metrics.length && budgets.length
       ? [["usage", "Resources"]]
       : [
           ["measure", "Performance"],

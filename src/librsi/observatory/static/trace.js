@@ -189,7 +189,7 @@ const trace = (() => {
     if (r.mode === "native" && r.plan.key === "native-session") return controllerView.read(r);
     const adaptive = r.mode === "native" && r.plan.key === "native-learning";
     if (adaptive || (r.plan.key === "adaptive" && teaching.lesson(r))) return learningView.read(r);
-    return null;
+    return r.mode === "live" ? panelView.read(r) : null;
   }
   function detail(e, r) {
     const evidence = e.evidence || {};
@@ -209,6 +209,7 @@ const trace = (() => {
         : "";
     return (
       labels +
+      (r.mode === "live" ? panelView.details(e) : "") +
       (owner && r.plan.key === "native-investigation" ? targetView.detail(e) : "") +
       (owner && r.plan.key === "native-runtime" ? runtimeView.detail(e) : "") +
       (owner && r.plan.key === "native-session" ? controllerView.detail(e) : "") +

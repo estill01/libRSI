@@ -472,9 +472,16 @@
       ],
       "acceptance": "Use the registered Sessions criteria and matched case identities. Show the actual panel, authorized definitions, direction, target, competing active version, uncertainty, guard failures and costs. Leave case rows private. Never infer a pairing or control decision from similar labels.",
       "verify": "Reproduce the recorded aggregate using the original scoring operation. Check case, group and contract mismatches, incomplete observations, failed guards, multiple panels, history, read-only reports and a real browser.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A separate reader reproduced two panels and 72 round trips. A 496-byte mean saving over the active codec was vetoed by 4 changed batches out of 12. Thirteen focused tests covered cohort and contract errors, aggregate privacy, uncertain p95, tampering and restart. Browser checks covered ordinary hosts and unrelated observations.",
+      "evidence": [
+        "docs/implementation/operations/applications/panels.md",
+        "examples/observatory_payloads.py",
+        "src/librsi/observatory/comparisons.py",
+        "src/librsi/observatory/static/panels.js",
+        "tests/test_observe_comparisons.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "D1",

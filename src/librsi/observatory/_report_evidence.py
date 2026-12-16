@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .comparisons import SCHEMA as PAIRED
+from .comparisons import SOURCE as MEASUREMENT
 from .contracts import Document
 
 
@@ -752,6 +754,49 @@ def _comparison_demo(lines: list[str], key: str, item: Document, row: Document) 
             _row(lines, f"Included · {stage}", charge, "evaluations compute_units")
 
 
+def _paired(lines: list[str], row: Document) -> None:
+    criteria = row.get("criteria")
+    if (
+        not isinstance(criteria, list)
+        or not criteria
+        or not all(isinstance(r, dict) for r in criteria)
+    ):
+        lines.append("Incomplete comparison. Inspect the event in the JSON snapshot.")
+        return
+    _row(lines, "Matched comparison", row, "stage panel cases census status")
+    _row(
+        lines,
+        "Versions",
+        row,
+        "reference challenger active" if row.get("active") else "reference challenger",
+    )
+    _row(lines, "Measurement policy", row, "preference alpha feasible qualified target_met")
+    lines.append(
+        "Positive gain favors the challenger. The host declares the panel and supplies its observations."
+    )
+    for r in criteria:
+        _row(lines, "Criterion", r, "definition role primary unit aggregation direction scope")
+        _row(lines, "Rule", r, "kind target tolerance priority weight missing")
+        _row(lines, "Evidence", r, "count n effective_n method alpha")
+        if r.get("denominator") is not None:
+            _row(lines, "Rate", r, "numerator denominator baseline_numerator")
+        _row(lines, "Against reference", r, "baseline candidate gain lower upper")
+        if row.get("active"):
+            _row(lines, "Against active", r, "incumbent increment increment_lower increment_upper")
+        if r.get("scope") == "case":
+            _row(lines, "Individual checks", r, "failed_cases")
+        else:
+            _row(
+                lines,
+                "Target",
+                r,
+                "threshold contrast contrast_lower contrast_upper unstable_baseline",
+            )
+        _row(lines, "Assessment", r, "target_met target_failed feasible hard_failed")
+        _roots(lines, r, "metric")
+    _roots(lines, row, "contract assessment")
+
+
 def event(run: Document, item: Document) -> list[str]:
     """Use explicit workflow fields. Free-form metadata stays outside the text view."""
     row = item.get("evidence") or {}
@@ -759,7 +804,15 @@ def event(run: Document, item: Document) -> list[str]:
     key = run["plan"]["key"]
     native = run["mode"] == "native"
     example = run["mode"] in {"demo", "example"}
-    if (key == "network" and example) or (key == "network-verification" and run["mode"] == "live"):
+    if (
+        item.get("source") == MEASUREMENT
+        and row.get("schema") == PAIRED
+        and item["kind"] == "experiment"
+    ):
+        _paired(lines, row)
+    elif (key == "network" and example) or (
+        key == "network-verification" and run["mode"] == "live"
+    ):
         _exchange(lines, row, item, live=not example)
     elif example and key in {"reuse", "recursion", "cartons"}:
         _comparison_demo(lines, key, item, row)
