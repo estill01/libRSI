@@ -2,6 +2,18 @@
 
 [Work graph](graph.html#J1) · [Historical evidence](evidence.md) · [Reconciler](local_review.py) · [Individual receipts](checks)
 
+## Two-source transfer
+
+The [installed investigation](intelligence/transfer/README.md) tested
+[40dd9c5](https://github.com/estill01/libRSI/tree/40dd9c51320285e9fce80d5f015b27039d711853)
+against the locked public dependencies. The first draft reused a common
+audit as a parent, so one unavailable source also blocked the other.
+The retained experiment measures a separate probe for each source.
+The installed check and a second clean build reproduced the same
+[receipt](intelligence/transfer/installed-v1.json).
+The exercised boundary is live permission and local reconsideration on
+generated data. It has no authority to qualify another operator.
+
 ## Installed handoff
 
 The [ab52039 consumer check](installed.md) adds the final-page accounting

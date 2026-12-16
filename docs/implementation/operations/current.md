@@ -43,6 +43,10 @@ ordinary application comparison. Verify it against retained owner evidence.
 [Reproduce the metered inference controls](intelligence/metered/README.md)
 to see a synthetic publication, an adverse forecast and a recipient trial
 whose favorable fee change cannot override its quality floor.
+[Reopen a two-source recipient investigation](intelligence/transfer/README.md)
+from separate installed wheels. Compare the fresh local outcome with a
+cheaper rival, a costlier installation and a shift in quality. Trace
+the blocked derivative and fallback after withdrawal.
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled

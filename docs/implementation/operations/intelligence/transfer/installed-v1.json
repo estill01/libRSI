@@ -1,0 +1,154 @@
+{
+  "basis": "generated",
+  "field_effect": "unmeasured",
+  "installed": {
+    "producer": {
+      "distributions": "407d57b52ca762e375e5de9a6738ee0fb945c683f283f63e5b19e44c0ece769a",
+      "files": 510,
+      "package_sha256": "f7f95d25df5bafdac3504f82e63abbce3447da734b450e8f77510200789551ea",
+      "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+      "python": "3.12.14",
+      "python_files": 476,
+      "python_sha256": "5e28a72dae0462a13a311e792eee9cc3fa71e16bff9c7468d72cff62c4d2a8f5",
+      "version": "0.3.0"
+    },
+    "recipient": {
+      "distributions": "407d57b52ca762e375e5de9a6738ee0fb945c683f283f63e5b19e44c0ece769a",
+      "files": 510,
+      "package_sha256": "f7f95d25df5bafdac3504f82e63abbce3447da734b450e8f77510200789551ea",
+      "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+      "python": "3.12.14",
+      "python_files": 476,
+      "python_sha256": "5e28a72dae0462a13a311e792eee9cc3fa71e16bff9c7468d72cff62c4d2a8f5",
+      "version": "0.3.0"
+    }
+  },
+  "phases": {
+    "investigate": {
+      "choices": {
+        "competitor": {
+          "choice": "bulk",
+          "net": {
+            "bulk": 1936000.0,
+            "cascade": 1246000.0
+          },
+          "reason": "expected_net_benefit",
+          "selection": "3dd89264ba937732ca8665376122b4da52184894d4cca2c452b818f2a41a1465"
+        },
+        "expensive": {
+          "choice": "stop",
+          "net": {
+            "cascade": -304000.0
+          },
+          "reason": "low_value",
+          "selection": "b7c42ac9048ab5be4b857b2cf77c35a41c7f0f265de1360ad09d9b358ded65aa"
+        },
+        "standard": {
+          "choice": "cascade",
+          "net": {
+            "cascade": 1246000.0
+          },
+          "reason": "expected_net_benefit",
+          "selection": "dc79f6d1fe6e92ca812ab0de589f2e1cbc14a3d6addf2de74c787dc85ea9cdb0"
+        }
+      },
+      "comparison": "9c6e65fd07631997a8c317d039e6fc0c889f1dc802281de8968789e5ae36014e",
+      "deployment": false,
+      "derivative": "refused",
+      "evaluations": 256,
+      "extended": "bacf4338c87f7eed9d8f2a755faa74c383e7dc8658e53382536220cacaca6c46",
+      "local": "abf3d0c8705c61defdc61a2e125caa8d606a0ccf260225b5c13a8603117e1b77",
+      "measured_gain": 1560.0,
+      "review": "c779daf9c28704babefe9c97090c1bd7f5aeb57d85d02160f96a60cdbe159a66",
+      "sandbox": "cascade",
+      "sandbox_fees": 10416,
+      "screens": {
+        "changed_audit": "incomplete",
+        "falsifying_fees": "refuted",
+        "minimum_charge": "incomplete",
+        "missing_quality": "incomplete",
+        "quality_breach": "refuted"
+      },
+      "shifted": {
+        "breaches": 64,
+        "comparison": "7c4f772b96af26c385f8dc9e82b97fba4322ba1f9c68ab2748a3d6b7790cad84",
+        "status": "failed"
+      },
+      "study_cost_usd": 0.128,
+      "support": 2
+    },
+    "reopen": {
+      "available": [
+        "original",
+        "replication"
+      ],
+      "blocked": 0,
+      "current": "ready_to_test",
+      "history": {
+        "after": "c5e03d8489487237962bee73b3c2612f1459be5c7cbc050a6891af0799af1ea0",
+        "assessment": "5978e1c81b07cc693c8700a512893f755107afa1f1fece34b05f07ba415f98e1",
+        "before": "c779daf9c28704babefe9c97090c1bd7f5aeb57d85d02160f96a60cdbe159a66",
+        "state": "ready_to_test",
+        "status": "improved"
+      },
+      "refusals": {
+        "destination": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "disconnected": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "expired": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "purpose": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "replay": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "revision": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ],
+        "wrong_key": [
+          "9039c1d041d80a8334c047d797886267f4146e41187d6250aafabbf6f9ca5d72"
+        ]
+      },
+      "sandbox": "cascade",
+      "sandbox_fees": 10416
+    },
+    "revoke": {
+      "available": [],
+      "blocked": 3,
+      "current": "stale",
+      "history": {
+        "after": "e686c553945f1a4a472ac8c70de9b6745fbdc93a5adc899a6ccbf65ce1d11f6f",
+        "assessment": "5978e1c81b07cc693c8700a512893f755107afa1f1fece34b05f07ba415f98e1",
+        "before": "c779daf9c28704babefe9c97090c1bd7f5aeb57d85d02160f96a60cdbe159a66",
+        "state": "stale",
+        "status": "improved"
+      },
+      "refusals": {},
+      "sandbox": "direct",
+      "sandbox_fees": 12000
+    },
+    "withdraw": {
+      "available": [
+        "replication"
+      ],
+      "blocked": 2,
+      "current": "stale",
+      "history": {
+        "after": "03167193ba17a02fa81df796f307793dd906a0e4f6951c57e400f06184135e93",
+        "assessment": "5978e1c81b07cc693c8700a512893f755107afa1f1fece34b05f07ba415f98e1",
+        "before": "c779daf9c28704babefe9c97090c1bd7f5aeb57d85d02160f96a60cdbe159a66",
+        "state": "stale",
+        "status": "improved"
+      },
+      "refusals": {},
+      "sandbox": "direct",
+      "sandbox_fees": 12000
+    }
+  },
+  "schema": "librsi.transfer/v1"
+}

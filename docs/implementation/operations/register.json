@@ -2131,9 +2131,17 @@
       ],
       "acceptance": "Use an outside suggestion, check its conditions, measure it locally, decide on net value, record evidence and reconsider when conditions change. A separate recipient must evaluate a producer record in a changed context, combine it with another finding and retain a useful result.",
       "verify": "Exercise an accepted change, an accurate but uneconomic suggestion and a stronger local alternative from an installed package. Reconcile the observable outcome. Reopen after an upstream change and confirm loss of eligibility without erasing historical measurements.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two measured sources cleared fresh local review. A generated trial saved 1,560 microUSD per batch. Repricing favored the cascade, stopping or a competing contract. All shifted batches failed quality. Withdrawal restored direct inference while the historical comparison still replayed. No field claim.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/transfer/README.md",
+        "docs/implementation/operations/intelligence/transfer/experiment.py",
+        "docs/implementation/operations/intelligence/transfer/recipient.py",
+        "docs/implementation/operations/intelligence/transfer/decision.py",
+        "docs/implementation/operations/intelligence/transfer/installed-v1.json",
+        "tests/test_intelligence_transfer.py::test_recipient_uses_its_own_costs_and_strongest_local_option",
+        "tests/test_intelligence_transfer.py::test_cold_transfer_reproduces_the_installed_decisions_from_another_directory"
+      ]
     },
     {
       "id": "L13",
@@ -2432,9 +2440,20 @@
       ],
       "acceptance": "Install public wheels in separate processes and stores. Check exchange of knowledge, issuer refresh and derivative restrictions using stable contract vectors.",
       "verify": "Rebuild from an exact revision, check installation, produce trusted digests and compare fresh consumers after the source changes. Record the public verification procedure separately from any third-party release approval. Retain a version matrix, public positive and refusal vectors and the exact procedures for checking a clean second installation. Include an unavailable issuer, changed assumptions, replays and a rejected derivative.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two separate installations of the 40dd9c5 wheel reproduced the synthetic transfer after cold restarts. Changed grants, replay, disconnection and onward release failed closed. A clean rebuild matched every phase. Both roles share one OS account. Independently operated adapters remain under L14.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/transfer/README.md",
+        "docs/implementation/operations/intelligence/transfer/build-v1.json",
+        "docs/implementation/operations/intelligence/transfer/pins-v1.json",
+        "docs/implementation/operations/intelligence/transfer/installed-v1.json",
+        "docs/implementation/operations/intelligence/transfer/run.py",
+        "docs/implementation/operations/intelligence/transfer/producer.py",
+        "docs/implementation/operations/intelligence/transfer/recipient.py",
+        "tests/test_intelligence_transfer.py::test_fresh_grants_and_replay_are_separate_from_retained_results",
+        "tests/test_intelligence_transfer.py::test_installation_guard_rejects_one_prefix_or_an_unreviewed_inventory",
+        "tests/test_intelligence_transfer.py::test_cold_transfer_reproduces_the_installed_decisions_from_another_directory"
+      ]
     },
     {
       "id": "L23",

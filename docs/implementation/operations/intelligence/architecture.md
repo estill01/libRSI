@@ -139,6 +139,12 @@ verification and ongoing overhead before spending or claiming a benefit.
 Compare local search, an ordinary model, computational advice, retrieved
 knowledge, delegated work and the owner's automatic choice on matched inputs.
 
+[Run the installed transfer](transfer/README.md) for a complete local
+L12 and L22 investigation. The same measurement supports three different
+pricing decisions. Keep the historical review when upstream evidence
+changes. Only a fresh check can justify continuing use. This local
+two-installation check leaves independent operation and field value open.
+
 ## Resume a change
 
 1. Check `git status --short` and `git log -5 --oneline`. Open the graph at
