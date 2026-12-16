@@ -1,9 +1,10 @@
-"""Consumer template: measured feedback -> governed strategy change -> next task.
+"""Learn from task feedback, change a strategy and verify the next task.
 
-Run with an installed libRSI wheel; no optional dependencies or model calls:
+After installing libRSI, run this from the checkout without any extras.
     python examples/adaptive_strategy.py --data-dir ./adaptive-demo
 
-Optionally add --labels ./reviewed.json to write a separate caption map.
+Use --compress for lossless storage of large records. Add
+--labels ./reviewed.json to write a separate caption map.
 Inspect that file before explicitly loading it in Observatory.
 
 Replace IdeaAdapter with your consumer's isolated executor/scorer, FeedbackProposer
@@ -181,7 +182,11 @@ def _write_labels(store: LocalLearningStore, result_root: str, path: Path) -> No
 
 
 def run_demo(
-    directory: Path, *, profile_id: str = "idea-generator", labels: Path | None = None
+    directory: Path,
+    *,
+    profile_id: str = "idea-generator",
+    labels: Path | None = None,
+    compress: bool = False,
 ) -> dict[str, Any]:
     if labels is not None and (labels.exists() or labels.is_symlink()):
         raise FileExistsError("Choose a new file for --labels")
@@ -194,7 +199,7 @@ def run_demo(
         LearningCase("held-out-b", {"base": 30, "target": 36}),
     )
     with LocalLearningStore(
-        directory, profile_id=profile_id, initial_configuration={"offsets": [1]}
+        directory, profile_id=profile_id, initial_configuration={"offsets": [1]}, compress=compress
     ) as store:
         engine = make_loop(store, pause=True)
         feedback = tuple(engine.run_task(case) for case in training)
@@ -202,13 +207,13 @@ def run_demo(
         assert baseline is not None
         with suppress(DemoPause):
             engine.learn("learn-1", shadow_cases=shadow, activate=True)
-    with LocalLearningStore(directory, profile_id=profile_id) as store:
+    with LocalLearningStore(directory, profile_id=profile_id, compress=compress) as store:
         resumed = store.pending_pass == "learn-1"
         result = make_loop(store).learn("learn-1", shadow_cases=shadow, activate=True)
         if result is None or not result.adopted or result.strategy_after == baseline:
             raise RuntimeError("the native workflow did not adopt a changed strategy")
     # A distinct ordinary task after another reopen must use the adopted revision.
-    with LocalLearningStore(directory, profile_id=profile_id) as store:
+    with LocalLearningStore(directory, profile_id=profile_id, compress=compress) as store:
         next_task = make_loop(store).run_task(
             LearningCase("ordinary-next", {"base": 40, "target": 44})
         )
@@ -241,9 +246,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "--labels", type=Path, metavar="PATH", help="Write example captions to a new JSON file"
     )
+    parser.add_argument(
+        "--compress",
+        action="store_true",
+        help="Use the store’s optional lossless compression for new, large records",
+    )
     args = parser.parse_args()
     try:
-        summary = run_demo(args.data_dir, profile_id=args.profile, labels=args.labels)
+        summary = run_demo(
+            args.data_dir, profile_id=args.profile, labels=args.labels, compress=args.compress
+        )
     except FileExistsError as exc:
         parser.error(str(exc))
     print(json.dumps(summary, indent=2))

@@ -671,6 +671,43 @@
       ]
     },
     {
+      "id": "C20",
+      "title": "Keep exact bill differences visible",
+      "needs": [
+        "C19"
+      ],
+      "capabilities": [
+        "K37",
+        "K38",
+        "K49"
+      ],
+      "state": "active",
+      "acceptance": "When a displayed decimal loses information, a host can audit exact net values and the price limit that explain the native paired advantage. Preserve integer values, old records and bounded aggregate disclosure.",
+      "verify": "Use matched gains one unit apart beyond binary precision and fractional charges. Verify the original decision and roots, text and browser disclosures, and replay of historical receipts.",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "C21",
+      "title": "Surface fresh and failed learning passes",
+      "needs": [
+        "C17",
+        "B4",
+        "E2"
+      ],
+      "capabilities": [
+        "K02",
+        "K47",
+        "K48",
+        "K49"
+      ],
+      "state": "active",
+      "acceptance": "Prioritize pending then newest learning passes by the native sequence. Keep bounded directory and artifact reads, distinguish unknown ordering, indicate truncation and surface failed decisions or unconfirmed charges in watched attention counts.",
+      "verify": "Use non-lexical pass names, completed after pending, unreadable artifacts, retained prefixes and more than the catalog limit. Inspect a completed but failed application pass at desktop and narrow widths. Legitimate declines stay distinct.",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1458,7 +1495,9 @@
         "C17",
         "C18",
         "C19",
-        "E5"
+        "E5",
+        "C20",
+        "C21"
       ],
       "capabilities": [
         "K40",
