@@ -40,3 +40,15 @@ The host supplies two JSON encoders and two sample events. The managed runner st
 The expected totals are 90 bytes for the original encoding, 81 for compact output and 130 for indented output. The four paired evaluations support one hypothesis and reject one. This small example tests integration and cannot establish production savings.
 
 The script checks the CLI outcome against the service projection. It also matches all four action roots and the terminal result root to the [Observatory branch history](branches.md), checks an earlier prefix, verifies that a private target label stays out of the view and confirms read-only control refusal. To inspect the same result, open the runtime journal and compare its final `result_root` with the printed receipt. The CLI’s `state_root` identifies the runtime state. The `projection_root` identifies the formatted outcome record. Neither substitutes for the result identity.
+
+### Independent installation check
+
+At [f24b204](https://github.com/estill01/libRSI/tree/f24b204c5aa53a7b942716478da708d2cd62a38c) a clean source archive produced the MIT wheel `librsi-0.3.0-py3-none-any.whl` with SHA-256 `b82f8974a7644d627857001af19884bff81d4822bd2e5b36851833a4204525ea`. A fresh CPython 3.12.14 environment installed that local file with the server extra. The artifact audit and dependency check passed. Outside the checkout the copied consumer above reconciled all four actions, four evaluations and the three byte totals. A further isolated CLI invocation reopened the same directory at sequence 9, completed, with no pending actions. Its state and result matched the retained consumer receipt.
+
+| Observed identity | SHA-256 |
+| --- | --- |
+| Result | `9a8bd285e02d8ab23c8875446a6b95abf0979a1a8437bd51cb910eb12a7f0df7` |
+| State | `3eb0ff9c92e8eaeb3f28bc1d8b176a14f16ece9848f353b142b8c75cbcd34072` |
+| Projection | `552d7b09a419fb42718f6e09067a6212586ad75a788027efd7b1815802c21e7f` |
+
+Compare roots across readers of **one** investigation. A new run can have different identities. The separate HTTP and MCP intake checks used the development environment. No remote agent service was connected.

@@ -1012,8 +1012,8 @@
       ],
       "acceptance": "Advertise supported intake operations through the existing service capability record only when configured. Document each interface, its evidence owner and remaining authority checks.",
       "verify": "Exercise enabled and disabled registrations from Python and available transports. Run an external agent against a separate installation and reconcile its outcome and action roots in a watched profile.",
-      "state": "active",
-      "effect": "The same four action results were reconciled across two CLI processes, the service and the read-only viewer on the development installation. All three configured intake operations were discoverable via local HTTP and MCP. Separate wheel validation remains.",
+      "state": "checked",
+      "effect": "The same four action results were reconciled across two CLI processes, the service and the read-only viewer on the development installation. All three configured intake operations were discoverable via local HTTP and MCP. A separate CPython 3.12 wheel install reconciled the external agent's four action roots with the watched journal, then reopened the same terminal CLI record with no pending actions.",
       "evidence": [
         "docs/implementation/operations/interfaces.md",
         "docs/implementation/operations/agent_consumer.py",
