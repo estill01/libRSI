@@ -124,6 +124,31 @@ The [three-domain experiment](https://github.com/estill01/libRSI/blob/main/docs/
 shows why to account for failed attempts even when every proposed revision
 is declined.
 
+## Separate the cost of learning from the quality of the choices
+
+Request an optional bill with the same rows and the same terms.
+
+```python
+detailed = assess_reuse(rows, scope=scope, assignments=roster, price=0.25,
+                        include_accounting=True)
+assert detailed.evidence_root == decision.evidence_root
+bill = detailed.accounting
+assert bill["arms"]["recursive"]["setup"] == 12
+assert bill["arms"]["recursive"]["net"] == 4.5
+print(bill["zero_cost"]["upper"]["reinvest"])  # 6 - (7 - 1.5) = 0.5
+```
+
+`total_jobs`, `evaluations` and `setup` are counts across all streams.
+Setup is included in evaluations. Other amounts are in the host's
+utility units per job. `cost` includes `other_cost`. `stress_cost` is the
+entire bill under stress, including the surcharge. Each `zero_cost` upper
+limit subtracts a control's stressed net from the learned gross. A control
+in `blockers` means even free learning would fail the strict margin on
+these fixed observations. An empty list leaves the question open.
+This diagnostic has no uncertainty interval and grants no authority.
+The [cache study](https://github.com/estill01/libRSI/tree/main/docs/implementation/operations/recursion#can-cheaper-computation-close-the-gap)
+shows how to check it against raw observations.
+
 ## Let a direct rule return unused calls
 
 Use `capped_controls` for a direct rule that can finish early. Freeze its

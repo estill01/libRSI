@@ -291,6 +291,14 @@ In [a 512-use comparison](https://github.com/estill01/libRSI/blob/main/docs/impl
 the trained selector beat adaptive search on stable synthetic rankings.
 Trying just the first two options beat it in every stable stream.
 
+In a [cache policy study](https://github.com/estill01/libRSI/tree/main/docs/implementation/operations/recursion),
+21 of 24 revisions passed qualification. On 4,032 later jobs the gated
+strategy beat spending the budget directly on each job by 7.33 points
+per job on ordinary traffic. A historical pair selected without training
+was harder to beat. Even waiving every learning charge left a 1.37 point
+gap against that pair at the higher price, increasing to 2.45 after a
+traffic shift. Those last two figures hold the observed choices fixed.
+
 A separate [scheduling study](docs/native-sequence-benchmark.md) measured
 retained programs over 512 unseen synthetic workloads. Ordinary optimization
 reduced setup cost by 15.94%. After a meta pass the reduction was 15.99%.

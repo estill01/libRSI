@@ -759,8 +759,18 @@ def _comparison_demo(lines: list[str], key: str, item: Document, row: Document) 
                 lines,
                 f"Archived bill · {alternative}",
                 bill,
-                "calls setup switches restorations first_losses gross cost net stress cpu_ns",
+                "calls setup switches restorations first_losses gross cost net stress_cost stress cpu_ns",
             )
+        if limit := row.get("zero_cost"):
+            lines.append(
+                "Exploratory price check. Hold choices fixed, waive every recursive charge and pay stressed prices for alternatives. No confidence interval."
+            )
+            _roots(lines, limit, "evidence_root")
+            for alternative, upper in limit["upper"].items():
+                lines.append(
+                    f"Free learning minus stressed {alternative}  {_value(upper)} · "
+                    f"blocked at margin {_value(alternative in limit['blockers'])}"
+                )
         for alternative, prices in row["contrasts"].items():
             for price, interval in prices.items():
                 _row(

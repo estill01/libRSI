@@ -110,6 +110,40 @@ proposal and both panels, adds at most 0.130 nominal points per job in
 any stream here. The shifted point deficit against the leader exceeds
 four. This extra check uses existing bills and supplies no new trials.
 
+## Can cheaper computation close the gap?
+
+The [sensitivity check](sensitivity.py) uses the same 4,032 decisions in
+each regime, including the three declined histories. Give the learned
+arm all its costs back, even the charges for switching and monitoring.
+Charge the pair chosen from history the **higher** registered rate.
+For these choices, any nonnegative learning bill and any price for the
+pair up to the higher rate can only reduce this advantage.
+
+| Points per job | Ordinary | Shifted |
+|---|---:|---:|
+| Learning before charges | 32.358 | 9.636 |
+| Historical pair after higher charges | 33.727 | 12.082 |
+| Most learning can gain over the pair | −1.368 | −2.446 |
+| Further gross benefit just to tie the +0.25 requirement | 1.618 | 2.696 |
+
+The two deficits have the same sign. Even a mixture of these two
+observed averages misses the threshold. A speedup alone cannot fix
+these choices. A new policy would have to choose better, see a
+different workload or face different economic terms.
+
+One possible change is to use the historical pair when a proposed
+selector fails qualification. Substitute the pair's measured bill on
+those three histories while retaining **all** the failed setup costs.
+The nominal gap against always using the pair shrinks from −2.679 to
+−0.655 on ordinary traffic and from −3.792 to −2.751 after the shift.
+At the higher prices it is still −0.911 and −3.010. This is a
+counterfactual using the alternatives already measured on the same jobs.
+
+These [exploratory results](sensitivity.json) have no new confidence
+bounds. They do not revise the original decision or establish the
+performance of a replacement policy on future traffic. Reproduce from
+the checkout with `python -B -m docs.implementation.operations.recursion.sensitivity --check`.
+
 ## How to inspect the evidence
 
 The [design and screen](https://github.com/estill01/libRSI/commit/283061d6a6b843e7bf42210299890ff1daa90eff)

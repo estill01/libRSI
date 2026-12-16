@@ -36,6 +36,7 @@ const comparisonView = (() => {
         ["Net · recorded rates", display(arm.net)],
         ["Charge · recorded rates", display(arm.cost)],
         ["Net · higher cost", display(arm.stress)],
+        ...(arm.stress_cost != null ? [["Charge · higher cost", display(arm.stress_cost)]] : []),
         ["Recorded CPU time", display(arm.cpu_ns / 1e9) + " s"],
         ["Policy switches", fmt(arm.switches)],
         ["Lost in first window", fmt(arm.first_losses)],
@@ -43,6 +44,31 @@ const comparisonView = (() => {
       ],
       "compact",
     );
+  }
+  function speed(d) {
+    const limit = d.zero_cost;
+    if (!limit || !Number.isFinite(limit.upper?.cover)) return "";
+    const gap = limit.upper.cover;
+    const value = d.arms.cover.stress;
+    return `<details class="sensitivity">
+      <summary>Could lower costs alone change the decision?</summary>
+      <p>Keep these choices fixed. Give learning every charge back, including trials and monitoring. Price the historical pair at the higher rate.</p>
+      ${dl(
+        [
+          ["Learned gain before charges", display(d.arms.recursive.gross)],
+          ["Historical pair after higher charges", display(value)],
+          ["Maximum advantage per job", sign(gap)],
+          ["Required advantage", "Above " + display(d.minimum_net_per_job)],
+        ],
+        "compact",
+      )}
+      <p>${
+        limit.blockers.includes("cover")
+          ? "Even free learning misses the target against the historical pair. Improving the choices would matter here."
+          : "The price check leaves the question open."
+      }</p>
+      <small>Exploratory calculation on these observed means. It has no confidence interval and does not change the original decision.</small>
+      </details>`;
   }
   function body(e, cost) {
     const d = e.evidence,
@@ -85,6 +111,14 @@ const comparisonView = (() => {
                 ["Advantage per job", sign(diff)],
                 ["Adjusted bounds", display(c.lower) + " to " + display(c.upper)],
                 ["Minimum to beat", display(threshold)],
+                ...(Number.isFinite(d.zero_cost?.upper?.[key])
+                  ? [
+                      [
+                        "Free learning minus higher-priced alternative",
+                        sign(d.zero_cost.upper[key]),
+                      ],
+                    ]
+                  : []),
                 ["Matched histories", fmt(c.n)],
                 ["Wins / ties / losses", [c.wins, c.ties, c.losses].join(" / ")],
               ],
@@ -101,6 +135,7 @@ const comparisonView = (() => {
       <small>Each dot shows learned net minus alternative net, in points per job. The line shows its adjusted interval. Positive values favor learning. Expand a row for the two scores and the alternative’s bill.</small>
       <div class="forestKey"><span>Range ${display(lo)} to ${display(hi)}</span><span>Solid mark at zero · dashed at ${display(threshold)}</span><span>Net gain · bounds</span></div>
       <div class="forest">${rows}</div>
+      ${speed(d)}
       <details><summary>Learned policy costs and reversals</summary>${bill(primary)}</details>
       <small>${fmt(d.independent_streams)} independent histories · ${fmt(d.jobs)} jobs. The 95% intervals account for all 80 registered comparisons. Other analyses in the original study share that allowance.</small>`;
   }

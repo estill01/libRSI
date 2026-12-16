@@ -1630,6 +1630,7 @@ def comparisons(page: Page, binary: Path, home: Path, folder: Path) -> None:
             shot(page, folder, key + "-evidence")
             if key == "reuse":
                 assert text.count("Net advantage · ") == 40 and "declined setup calls 504" in text
+                assert text.count("Free learning minus stressed ") == 20
                 archived = [e for e in events if e.get("evidence", {}).get("aggregate_root")]
                 for event in archived:
                     row = event["evidence"]
@@ -1683,14 +1684,23 @@ def comparisons(page: Page, binary: Path, home: Path, folder: Path) -> None:
                 )
                 shot(page, folder, "all-controls")
                 resize(page, 360)
+                check = page.locator(".sensitivity")
+                check.locator("summary").press("Enter")
+                expect(check).to_contain_text("-2.446")
+                expect(check).to_contain_text("12.082")
+                expect(check).to_contain_text("Even free learning")
+                check.scroll_into_view_if_needed()
+                shot(page, folder, "price-bound")
                 entry = page.locator(".forestRow").nth(3)
                 entry.locator("summary").press("Enter")
                 expect(entry).to_contain_text("4,032 including 0")
+                expect(entry).to_contain_text("Charge · higher cost")
                 shot(page, folder, "one-cheap-control")
                 position = archived[0]["seq"]
                 visit(page, url, run + f"?at={position}&traffic=shifted")
                 expect(page.locator("#traffic option")).to_have_count(1)
                 expect(page.locator("#traffic")).to_have_value("ordinary")
+                expect(page.locator(".sensitivity")).to_contain_text("-1.368")
                 _, early = exports(page, f"Export through step {position}")
                 assert (
                     early.count("Net advantage · ") == 20

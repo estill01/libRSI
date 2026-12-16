@@ -141,6 +141,7 @@ class ReuseDecision:
     reasons: tuple[str, ...]
     capped_controls: tuple[str, ...] = ()
     direct_controls: tuple[str, ...] = ()
+    accounting: FrozenMap | None = field(default=None, kw_only=True, repr=False)
 
     def supports(self, scope: str, *, jobs: int) -> bool:
         return type(jobs) is int and self.scope == scope and self.jobs == jobs and not self.reasons
@@ -157,6 +158,7 @@ class ReuseDecision:
             reasons=list(self.reasons),
             capped_controls=list(self.capped_controls),
             **({"direct_controls": list(self.direct_controls)} if self.direct_controls else {}),
+            **({"accounting": self.accounting.to_dict()} if self.accounting is not None else {}),
         )
 
 
@@ -165,6 +167,67 @@ def _summary(values: list[Fraction], alpha: float, comparisons: int) -> dict[str
     result = _paired(values, alpha=alpha, comparisons=comparisons)
     del result["deltas"]
     return result
+
+
+def _accounting(
+    panel: Mapping[str, Mapping[str, ReuseOutcome]],
+    invoices: Sequence[Mapping[str, tuple[Fraction, Fraction]]],
+    *,
+    root: str,
+    price: Fraction,
+    minimum: Fraction,
+    jobs: int,
+) -> FrozenMap:
+    """Decompose the existing bills. This diagnostic never enters the decision."""
+    totals = {}
+    recursive_gross = Fraction()
+    alternatives: dict[str, ReuseBounds] = {}
+    count = len(invoices)
+    for name in next(iter(panel.values())):
+        rows = [m[name] for m in panel.values()]
+        evaluations = sum(r.evaluations for r in rows)
+        fees = sum((_amount(r.other_cost) for r in rows), Fraction()) / jobs
+        cost = price * evaluations / jobs + fees
+        net = sum((bill[name][0] for bill in invoices), Fraction()) / count
+        adverse = sum((bill[name][1] for bill in invoices), Fraction()) / count
+        gross = net + cost
+        stressed = net - adverse
+        totals[name] = dict(
+            evaluations=evaluations,
+            setup=sum(r.setup for r in rows),
+            gross=_reported(gross),
+            other_cost=_reported(fees),
+            cost=_reported(cost),
+            stress_cost=_reported(cost + adverse),
+            net=_reported(net),
+            stress_net=_reported(stressed),
+        )
+        if name == "recursive":
+            recursive_gross = gross
+        else:
+            alternatives[name] = ReuseBounds(source=root, setup_cost=0, net_per_job=stressed)
+
+    # One fixed panel at the observed horizon, in average utility per job.
+    # Setup is already in the control bills. No volume extrapolation.
+    limit = screen_reuse(
+        scope="fixed-decisions/" + root,
+        jobs=1,
+        recursive=ReuseBounds(source=root, setup_cost=0, net_per_job=recursive_gross),
+        alternatives=alternatives,
+        minimum_net=minimum,
+    )
+    return FrozenMap(
+        dict(
+            schema="librsi.reuse-accounting/v1",
+            total_jobs=jobs,
+            arms=totals,
+            zero_cost=dict(
+                evidence_root=limit.evidence_root,
+                upper={k: _reported(v) for k, v in limit.upper_per_job.items()},
+                blockers=list(limit.blockers),
+            ),
+        )
+    )
 
 
 def assess_reuse(
@@ -180,6 +243,7 @@ def assess_reuse(
     alpha: float = 0.05,
     minimum_net: float = 0.0,
     ceiling: ReuseCeiling | None = None,
+    include_accounting: bool = False,
 ) -> ReuseDecision:
     """Compare to ordinary search, equal-effort reinvestment and doing nothing.
 
@@ -199,7 +263,15 @@ def assess_reuse(
     Both the exact means and the reported bounds must clear the required margin.
     An optional preflight ceiling must describe this plan and bound each
     stream's nominal receipts. It can veto a pilot, never waive any check.
+
+    Set include_accounting to report aggregate evaluation and setup counts,
+    per-job gains, charges and net values. The descriptive zero_cost limit
+    waives every recursive charge while billing each control at its stressed
+    price. It holds all observed choices fixed, grants no permission, and
+    cannot change the decision or turn a negative result into support.
     """
+    if type(include_accounting) is not bool:
+        raise ValueError("include_accounting must be a boolean")
     _name(scope)
     if (
         _number(price) < 0
@@ -351,4 +423,9 @@ def assess_reuse(
         tuple(reasons),
         capped,
         direct,
+        accounting=_accounting(
+            panel, invoices, root=root, price=tariff, minimum=minimum, jobs=horizon * len(roster)
+        )
+        if include_accounting
+        else None,
     )

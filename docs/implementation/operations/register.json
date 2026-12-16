@@ -642,6 +642,27 @@
       ]
     },
     {
+      "id": "C19",
+      "title": "Publish a host’s own recursive cost comparison",
+      "needs": [
+        "C12",
+        "C13",
+        "H4"
+      ],
+      "capabilities": [
+        "K34",
+        "K37",
+        "K38",
+        "K49",
+        "K55"
+      ],
+      "acceptance": "Give an ordinary application the same decision evidence as a demo for recursive versus direct alternatives. Distinguish paid, hypothetical and unmeasured quantities. Preserve protected case IDs, declared valuation, price stress and uncertainty. No proposal dispatch or live changes.",
+      "verify": "Replay an application receipt with independent arithmetic. Reject changed inputs, prices and labels. Inspect hold, support and protected vetoes, normal and last-visible prefixes, keyboard and two widths in the installed UI.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1286,9 +1307,15 @@
       ],
       "acceptance": "Reconcile the strongest practical control against a generous upper bound for the same recursive decisions. Explain when more efficiency cannot reverse the empirical result and which assumption must change.",
       "verify": "Use original jobs, retain all failed attempts and report both workload regimes. Check a cost-free learner against a stressed alternative. Keep this exploratory calculation separate from preregistered inference.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Reconciled 4,032 jobs per regime. Even free learning trailed the higher-priced historical pair by 1.368 and 2.446 points per job. A different fallback narrowed the deficits. Both calculations reuse the same outcomes and do not establish an effect on new work.",
+      "evidence": [
+        "docs/implementation/operations/recursion/README.md",
+        "docs/implementation/operations/recursion/sensitivity.json",
+        "docs/implementation/operations/recursion/sensitivity.py",
+        "tests/test_reuse_economics.py::test_even_free_recursion_must_beat_the_minimum_after_stressed_direct_fees",
+        "tests/test_observe_reuse.py::test_native_prices_and_all_paired_intervals_survive_aggregation"
+      ]
     },
     {
       "id": "I1",
@@ -1399,7 +1426,8 @@
         "C16",
         "H4",
         "C17",
-        "C18"
+        "C18",
+        "C19"
       ],
       "capabilities": [
         "K40",

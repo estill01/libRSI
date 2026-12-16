@@ -61,6 +61,12 @@ illustrative prices leave E2E-009 inconclusive. A host needs independent
 evidence on its own workload with realistic costs before changing how
 it searches.
 
+Expand **Could lower costs alone change the decision?** to compare
+the learned gain before charges with the historical pair at the higher
+rate. Both observed gaps remain negative. This [fixed-choice calculation](README.md#can-cheaper-computation-close-the-gap)
+uses the existing trials and leaves the adjusted intervals and the
+decision unchanged.
+
 ## What runs now
 
 The [runner](../../../../src/librsi/observatory/_reuse_demo.py) checks

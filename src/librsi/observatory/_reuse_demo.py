@@ -119,15 +119,7 @@ def _assess(ctx: Context, data: Document, regime: str) -> Document:
                 )
             )
             totals[arm].update(
-                gross=gain,
-                calls=calls,
-                setup=setup,
-                switches=switches,
-                restorations=restores,
-                first_losses=losses,
-                nominal=nominal,
-                stress=stress,
-                cpu_ns=cpu,
+                switches=switches, restorations=restores, first_losses=losses, cpu_ns=cpu
             )
     ctx.checkpoint()
     scale = horizon * _HIT
@@ -140,6 +132,7 @@ def _assess(ctx: Context, data: Document, regime: str) -> Document:
         settings=4,
         alpha=0.05,
         minimum_net=horizon * _MARGIN,
+        include_accounting=True,
     )
     # Preserve the original 80-comparison allocation, including the separate
     # ungated question outside this demonstration. Display effects per job.
@@ -153,19 +146,25 @@ def _assess(ctx: Context, data: Document, regime: str) -> Document:
             }
         effects[arm] = contrasts
     jobs = horizon * len(roster)
-    arms = {
-        arm: {
-            **{
-                k: r[k]
-                for k in ("setup", "calls", "switches", "restorations", "first_losses", "cpu_ns")
-            },
-            "gross": r["gross"] / jobs,
-            "cost": r["nominal"] / (_HIT * jobs),
-            "net": (r["gross"] * _HIT - r["nominal"]) / (_HIT * jobs),
-            "stress": (r["gross"] * _HIT - r["stress"]) / (_HIT * jobs),
-        }
-        for arm, r in totals.items()
-    }
+    # Native billing treats one whole stream as a paired unit. Convert
+    # hit-equivalent nanounits per stream to points per actual job here.
+    account = result.accounting
+    if account is None:
+        raise ValueError("Missing pilot accounting")
+    arms = {}
+    for arm, counted in totals.items():
+        bill = account["arms"][arm]
+        arms[arm] = dict(
+            **counted,
+            setup=bill["setup"],
+            calls=bill["evaluations"],
+            gross=bill["gross"] / scale,
+            cost=bill["cost"] / scale,
+            stress_cost=bill["stress_cost"] / scale,
+            net=bill["net"] / scale,
+            stress=bill["stress_net"] / scale,
+        )
+    free = account["zero_cost"]
     return dict(
         regime=regime,
         jobs=jobs,
@@ -174,6 +173,11 @@ def _assess(ctx: Context, data: Document, regime: str) -> Document:
         aggregate_root=result.evidence_root,
         minimum_net_per_job=_MARGIN / _HIT,
         arms=arms,
+        zero_cost=dict(
+            evidence_root=free["evidence_root"],
+            upper={k: amount / scale for k, amount in free["upper"].items()},
+            blockers=list(free["blockers"]),
+        ),
         contrasts=effects,
         reasons=list(result.reasons),
     )

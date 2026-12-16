@@ -1,0 +1,61 @@
+{
+  "analysis": "exploratory, fixed observed choices and traffic",
+  "jobs_per_stream": 168,
+  "margin": 0.25,
+  "protocol_sha256": "28f7c5341451cc17e37923526f829d9ff5e1de4e8a18a186759e6f2b273f1e65",
+  "rates": [
+    "nominal",
+    "stress"
+  ],
+  "report_sha256": "e7ce71184011e24cb338385a2c963f6234666a2c13fba785bc1341bc6e37cfe3",
+  "results": {
+    "ordinary": {
+      "additional_gross_to_tie_required_margin": 1.6184320279623017,
+      "adopted": 21,
+      "alternate_fallback_minus_cover": [
+        -0.6545518671428572,
+        -0.9114043949980158
+      ],
+      "cover_stress": 33.726814964470236,
+      "declined": 3,
+      "fixed_decision_ceiling_nano_total": -5517517936744,
+      "free_minus_stressed": {
+        "cover": -1.3684320279623017,
+        "leader": 3.566368924333333
+      },
+      "jobs": 4032,
+      "observed_minus_cover": [
+        -2.678841392202381,
+        -2.926208003849206
+      ],
+      "recursive_gross": 32.35838293650794,
+      "scope": "ordinary"
+    },
+    "shifted": {
+      "additional_gross_to_tie_required_margin": 2.6962243207738097,
+      "adopted": 21,
+      "alternate_fallback_minus_cover": [
+        -2.7508005752619047,
+        -3.0101747420416665
+      ],
+      "cover_stress": 12.081889003313492,
+      "declined": 3,
+      "fixed_decision_ceiling_nano_total": -9863176461360,
+      "free_minus_stressed": {
+        "cover": -2.4462243207738097,
+        "leader": -3.1575156524484127
+      },
+      "jobs": 4032,
+      "observed_minus_cover": [
+        -3.792087846063492,
+        -4.041745093434524
+      ],
+      "recursive_gross": 9.635664682539682,
+      "scope": "shifted"
+    }
+  },
+  "schema": "librsi.cache-sensitivity/v1",
+  "streams": 24,
+  "terminal_sha256": "4b233e24866377bd0938116ffc740eaa5a1d033cab236eeccfd86f7b6a0bf532",
+  "units": "hit-equivalent points per job except counts and exact nano totals"
+}

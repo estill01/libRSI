@@ -26,7 +26,11 @@ def test_regenerate_from_full_archives_without_shipping_query_or_trial_rows():
 
 
 def test_native_prices_and_all_paired_intervals_survive_aggregation(tmp_path: Path):
+    from docs.implementation.operations.recursion import sensitivity
+
     archive = json.loads((verify.ROOT / "report.json").read_bytes())
+    fixed = sensitivity.run()
+    assert fixed == json.loads(sensitivity.RECEIPT.read_bytes())
     with Observatory(tmp_path) as observer:
         key = observer.submit(demo.DEMO, submission="cache", mode="demo")
         run = observer.wait(key, timeout=20)
@@ -57,6 +61,14 @@ def test_native_prices_and_all_paired_intervals_survive_aggregation(tmp_path: Pa
         data = event["evidence"]
         expected = archive["results"]["gated"][regime]
         assert data["regime"] == regime and data["independent_streams"] == 24
+        observed = fixed["results"][regime]
+        assert observed["adopted"] == 21 and observed["declined"] == 3
+        assert observed["jobs"] == 4032
+        assert observed["fixed_decision_ceiling_nano_total"] < 0
+        assert all(x < 0 for x in observed["alternate_fallback_minus_cover"])
+        for name, value in observed["free_minus_stressed"].items():
+            assert data["zero_cost"]["upper"][name] == pytest.approx(value, abs=1e-12)
+        assert "cover" in data["zero_cost"]["blockers"]
         assert data["archive_root"] == expected["evidence_root"] != data["aggregate_root"]
         assert result["evidence"]["assessments"][regime] == data["aggregate_root"]
         assert data["reasons"] == expected["reasons"] and data["reasons"]
@@ -68,6 +80,11 @@ def test_native_prices_and_all_paired_intervals_survive_aggregation(tmp_path: Pa
             for field in ("gross", "net", "stress"):
                 assert fresh[field] == pytest.approx(bill[field], abs=1e-11)
             assert fresh["cost"] == pytest.approx(bill["gross"] - bill["net"], abs=1e-11)
+            assert fresh["stress_cost"] == pytest.approx(bill["gross"] - bill["stress"], abs=1e-11)
+            if name != "recursive":
+                upper = expected["arms"]["recursive"]["gross"] - bill["stress"]
+                assert data["zero_cost"]["upper"][name] == pytest.approx(upper, abs=1e-11)
+                assert (name in data["zero_cost"]["blockers"]) == (upper <= 0.25)
         for name, values in expected["contrasts"].items():
             for price, interval in values.items():
                 assert data["contrasts"][name][price] == pytest.approx(interval, abs=1e-11)
