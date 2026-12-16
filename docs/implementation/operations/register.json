@@ -1853,9 +1853,15 @@
       ],
       "acceptance": "Allow a host to expose selected advisory stages through versioned, scoped, replayable messages. Refuse substitutions, undeclared fields, excess data and implicit authority.",
       "verify": "Check round trips with an independent adapter, input minimization, reply identity, stale versions, malformed proposals and attempts to set policy.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A separate JSON responder bound an answer and bill to a UTF-8 request. Malformed envelopes, changed questions, invalid proposals and missing local validators failed. Transport authentication belongs to the host.",
+      "evidence": [
+        "docs/intelligence-contracts.md",
+        "src/librsi/intelligence/contracts.py",
+        "tests/test_intelligence_contracts.py::test_independent_wire_preserves_only_projected_fields_and_the_exact_charge",
+        "tests/test_intelligence_contracts.py::test_untrusted_content_cannot_replace_host_policy",
+        "tests/test_intelligence_contracts.py::test_unsupported_ambiguous_and_unbounded_input_is_refused"
+      ]
     },
     {
       "id": "L4",
@@ -1994,9 +2000,15 @@
       ],
       "acceptance": "Treat demand, replications and commissioned questions as optional inputs to ordinary local prioritization. Keep host metrics and authority intact.",
       "verify": "Compare against local candidates. Refuse unknown issuers, replays outside their scope, expired grants, withdrawn work and altered limits.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A governed request reached a native trial with 16 calls. A stronger local option survived the same screen. Withdrawal after the first active call suppressed all subsequent dispatches. The host authenticates issuers and tracks repeats across restarts.",
+      "evidence": [
+        "docs/intelligence-opportunities.md",
+        "src/librsi/intelligence/opportunities.py",
+        "tests/test_intelligence_opportunities.py::test_authenticated_request_enters_the_live_workspace_and_matches_the_local_receipt",
+        "tests/test_intelligence_opportunities.py::test_admitted_demand_cannot_override_host_controls_or_a_better_local_trial",
+        "tests/test_intelligence_opportunities.py::test_revoking_a_commission_preserves_in_flight_work_and_stops_the_next_callback"
+      ]
     },
     {
       "id": "L10",
