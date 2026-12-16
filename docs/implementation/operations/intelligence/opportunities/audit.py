@@ -243,7 +243,10 @@ def analyze(doc):
                 population["unknown_screen"] += state == "unresolved"
                 population["supported"] += state == "clear"
                 population["false_support"] += state == "clear" and not lab["compatible"]
-        assert population["no_match"] == 8 and population["tail"] == 12
+        # Eight forced negatives. Other batches can also have no useful
+        # records if every candidate fails its synthetic pilot.
+        assert population["tail"] == 12
+        assert all(not any(x["wanted"] for x in rows[i][2]) for i in range(0, N, 6))
         stats = {arm: summarize(rows, arm, setup if arm == NEW else 0) for arm in D["rules"]}
         champion = max(SIMPLE, key=lambda s: stats[s]["net_ticks"][str(PRIMARY)])
         rng = random.Random(DATA["pin"](D["seed"], window))

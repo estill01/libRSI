@@ -2685,9 +2685,14 @@
       ],
       "acceptance": "Freeze chronological and strong simple alternatives, an optional learned rule, matched populations, exposure, missed leads, abstention, attention cost, protected groups and change criteria before scoring.",
       "verify": "Report disjoint windows including shift, cost sensitivity, exposure and outcome coverage, missing-label bounds, group harms, learning cost and explicit retention or refusal.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "Across two fresh synthetic windows, the learned rule gained 332 and 492 ticks over arrival order but lost 852 and 692 to stronger simple choices. Retain the simple controls.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/opportunities/README.md",
+        "docs/implementation/operations/intelligence/opportunities/protocol.md",
+        "docs/implementation/operations/intelligence/opportunities/results-v1.json",
+        "tests/test_intelligence_attention_study.py::test_independent_reader_recovers_choices_comparisons_and_decision"
+      ]
     },
     {
       "id": "M8",
