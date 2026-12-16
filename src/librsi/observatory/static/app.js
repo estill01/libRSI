@@ -412,7 +412,7 @@ const exact = (v) => {
 const valueFor = (k, v) => (k.endsWith("_usd") ? money(v) : exact(v));
 const isLimit = (k, use) => k === "candidate_limit" && use[k] == null;
 const isFinding = (e) => ["finding", "decision", "result"].includes(e.kind);
-const isTrial = (e) => e.kind === "experiment" || e.sample;
+const isTrial = (e) => e.kind === "experiment";
 const findings = (events) =>
   events.filter(
     (e, i) =>
@@ -566,12 +566,12 @@ function stats(r) {
                 "Measurements",
                 fmt(measurements(r).length),
                 "",
-                "Plotted comparisons",
+                "Plotted observations",
               )) +
       (evals == null && limit.evaluations == null
         ? time
         : usage.cost_usd == null && limit.cost_usd == null
-          ? stat("chart", "Observations", fmt(measurements(r).length), "", "Plotted measurements")
+          ? stat("chart", "Events", fmt(r.seq), "", "Recorded by the host")
           : cost);
   }
   return `<section aria-label="Investigation metrics" class="stats">${metrics}</section>`;
@@ -594,11 +594,21 @@ function chart(r) {
       ...Object.keys(r.usage),
     ]),
   ].filter((k) => r.events.some((e) => Number.isFinite(e.usage?.[k])));
-  const base = samples.find((e) => e.sample.phase === "baseline");
+  // Only the registered archive method binds these sample events to the same files.
+  // Ordinary samples have no case identities. Their labels cannot establish a control.
+  const base =
+    archive &&
+    samples.find(
+      (e) =>
+        e.sample.phase === "baseline" &&
+        e.evidence?.panel === "development" &&
+        e.evidence.level === 1,
+    );
   const peers = base
     ? samples.filter(
-        ({ sample: s, seq }) =>
+        ({ sample: s, seq, evidence }) =>
           seq > base.seq &&
+          evidence?.panel === "development" &&
           s.phase === "candidate" &&
           s.metric === base.sample.metric &&
           s.unit === base.sample.unit &&
@@ -617,10 +627,17 @@ function chart(r) {
   const groups = samples.filter(
     (e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction]) === selected,
   );
+  const series = (k) => {
+    if (chartTab !== "measure") return labelFor(k);
+    const [name, unit, direction] = JSON.parse(k);
+    return [name, unit, direction === "min" ? "lower is better" : "higher is better"]
+      .filter(Boolean)
+      .join(" · ");
+  };
   const options =
     choose.length < 2
       ? ""
-      : `<select id="metric" aria-label="Plot series">${choose.map((k) => `<option value="${esc(k)}" ${selected === k ? "selected" : ""}>${esc(chartTab === "measure" ? JSON.parse(k)[0] : labelFor(k))}</option>`).join("")}</select>`;
+      : `<select id="metric" aria-label="Plot series">${choose.map((k) => `<option value="${esc(k)}" ${selected === k ? "selected" : ""}>${esc(series(k))}</option>`).join("")}</select>`;
   const m = groups[0]?.sample,
     invoice = chartTab === "usage",
     benefit = chartTab === "gain";
@@ -658,13 +675,15 @@ function chart(r) {
           " " +
           labelFor(selected).toLowerCase(),
         value,
-        text: fmt(value) + " " + s.unit,
+        text: exact(value) + " " + s.unit,
       });
     }
-    subtitle = base ? base.sample.metric + " gain (" + base.sample.unit + ")" : "Comparison";
+    subtitle = base ? "Bytes saved per file" : "Comparison";
     baseline = 0;
     footer = selected
-      ? "Gain over first baseline by cumulative " + labelFor(selected).toLowerCase()
+      ? "Compared with level 1 on the same 10 files. Horizontal axis shows cumulative " +
+        labelFor(selected).toLowerCase() +
+        " in search order."
       : "Cumulative cost unavailable";
   } else {
     for (const e of groups) {
@@ -676,19 +695,19 @@ function chart(r) {
         label: s.label,
         caption: s.label + " · " + cap(s.phase),
         value: archive ? s.value / 1000 : s.value,
-        text: fmt(s.value) + " " + s.unit,
+        text: exact(s.value) + " " + s.unit,
       });
     }
     if (archive && baseline != null) baseline /= 1000;
     else if (!archive) baseline = undefined;
     subtitle = m
-      ? cap(m.metric) + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "")
+      ? m.metric + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "")
       : "Measurements";
     footer = archive
       ? "Mean of 10 development files per level. Lower is better. The dashed line is level 1."
       : m
         ? (m.direction === "min" ? "Lower" : "Higher") +
-          " is better · Observations in recorded order"
+          " is better. Values are shown in recorded order. A shared scale alone cannot establish a gain."
         : "Recorded observations";
   }
   const modes =
@@ -698,7 +717,7 @@ function chart(r) {
           ["measure", "Performance"],
           ["usage", "Resources"],
         ];
-  if (axes.length) modes.push(["gain", "Gain vs. cost"]);
+  if (axes.length) modes.push(["gain", "Size saved"]);
   const phase = points.length
     ? `<div class="legend"><span class="pair tight"><i></i>${esc(subtitle)}</span>${baseline != null ? '<span class="pair tight"><i class="base"></i>Baseline</span>' : ""}</div>${options}
     <div id="plot"></div><div id="tip" class="tip" hidden></div>
@@ -714,7 +733,7 @@ function chart(r) {
           : "",
       );
   plotState = { points, baseline, subtitle, invoice, benefit, archive, selected };
-  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice ? "Resource use" : benefit ? "Gain by cost" : archive ? "Development results" : "Experiment results"}</h2>${tabs("chart", modes, chartTab, "Chart view")}</div>${phase}</section>`;
+  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice ? "Resource use" : benefit ? "Size saved" : archive ? "Development results" : "Observations"}</h2>${tabs("chart", modes, chartTab, "Chart view")}</div>${phase}</section>`;
 }
 let plotState;
 function comparisons({ points }, target) {
@@ -723,18 +742,37 @@ function comparisons({ points }, target) {
   // Use a common zero for all bars, preserving the sign of observed changes.
   const at = (value) => Math.max(0, Math.min(100, ((value - min) / (max - min || 1)) * 100));
   const zero = at(0);
-  const outcomes = new Map(
-    run.events.filter((e) => e.evidence?.alternative).map((e) => [e.evidence.alternative, e]),
-  );
+  // Registered goal runners emit the exact development means again on their
+  // branch finding. Do not attach a verdict to an unrelated point by name.
+  const outcomes = new Map();
+  if (run.mode === "live" && run.plan.key.startsWith("goal-")) {
+    const unique = new Map();
+    for (const p of points) {
+      if (p.event.source !== "IntakeComparison" || p.event.sample.phase !== "candidate") continue;
+      unique.set(p.label, unique.has(p.label) ? null : p.event);
+    }
+    for (const e of run.events) {
+      if (e.kind !== "finding" || e.source !== "InvestigationResult" || !e.evidence?.branch)
+        continue;
+      const p = unique.get(e.evidence.alternative);
+      if (
+        p?.evidence?.means &&
+        p.seq < e.seq &&
+        JSON.stringify(p.evidence.means) === JSON.stringify(e.evidence.means)
+      ) {
+        outcomes.set(p.seq, outcomes.has(p.seq) ? null : e);
+      }
+    }
+  }
   target.innerHTML = `<div class="comparisons">${points
     .map((p) => {
       const x = at(p.value),
         stage = p.event.sample.phase;
-      const finding = stage === "candidate" && outcomes.get(p.label);
+      const finding = stage === "candidate" && outcomes.get(p.event.seq);
       const denied = finding?.disposition === "rejected";
       const phase = obj(
         {
-          baseline: "Development",
+          baseline: "Baseline",
           candidate: "Candidate",
           qualification: "Qualification",
           monitor: "Monitoring",
@@ -742,22 +780,16 @@ function comparisons({ points }, target) {
         stage,
         "Observed",
       );
-      const color = denied
-        ? "#b95b23"
-        : x < zero
-          ? "#c64e63"
-          : stage === "baseline"
-            ? "#919cb4"
-            : "#705ce6";
+      const color = denied ? "#b95b23" : stage === "baseline" ? "#7888a7" : "#705ce6";
       const note = finding?.disposition ? cap(finding.disposition) : phase;
       return `<div class="compare">
       <button class="measure" data-act="event" data-v="${p.event.seq}">
-      <span><b>${esc(p.label)}</b><small>${esc(note)}</small></span>
+      <span><b>${esc(p.label)}</b><small>#${p.event.seq} · ${esc(note)}</small></span>
       <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
         <rect x="0" y="3" width="100" height="8" rx="2" fill="#f1f2f8"/>
         <rect x="${Math.min(x, zero)}" y="3" width="${Math.abs(x - zero)}" height="8" rx="1.7" fill="${color}"/>
         <path d="M${zero} 1v12" stroke="#7b839a" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      </svg><b>${esc(fmt(p.value, 2))}</b>
+      </svg><b>${esc(exact(p.value))}</b>
       </button>
       ${denied ? btn("event", "Why it failed", "help", "link", finding.seq) : ""}
     </div>`;
@@ -786,8 +818,13 @@ function draw() {
     ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((v) => v * factor >= raw) || 10) * factor;
   const lo = Math.floor(bottom / step) * step,
     hi = bottom === top ? lo + step * 2 : Math.ceil(top / step) * step;
-  const steps = Math.round((hi - lo) / step),
-    ticks = Array.from({ length: steps + 1 }, (_, i) => lo + i * step);
+  const steps = Math.round((hi - lo) / step);
+  if (!(steps >= 1 && steps <= 16 && hi > lo)) {
+    target.innerHTML =
+      '<p class="note">Cannot scale these values reliably. Use View data for the exact observations.</p>';
+    return;
+  }
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => lo + i * step);
   const num = (n) =>
     Math.abs(n) > 99999 || (n !== 0 && Math.abs(n) < 0.001) ? n.toExponential(1) : fmt(n, 5);
   const left = Math.min(
@@ -795,7 +832,7 @@ function draw() {
     Math.max(28, Math.max(...ticks.map((v) => num(v).length)) * 7 + 10),
   );
   const right = w - (invoice ? 18 : archive && !benefit ? 23 : 27);
-  const y = (v) => 16 + ((h - 54) * (hi - v)) / (hi - lo);
+  const y = (v) => 16 + (h - 54) * ((hi - v) / (hi - lo));
   const axis = points.map((p, i) =>
     benefit ? p.event.usage[plotState.selected] : invoice ? p.event.seq : i,
   );
@@ -973,7 +1010,7 @@ function eventItem(e, r) {
     ${glyph(icon, e.disposition && tone(e.disposition) === "orange" ? "orange" : shade)}
     <span class="grow"><span class="itemTitle">${esc(title)}</span>
     <small>#${e.seq} · ${esc(cap(e.kind))}${detail === e.kind ? "" : " · " + esc(cap(detail))}</small></span>
-    ${e.sample ? `<b class="note wide">${esc(fmt(e.sample.value, 2) + " " + e.sample.unit)}</b>` : ""}
+    ${e.sample ? `<b class="note wide">${esc(exact(e.sample.value) + " " + e.sample.unit)}</b>` : ""}
     ${e.at && r.started ? `<small>+${elapsed(e.at, r.started)}</small>` : ""}${ico("right")}</button>`;
 }
 function activity(r) {
@@ -1134,8 +1171,8 @@ function inspect(n) {
         ? dl([
             ["Measurement", sample.metric],
             ["Setting", sample.label],
-            ["Value", fmt(sample.value, 7) + " " + sample.unit],
-            ["Panel", cap(sample.phase)],
+            ["Value", exact(sample.value) + " " + sample.unit],
+            ["Phase", cap(sample.phase)],
             [
               "Better",
               sample.direction === "min"
@@ -1151,8 +1188,8 @@ function inspect(n) {
       out
         ? dl([
             ["Baseline", out.baseline],
-            ["Best observed", out.observed],
-            ["Verified", out.verified],
+            ["Observed", out.observed],
+            ["Verification", out.verified],
             ["Approval", out.approved],
             ["Active", out.active],
           ])

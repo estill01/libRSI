@@ -178,6 +178,13 @@ def report(run: Document) -> str:
             lines.extend(_report_evidence.event(run, event))
             continue
         lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
+        point = event.get("sample")
+        if point:
+            better = "lower" if point["direction"] == "min" else "higher"
+            lines.append(
+                f"Observation  {point['metric']} · {point['label']} · {point['phase']} · "
+                f"{point['value']} {point['unit']} · {better} is better"
+            )
         if event["kind"] == "routing":
             lines.extend(_model_receipt(event.get("evidence") or {}))
         lines.extend(_report_evidence.event(run, event))

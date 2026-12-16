@@ -170,7 +170,8 @@
       "title": "Make outcomes inspectable at two widths",
       "needs": [
         "B2",
-        "C4"
+        "C4",
+        "C12"
       ],
       "capabilities": [
         "K32",
@@ -456,6 +457,24 @@
         "docs/implementation/operations/browser.py",
         "src/librsi/observatory/static/targets.js"
       ]
+    },
+    {
+      "id": "C12",
+      "title": "Publish paired comparisons from an application",
+      "needs": [
+        "C3",
+        "B2"
+      ],
+      "capabilities": [
+        "K30",
+        "K32",
+        "K55"
+      ],
+      "acceptance": "Use the registered Sessions criteria and matched case identities. Show the actual panel, authorized definitions, direction, target, competing active version, uncertainty, guard failures and costs. Leave case rows private. Never infer a pairing or control decision from similar labels.",
+      "verify": "Reproduce the recorded aggregate using the original scoring operation. Check case, group and contract mismatches, incomplete observations, failed guards, multiple panels, history, read-only reports and a real browser.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
     },
     {
       "id": "D1",

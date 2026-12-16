@@ -250,6 +250,64 @@ def targets(path: Path) -> None:
     _adopt(path / "governed", False)
 
 
+def observations(path: Path) -> None:
+    """An ordinary host can reuse labels across unrelated cohorts."""
+    from librsi.observatory import Context, Investigation, Observatory, Outcome
+
+    def collect(ctx: Context) -> Outcome:
+        for index, (stage, unit, scale, value) in enumerate(
+            (
+                ("baseline", "s", "min", 0.0000000031),
+                ("candidate", "s", "min", 0.0000000062),
+                ("baseline", "s", "min", 0.000000012),
+                ("candidate", "s", "min", 0.000000001),
+                ("monitor", "s", "max", -1.234567891234567),
+                ("qualification", "ns", "min", 130),
+            ),
+            1,
+        ):
+            ctx.emit(
+                "experiment" if index == 2 else "stage",
+                f"Panel {index}",
+                sample=dict(
+                    label="Original" if stage == "baseline" else "Next",
+                    metric="Wait_time",
+                    unit=unit,
+                    direction=scale,
+                    value=value,
+                    phase=stage,
+                ),
+                usage={"checks": index, "seconds": index * 1e-310},
+            )
+        ctx.emit(
+            "finding", "Another study", evidence={"alternative": "Next"}, disposition="rejected"
+        )
+        return Outcome(
+            "Unmatched observations",
+            "Different cohorts.",
+            "hold",
+            "No common cases.",
+            "Acquire paired evidence.",
+            usage={"checks": 6, "seconds": 6 * 1e-310},
+        )
+
+    with Observatory(path) as station:
+        job = Investigation(
+            "archive",
+            "Read observations",
+            "Six separate panels",
+            "Intake",
+            "Read wait time",
+            "Observe independent panels",
+            (),
+            {"checks": 6, "seconds": 1},
+            "Context fixture",
+            collect,
+        )
+        live = station.submit(job, submission="read")
+        assert station.wait(live, timeout=10)["state"] == "completed"
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
@@ -259,6 +317,7 @@ if __name__ == "__main__":
         "controllers": controllers,
         "branches": branches,
         "targets": targets,
+        "observations": observations,
         "decisions": decisions,
         "accounts": accounts,
         "later": later,

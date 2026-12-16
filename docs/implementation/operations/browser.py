@@ -1724,6 +1724,66 @@ def comparisons(page: Page, binary: Path, home: Path, folder: Path) -> None:
             print("Compared journal, report and mobile evidence for", key)
 
 
+def observations(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    path = profiles(home, "observations")
+    before = snapshot(path)
+    with serve(binary, home, "--workspace", str(path), "--read-only") as url:
+        runs = page.request.get(url + "api/runs?mode=live").json()["runs"]
+        visit(page, url, "run/" + runs[0]["id"])
+        plot = page.locator(".chart")
+        expect(page.locator(".stat").first.locator("b")).to_have_text("1")
+        expect(plot.locator(".measure")).to_have_count(4)
+        expect(plot).to_contain_text("3.1e-9")
+        expect(plot).to_contain_text("Baseline")
+        expect(plot).not_to_contain_text("Rejected")
+        expect(plot.locator("[data-v=gain]")).to_have_count(0)
+        expect(plot.locator("#metric option")).to_have_text(
+            [
+                "Wait_time · s · lower is better",
+                "Wait_time · s · higher is better",
+                "Wait_time · ns · lower is better",
+            ]
+        )
+        shot(page, folder, "observations")
+        point = plot.locator(".measure").first
+        point.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("dialog")).to_contain_text("3.1e-9 s")
+        page.keyboard.press("Escape")
+        expect(point).to_be_focused()
+        resize(page, 360)
+        choose = plot.locator("#metric")
+        choose.focus()
+        page.keyboard.press("ArrowDown")
+        expect(choose).to_be_focused()
+        expect(plot).to_contain_text("-1.234567891234567")
+        shot(page, folder, "observations-mobile")
+        click(page, "Resources")
+        point = plot.locator(".point").nth(2)
+        point.focus()
+        expect(plot.locator("#tip")).to_contain_text("Panel 3")
+        page.keyboard.press("Space")
+        expect(page.locator("dialog")).to_contain_text("Panel 3")
+        page.keyboard.press("Escape")
+        expect(point).to_be_focused()
+        choose.select_option("seconds")
+        assert "NaN" not in plot.inner_html()
+        click(page, "View data")
+        expect(page.locator("dialog")).to_contain_text("1e-310")
+        page.keyboard.press("Escape")
+        _, text = exports(page)
+        assert text.count("Observation  Wait_time") == 6 and "3.1e-09 s" in text
+        visit(page, url, "run/example-archive")
+        click(page, "Size saved")
+        expect(plot.locator(".point")).to_have_count(9)
+        expect(plot).to_contain_text("same 10 files")
+        shot(page, folder, "archive-comparison")
+    assert snapshot(path) == before
+    print(
+        "Verified unrelated panels, shared labels, precision, keyboard navigation and the paired archive"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1744,6 +1804,7 @@ def main() -> None:
             "decisions",
             "intelligence",
             "comparisons",
+            "observations",
             "branches",
             "trials",
             "followup",
@@ -1771,6 +1832,7 @@ def main() -> None:
                 decisions,
                 intelligence,
                 comparisons,
+                observations,
                 branches,
                 trials,
                 followup,
