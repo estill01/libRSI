@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import itertools
 import json
 import platform
 import resource
@@ -41,10 +42,16 @@ def sample(source, folder, mode):
     import adaptive_strategy as app
 
     import librsi
+    from librsi.facade import learning_telemetry
     from librsi.observatory.native import Native
 
     assert Path(app.__file__).resolve() == EXAMPLE
     assert Path(librsi.__file__).resolve().parent == source / "librsi"
+    # Metadata clocks have no authority over resources. Use reproducible
+    # readings there so a single changed byte elsewhere is observable.
+    # Both external clocks below and measure._measure remain real.
+    learning_telemetry.perf_counter = itertools.count(100.0, 0.001).__next__
+    learning_telemetry.process_time = itertools.count(80.0, 0.0005).__next__
     store = app.LocalLearningStore
     times = {}
 

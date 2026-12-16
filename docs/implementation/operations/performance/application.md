@@ -27,6 +27,14 @@ a separate result.
   lifetime peak resident set in KiB, and total durable bytes after close.
   System caches may be warm. Small differences and cold-start rankings
   can be noisy. Count the direction within pairs and report medians.
+* Before collecting pairs, an unmodified dry repeat showed the same
+  semantic results but different stored bytes. Adapter and host-call
+  metadata contain real wall and CPU readings. In the worker only, supply
+  deterministic counters to the two imports in `learning_telemetry` for
+  both versions. Keep all fields, completion paths, disk operations,
+  resource accounting and checks. The enclosing wall and CPU timers use
+  the actual process clocks. The synthetic internal readings provide no
+  cost evidence. No product clock or saved application changes.
 * Require the same complete profile bytes on every trial within one
   encoding. Require the same native result, installed strategy, subsequent
   error and observed evidence across versions and encodings. Exclude
