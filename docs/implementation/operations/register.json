@@ -557,9 +557,15 @@
       ],
       "acceptance": "Keep the bounded existing summary and include the complete recorded decision sequence in the native checkpoint. Link choices and development gains to actual receipts, retain rejected proposals, show every gate status and keep protected measurements hidden.",
       "verify": "Inspect an early recommendation and a later rejection outside the six-item selection. Compare each row with the original owner, bill and text report. Exercise withheld data, prefix privacy, keyboard, downloaded evidence and both browser widths.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Nine decisions, 26 trial receipts and one separate audit matched the owner, including the rejection missing from the six-item summary. Protected values withheld. Two widths and keyboard checked.",
+      "evidence": [
+        "docs/implementation/operations/rounds.md",
+        "tests/test_observe_decision_reports.py::test_complete_round_history_matches_each_decision_and_omits_protected_scores",
+        "tests/test_observe_sessions.py::test_protected_overlap_withholds_the_development_comparison",
+        "tests/test_dsc_parallel.py::test_parallel_development_accounts_for_real_overlap",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "D1",

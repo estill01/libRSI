@@ -250,6 +250,20 @@ def targets(path: Path) -> None:
     _adopt(path / "governed", False)
 
 
+def rounds(path: Path) -> None:
+    from librsi.sessions import Request, Sessions
+    from tests.test_dsc_parallel import _host as parallel
+    from tests.test_session_routes import _host
+
+    seq = (0.8, 0.99, 0.751983, 0.97, 0.94, 0.87, 0.92, 0.88, 0.91, 0.94)
+    for name, host in [("long", _host(seq)), ("parallel", parallel())]:
+        with Sessions(path / name, host) as sessions:
+            sessions.start("private-key", Request())
+            assert sessions.replay("private-key")["invoice"]["spent"]["dollars"] == (
+                90 if name == "long" else 4
+            )
+
+
 def observations(path: Path) -> None:
     """An ordinary host can reuse labels across unrelated cohorts."""
     from librsi.observatory import Context, Investigation, Observatory, Outcome
@@ -319,6 +333,7 @@ if __name__ == "__main__":
         "targets": targets,
         "observations": observations,
         "decisions": decisions,
+        "rounds": rounds,
         "accounts": accounts,
         "later": later,
         "trials": trials,

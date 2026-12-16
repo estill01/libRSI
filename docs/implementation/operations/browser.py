@@ -2053,6 +2053,73 @@ def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def rounds(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    location = profiles(home, "rounds")
+    before = snapshot(location)
+    for name in ("long", "parallel"):
+        with serve(binary, home, "--read-only", "--watch", str(location / name)) as url:
+            data = journal(page, url, "session")
+            route = "run/" + data["id"]
+            details = page.locator(".roundItem")
+            for width in (1360, 360):
+                resize(page, width)
+                visit(page, url, route)
+                first = page.locator('.roundItem[data-round="1"]')
+                expect(first).to_contain_text("Recommended")
+                first.locator("summary").focus()
+                page.keyboard.press("Enter")
+                if name == "parallel":
+                    expect(first).to_contain_text("Baseline arm · 1")
+                    expect(first).to_contain_text("Challenger arm · 2")
+                    expect(first).to_contain_text("Joined result · 3")
+                    expect(first).to_contain_text("Dollars 3")
+                    first.get_by_role("button", name="Joined result · 3").click()
+                    expect(page.locator("dialog")).to_contain_text(data["events"][2]["title"])
+                    page.keyboard.press("Escape")
+                else:
+                    expect(first).to_contain_text("Closing audit · 27")
+                    expect(first).to_contain_text("Dollars 10")
+                    second = page.locator('.roundItem[data-round="2"]')
+                    second.locator("summary").focus()
+                    page.keyboard.press("Enter")
+                    for label in (
+                        "Unqualified",
+                        "Confirmation · Rejected",
+                        "0.8 → 0.92",
+                        "Dollars 9",
+                    ):
+                        expect(second).to_contain_text(label)
+                    expect(second.get_by_role("button")).to_have_count(2)
+                    second.get_by_role("button", name="Confirmation · 5").click()
+                    expect(page.locator("dialog")).to_contain_text(data["events"][4]["title"])
+                    page.keyboard.press("Escape")
+                shot(page, folder, f"rounds-{name}-{width}")
+                if name == "long":
+                    pager = page.locator("#trace-table-round")
+                    pager.focus()
+                    page.keyboard.press("ArrowDown")
+                    expect(details).to_have_count(1)
+                    expect(details).to_contain_text("Round 9")
+                    expect(pager).to_be_focused()
+                    page.keyboard.press("ArrowUp")
+                    expect(details).to_have_count(8)
+                doc, text = exports(page)
+                assert doc == data
+                assert "private-key" not in text and "0.751983" not in json.dumps(doc)
+                if name == "long":
+                    assert "Saved comparisons  9 of 9 rounds" in text
+                    assert "Receipts by step  search 4 · confirmation 5" in text
+                else:
+                    assert "baseline 1 · challenger 2 · search 3" in text
+                visit(page, url, route + "?at=" + str(doc["seq"] - 1))
+                expect(details).to_have_count(0)
+                earlier, text = exports(page, f"Export through step {doc['seq'] - 1}")
+                assert (
+                    "round_history" not in json.dumps(earlier) and "Saved comparisons" not in text
+                )
+    assert snapshot(location) == before
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2071,6 +2138,7 @@ def main() -> None:
             "controllers",
             "targets",
             "decisions",
+            "rounds",
             "intelligence",
             "comparisons",
             "observations",
@@ -2102,6 +2170,7 @@ def main() -> None:
                 controllers,
                 targets,
                 decisions,
+                rounds,
                 intelligence,
                 comparisons,
                 observations,

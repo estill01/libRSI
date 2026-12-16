@@ -42,3 +42,43 @@ python -m pytest -q \
   tests/test_observe_sessions.py::test_pre_extension_pending_intent_reopens_without_relabeling \
   tests/test_observe_sessions.py::test_pending_charge_survives_cancellation_and_late_reconciliation
 ```
+
+## Inspect all completed rounds
+
+Open a watched Sessions or Discovery run at its final checkpoint. Look for
+**What the controller learned** and expand any round. Pick a range for more
+than eight rounds. Compare the selected proposal with the earlier recommendation.
+Follow the links to individual receipts, including any parallel arms. The
+separate audit link belongs to the round that was audited.
+
+The JSON checkpoint adds `round_history` with schema `librsi.session-rounds/v1`
+to the last event. It leaves the six-item summary, event count and source
+journal unchanged. Each row exposes the recorded type, advice, development
+comparison where available, gate outcomes and linked charges. Prices and
+predictions are recorded at selection. The receipt positions start at one.
+Use `events[step - 1]` to read a receipt. A missing gate result means no
+recorded check. Only completed rounds appear here. Look in the invoice for
+other expenses and work awaiting settlement. Sum charges only for additive
+meters. Memory uses the conservative shared peak and sequential maximum.
+
+### Evidence on the change based on `6a1344f`
+
+* The [download check](../../../tests/test_observe_decision_reports.py)
+  compared all nine choices with the owner account, replay and receipts.
+  Round one remained best. Round two gained 0.12 on development, failed
+  confirmation and had no verification. The compact view skipped round two.
+  The full history preserved it and linked all 26 trial receipts exactly
+  once. Trial charges of 89 and a closing audit of one matched the 90 simulated
+  dollars in the account. Position 27 omitted the retrospective history.
+* The [parallel fixture](../../../tests/test_dsc_parallel.py) kept the two
+  arms and free join distinct. The paid round including both gates cost five
+  of six dollars, four tokens and two evaluations, with a 7 MB shared peak.
+  The [privacy checks](../../../tests/test_observe_sessions.py) withheld the
+  development values on protected overlap and the failing confirmation score.
+  These three checks, the ordinary rejection and the Discovery report check
+  passed in a five-case run.
+* `python -m docs.implementation.operations.browser --only rounds` with
+  `--cli .venv/bin/librsi --browser /usr/bin/chromium --output /tmp/rounds`
+  checked the two journal shapes at 1360 and 360 pixels. Keyboard paging,
+  focus, opening a receipt, prefix and full downloads and source immutability
+  passed. The browser fixtures use simulated meters and controlled scores.

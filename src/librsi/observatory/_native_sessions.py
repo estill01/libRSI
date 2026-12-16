@@ -117,12 +117,13 @@ def receipt_stage(receipt: Document) -> tuple[str, str]:
     return code, _STAGES.get(code, "Action")
 
 
-def _invoice(account: Document, receipts: list[Document]) -> Document:
-    from ..discovery.journal import replay
+def _invoice(account: Document, receipts: list[Document]) -> tuple[Document, list[dict[str, int]]]:
+    from ..discovery.journal import _linked_replay
     from ..discovery.lineage import development, projection_root
 
     state = account["state"]
-    bill = replay(account, receipts)["invoice"]
+    replay, links = _linked_replay(account, receipts)
+    bill = replay["invoice"]
     if "discovery_schema" in state:
         require(projection_root(state) == state["projection_root"], "Changed development panel")
         for row in state["rounds"]:
@@ -133,7 +134,7 @@ def _invoice(account: Document, receipts: list[Document]) -> Document:
         pending=len(bill["unknown"]),
         complete=bill["complete"],
         failed=sum(r["status"] == "failed" for r in receipts),
-    )
+    ), links
 
 
 def _forecast(value: Document | None) -> Document | None:
@@ -307,14 +308,23 @@ def _gate(result: Document | None) -> str | None:
     return "qualified" if result.get("qualified") else "rejected"
 
 
-def _history(rows: list[Document], best: Document | None) -> list[Document]:
-    """Keep the recommendation and recent rounds. Never attribute an effect to advice."""
-    recent = rows[-_MENU:]
-    if best is not None and recent and best["index"] < recent[0]["index"]:
-        recent = [best, *recent[1:]]
-    history = []
-    for row in recent:
-        choice = _choice(row, False)["selected"]
+def _history(
+    rows: list[Document],
+    best: Document | None,
+    receipts: list[Document],
+    links: list[dict[str, int]],
+    audits: list[Document],
+) -> tuple[list[Document], Document]:
+    """Keep v1's compact selection. Attach complete, redacted links only at the checkpoint."""
+    from ..discovery.journal import charge
+    from ..sessions.host import total
+
+    history: list[Document] = []
+    details: list[Document] = []
+    claimed: set[int] = set()
+    for row, refs in zip(rows, links[: len(rows)], strict=True):
+        menu = _choice(row, False)
+        choice = menu["selected"]
         comparison = _comparison(row)
         history.append(
             dict(
@@ -332,7 +342,40 @@ def _history(rows: list[Document], best: Document | None) -> list[Document]:
                 learning_withheld="learning_withheld" in row,
             )
         )
-    return history
+        # Only public meter names and reservation positions leave the reader.
+        # Child receipts carry the work. A parallel join has an empty bill.
+        positions = set(refs.values())
+        require(
+            len(positions) == len(refs) and not claimed.intersection(positions),
+            "Shared trial receipts",
+        )
+        claimed.update(positions)
+        costs = [
+            charge(receipts[i - 1])
+            for i in sorted(positions)
+            if receipts[i - 1]["status"] in {"settled", "failed"}
+        ]
+        details.append(
+            dict(
+                **history[-1],
+                receipt_steps=refs,
+                charges=_meters(total(*costs)) if costs else None,
+                eligible_count=menu["eligible_count"],
+                origin=choice["origin"],
+                basis=choice["basis"],
+                quoted_dollars=choice["quoted_dollars"],
+                expected_gain=choice["expected_gain"],
+                development=comparison,
+            )
+        )
+    recent = history[-_MENU:]
+    if best and recent and best["index"] + 1 < recent[0]["round"]:
+        recent = [history[best["index"]], *recent[1:]]
+    by_action = {r["action_id"]: n for n, r in enumerate(receipts, 1)}
+    checks = [
+        dict(round=a["round"] + 1, step=by_action[f"audit:{n}"]) for n, a in enumerate(audits)
+    ]
+    return recent, dict(schema="librsi.session-rounds/v1", rows=details, audits=checks)
 
 
 def _scope(state: Document) -> Document | None:
@@ -371,11 +414,11 @@ def _reason(account: Document) -> str:
     return _code(state["reason"], _REASONS, account["status"])
 
 
-def _decision(account: Document, receipts: list[Document]) -> Document:
+def _decision(account: Document, receipts: list[Document]) -> tuple[Document, Document]:
     state = account["state"]
     rows, audits, checks = state["rounds"], state["audits"], state["monitoring"]
     require(len(rows) <= len(receipts) and len(audits) <= len(receipts), "Missing trial receipts")
-    bill = _invoice(account, receipts)
+    bill, links = _invoice(account, receipts)
     latest = state.get("pending") or (rows[-1] if rows else None)
     best = None if state["review"] or state["best"] is None else rows[_count(state["best"])]
     require(best is None or best["qualified"], "Unqualified recommendation")
@@ -455,11 +498,12 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
     )
     active = digest(state["active"])
     estimates = state.get("decision", {}).get("estimates", [])
+    history, detail = _history(rows, best, receipts, links, audits)
     return dict(
         workflow=workflow,
         phase=state["phase"],
         rounds=len(rows),
-        history=_history(rows, best),
+        history=history,
         advice_counts=dict(Counter(a for r in rows if (a := _advice(r)))),
         diagnostic_rounds=sum(r.get("diagnostic") is True for r in rows),
         qualified_rounds=sum(r["qualified"] for r in rows),
@@ -492,13 +536,13 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
         invoice=bill,
         **choices,
         **report,
-    )
+    ), detail
 
 
 def finish(
     timeline: _Timeline, account: Document, receipts: list[Document], evidence: Document
 ) -> Document:
-    decision = _decision(account, receipts)
+    decision, detail = _decision(account, receipts)
     reason, bill = decision["reason"], decision["invoice"]
     if account["status"] in ("paused", "cancelled") or account["expired"]:
         evidence["available"] = dict.fromkeys(evidence["available"], 0)
@@ -639,6 +683,10 @@ def finish(
         disposition=reason,
         evidence={**evidence, "decision": decision},
     )
+    # Preserve the existing receipt count and the 16 KiB evidence map limit.
+    # A shorter position omits this final event and all retrospective links.
+    if detail["rows"]:
+        timeline.events[-1]["round_history"] = detail
     return timeline.finish(
         _meters(account["caps"]),
         "Saved receipts and aggregate decisions only. Eligible options and predictions describe "

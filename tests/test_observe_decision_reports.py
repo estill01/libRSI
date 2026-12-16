@@ -245,3 +245,52 @@ def test_previous_pilot_is_separate_from_new_application_dispatch(tmp_path):
     assert "No resource totals recorded" in prior
     assert "compute_units  12" in full and "compute_units  28" not in full
     assert len(calls) == 28 and "rare" not in full and "busy" not in full
+
+
+def test_complete_round_history_matches_each_decision_and_omits_protected_scores(tmp_path):
+    source = tmp_path / "long"
+    host = _host((0.8, 0.99, 0.751983, 0.97, 0.94, 0.87, 0.92, 0.88, 0.91, 0.94))
+    with Sessions(source, host) as runs:
+        result = runs.start("private-session", Request())
+        original = runs.replay("private-session")
+        account, receipts = runs.store.snapshot("private-session")
+    before = _files(source)
+    watcher = Native(source)
+    key = _key(watcher, "session")
+    with Observatory(tmp_path / "reader", readonly=True) as reader:
+        service = Service(reader, native=watcher)
+        view, text = _download(service, key)
+        history = view["events"][-1]["round_history"]
+        decision = view["outcome"]["evidence"]["decision"]
+        assert history["schema"] == "librsi.session-rounds/v1"
+        assert [row["round"] for row in decision["history"]] == [1, 5, 6, 7, 8, 9]
+        assert decision["recommendation_round"] == 1
+        assert history["audits"] == [{"round": 1, "step": 27}]
+        assert receipts[26]["action_id"] == "audit:0" and receipts[26]["actual"]["dollars"] == 1
+        assert original["invoice"]["spent"] == result["spent"] == view["usage"] == {"dollars": 90}
+        steps = []
+        for n, (row, actual, saved) in enumerate(
+            zip(history["rows"], account["state"]["rounds"], original["decisions"], strict=True), 1
+        ):
+            assert row["round"] == n
+            assert row["development_gain"] == actual["search"]["gain"]
+            assert row["qualified"] == actual["qualified"] == (n != 2)
+            assert row["target_met"] == actual["target_met"]
+            assert saved["candidate"] == digest(actual["config"])
+            assert row["charges"]["dollars"] == (9 if n == 2 else 10)
+            for stage, step in row["receipt_steps"].items():
+                steps.append(step)
+                assert receipts[step - 1]["action_id"] == actual[stage + "_action"]
+                assert view["events"][step - 1]["seq"] == step
+            assert f"Round {n}  kind search" in text
+        assert sorted(steps) == list(range(1, 27))
+        assert "Saved comparisons  9 of 9 rounds" in text
+        assert "Receipts by step  search 4 · confirmation 5" in text
+        assert "Audit of round 1  Receipt at step 27" in text
+        assert "confirmation rejected" in text
+        for private in ("0.751983", "private-session", receipts[0]["invoice"]):
+            assert private not in text and private not in json.dumps(view)
+        prefix, earlier = _download(service, key, through=27)
+        assert "round_history" not in json.dumps(prefix)
+        assert "Saved comparisons" not in earlier and "Receipts by step" not in earlier
+    assert _files(source) == before

@@ -214,7 +214,7 @@ def _observations(lines: list[str], data: Document) -> None:
         lines.append("Only a subset of individual records is shown.")
 
 
-def _session(lines: list[str], data: Document) -> None:
+def _session(lines: list[str], data: Document, full: Document | None = None) -> None:
     _row(
         lines, "Controller", data, "workflow phase reason rounds diagnostic_rounds qualified_rounds"
     )
@@ -277,7 +277,7 @@ def _session(lines: list[str], data: Document) -> None:
                 "round kind diagnostic gain lower upper fixed broken feasible cost_dollars",
             )
         lines.append("The suggested next probe is separate from any qualified recommendation.")
-    history = data.get("history", [])
+    history = full["rows"] if full else data.get("history", [])
     if history:
         lines.append(f"Saved comparisons  {len(history)} of {_value(data.get('rounds'))} rounds")
         for item in history:
@@ -286,6 +286,32 @@ def _session(lines: list[str], data: Document) -> None:
                 f"Round {item['round']}",
                 item,
                 "kind development_gain confirmation verification qualified learning_withheld",
+            )
+            if full:
+                _row(
+                    lines,
+                    "Choice",
+                    item,
+                    "origin level basis expected_gain quoted_dollars advice eligible_count",
+                )
+                _row(
+                    lines,
+                    "Development",
+                    item.get("development"),
+                    "baseline candidate direction feasible",
+                )
+                _row(
+                    lines,
+                    "Receipts by step",
+                    item["receipt_steps"],
+                    "acquisition baseline challenger search confirmation verification",
+                )
+                lines.append("Linked charges  " + _meters(item.get("charges")))
+        if full:
+            for audit in full["audits"]:
+                lines.append(f"Audit of round {audit['round']}  Receipt at step {audit['step']}")
+            lines.append(
+                "Linked charges are part of the account total. Closing audits and work outside completed rounds are separate."
             )
     _row(lines, "Milestone", data, "recommendation_round target_met first_hit_round")
     if data.get("audit_for_recommendation"):
@@ -610,7 +636,7 @@ def decision(run: Document) -> list[str]:
         elif key == "native-runtime" and workflow == "branches":
             _portfolio(lines, data)
         elif key == "native-session" and workflow in {"session", "discovery"}:
-            _session(lines, data)
+            _session(lines, data, last.get("round_history"))
             if evidence.get("open_actions"):
                 lines.append("Still reserved  " + _meters(evidence.get("reserved")))
                 lines.append("The final charge for dispatched work remains unknown.")

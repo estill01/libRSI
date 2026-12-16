@@ -81,9 +81,73 @@ const controllerView = (() => {
       open(e, "Evidence"),
     );
   }
-  function history(d, e) {
+  function roundDetail(x, label, flags, badge, r, audits) {
+    const { num, signed, meters, state, open } = trace;
+    const linked = x.receipt_steps;
+    const links = [
+      ["acquisition", "Inquiry"],
+      ["baseline", "Baseline arm"],
+      ["challenger", "Challenger arm"],
+      ["search", linked.baseline ? "Joined result" : "Development"],
+      ["confirmation", "Confirmation"],
+      ["verification", "Verification"],
+    ]
+      .map(([key, name]) => (linked[key] ? open(r.events[linked[key] - 1], name) : ""))
+      .join("");
+    const closing = audits.map((a) => open(r.events[a.step - 1], "Closing audit")).join("");
+    const m = x.development;
+    const compare = m
+      ? num(m.baseline) + " → " + num(m.candidate) + " · " + direction(m.direction)
+      : x.learning_withheld
+        ? "Withheld from learning"
+        : "No public comparison";
+    const inputs = [
+      x.origin ? obj(origins, x.origin, "Unknown origin") : "",
+      x.level ? cap(x.level) : "",
+      x.eligible_count != null ? trace.count(x.eligible_count, "eligible method") : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return `<details class="roundItem" data-round="${x.round}">
+      <summary><span class="between"><b>${esc(label)}</b>${badge}</span>
+        <small>${esc(flags)}</small>
+        <span class="roundAction">${ico("layers")}Inspect choice &amp; charges</span></summary>
+      <div class="stack tight">
+      ${dl(
+        [
+          ["Choice", inputs || null],
+          ["Prediction based on", x.basis ? obj(bases, x.basis, "Unknown") : null],
+          ["Expected gain", x.expected_gain != null ? signed(x.expected_gain) : null],
+          ["Development", compare],
+          [
+            "Target at both gates",
+            x.diagnostic
+              ? "Probe only"
+              : !x.confirmation || !x.verification
+                ? "Incomplete"
+                : state(x.target_met),
+          ],
+          ["Quoted", x.quoted_dollars != null ? money(x.quoted_dollars) : null],
+          ["Linked charges", meters(x.charges, "No settled meters")],
+        ],
+        "compact",
+      )}
+      <div class="actions">${links}${closing}</div>
+      ${linked.baseline ? "<small>Two arms ran separately. The join carries no extra charge. Use the concurrent peak for memory.</small>" : ""}
+      ${closing ? "<small>The closing audit has its own receipt. It is excluded from this round’s charges.</small>" : ""}
+      </div>
+     </details>`;
+  }
+  function history(d, e, r = null) {
     const { card, line, rows, signed, open, num } = trace;
-    const records = d.history || [];
+    const all =
+      r && e.round_history?.schema === "librsi.session-rounds/v1" ? e.round_history : null;
+    const records = all?.rows ?? d.history ?? [];
+    const audits = new Map();
+    for (const a of all?.audits || []) {
+      if (!audits.has(a.round)) audits.set(a.round, []);
+      audits.get(a.round).push(a);
+    }
     if (!records.length)
       return card(
         "Experiment history",
@@ -95,8 +159,10 @@ const controllerView = (() => {
       "What the controller learned",
       "chart",
       `<p>The primary development gain guides search. A positive gain favors the candidate. Separate confirmation and verification gates protect the decision.</p>
-      ${rows(
-        records.map((x) => {
+      ${trace.table(
+        "round",
+        records,
+        (x) => {
           const flags = [
             x.learning_withheld
               ? "Comparison withheld from learning"
@@ -113,14 +179,17 @@ const controllerView = (() => {
               : x.qualified
                 ? tag("Qualified", "violet")
                 : tag("Unqualified", "orange");
-          return line(
-            "Round " + num(x.round) + " · " + cap(x.kind),
-            flags.filter(Boolean).join(" · "),
-            badge,
-          );
-        }),
+          const label = "Round " + num(x.round) + " · " + cap(x.kind);
+          const note = flags.filter(Boolean).join(" · ");
+          return all
+            ? roundDetail(x, label, note, badge, r, audits.get(x.round) || [])
+            : line(label, note, badge);
+        },
+        rows,
+        records.find((x) => x.round === d.recommendation_round),
       )}
-      <small>${records.length === d.rounds ? "All completed rounds shown." : "Showing " + num(records.length) + " of " + num(d.rounds) + " rounds including any recommendation."} Recorded advice can affect order. The journal alone cannot establish whether it helped or whether memory was updated.</small>`,
+      ${all ? "<small>Linked charges are included in the account. Preparation, closing audits and work outside completed rounds are separate. Protected scores stay private.</small>" : ""}
+      <small>${records.length === d.rounds ? (records.length > 8 ? "All completed rounds available by range." : "All completed rounds shown.") : "Showing " + num(records.length) + " of " + num(d.rounds) + " rounds including any recommendation."} Recorded advice can affect order. The journal alone cannot establish whether it helped or whether memory was updated.</small>`,
       open(e, "Record"),
     );
   }
@@ -423,7 +492,7 @@ const controllerView = (() => {
       choice = d.selected;
     const compare = evidence(d, e),
       check = gates(d, e),
-      rounds = history(d, e);
+      rounds = history(d, e, r);
     const receipt = bill(d, e);
     const facts =
       fact("Completed rounds", num(d.rounds), num(d.diagnostic_rounds) + " diagnostic") +
@@ -502,7 +571,8 @@ const controllerView = (() => {
   function matches(r) {
     const { card, num, count, open, bar, fact, rows, line } = trace;
     const decisions = r.events.filter(
-      (e) => e.kind === "finding" && e.evidence?.mix && e.evidence.decision?.workflow === "discovery",
+      (e) =>
+        e.kind === "finding" && e.evidence?.mix && e.evidence.decision?.workflow === "discovery",
     );
     if (!decisions.length) return null;
     const method = (d) =>

@@ -44,6 +44,10 @@ for item in reader.view()["journals"]:
   can differ from a multi-objective learning reward. A recorded
   `learning_withheld` flag suppresses that comparison. A missing flag alone
   cannot establish that a memory write occurred.
+* `checkpoint["round_history"]` gives the [complete sequence](rounds.md#inspect-all-completed-rounds)
+  when there are completed rounds. Each row links the choice and public
+  measurements to receipt steps. `audits` links the separate closing checks.
+  Older exports and shorter prefixes can lack this field.
 * `advice_counts` covers all completed rounds. The recorded source may be
   a local catalog, a learned policy revision or an Exchange lease. A lease
   can guide a method choice. Its presence by itself cannot establish that

@@ -1974,3 +1974,14 @@ dialog:has(.reviewFoot) {
 #exportCheck code, #exportCheck pre {user-select: all; overflow-wrap: anywhere; white-space: pre-wrap}
 #exportCheck summary {font-weight: 600; color: #4b38ce; cursor: pointer; padding: 5px 0}
 #exportCheck p {color: var(--sub); margin-top: 5px}
+
+
+.roundItem {padding:0; min-width:0; overflow-wrap:anywhere}
+.roundItem summary {cursor:pointer;display:grid;gap:5px;padding:14px 0;list-style:none;line-height:1.48}
+.roundItem summary::-webkit-details-marker{display:none}
+.roundItem summary small {color:var(--sub);font-size:13px}
+.roundItem .roundAction {display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#4b38ce}
+.roundItem[open] > .stack {border-left:2px solid #d9d8ff;padding:4px 0 4px 16px;margin:0 0 14px}
+.roundItem summary:hover .roundAction {text-decoration:underline}
+.roundItem .actions {gap:6px 14px}
+.roundItem .actions .btn {padding:3px 0}

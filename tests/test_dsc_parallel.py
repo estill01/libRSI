@@ -116,6 +116,22 @@ def test_parallel_development_accounts_for_real_overlap(tmp_path: Path) -> None:
             TRIAL,
         ]
         assert sess.start("job", Request()) == report
+        from librsi.observatory.native import Native
+
+        watcher = Native(tmp_path)
+        [journal] = watcher.view()["journals"]
+        view = watcher.read(journal["id"])
+        [row] = view["events"][-1]["round_history"]["rows"]
+        assert row["receipt_steps"] == {
+            "baseline": 1,
+            "challenger": 2,
+            "search": 3,
+            "confirmation": 4,
+            "verification": 5,
+        }
+        assert row["charges"] == dict(dollars=5, tokens=4, evaluations=2, memory_mb=7)
+        assert view["usage"] == report["spent"]
+        assert "never-store-me" not in json.dumps(view)
         token, receipts = sess.store.snapshot("job")
         receipts[0]["invoice"] = "altered"
         with pytest.raises(ValueError, match="parallel invoices"):

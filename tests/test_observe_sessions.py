@@ -177,6 +177,9 @@ def test_history_shows_failed_confirmation_without_releasing_direct_scores(tmp_p
     assert rejected["verification"] is None
     assert accepted["confirmation"] == accepted["verification"] == "qualified"
     assert decision["recommendation_round"] == accepted["round"] == 2
+    first, second = record["events"][-1]["round_history"]["rows"]
+    assert first["receipt_steps"] == {"search": 1, "confirmation": 2}
+    assert first["charges"] == {"dollars": 9} and second["charges"] == {"dollars": 10}
     assert "0.751983" not in json.dumps(record)
 
 
@@ -187,6 +190,9 @@ def test_protected_overlap_withholds_the_development_comparison(tmp_path):
     record, protected = _read(tmp_path / "reused")
     assert protected["history"][0]["learning_withheld"]
     assert protected["history"][0]["development_gain"] is protected["development"] is None
+    first = record["events"][-1]["round_history"]["rows"][0]
+    assert first["learning_withheld"] and first["development"] is first["development_gain"] is None
+    assert first["receipt_steps"]["search"] > 0 and first["charges"]["dollars"] > 0
     for private in ("source-user", "private body", "record-renamed"):
         assert private not in json.dumps(record)
     _, fresh = _read(tmp_path / "fresh")
