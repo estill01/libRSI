@@ -7,6 +7,8 @@ from typing import Any
 from .comparisons import SCHEMA as PAIRED
 from .comparisons import SOURCE as MEASUREMENT
 from .contracts import Document
+from .reuse import SCHEMA as REUSE
+from .reuse import SOURCE as PILOT
 
 
 def _value(value: Any) -> str:
@@ -860,6 +862,51 @@ def _paired(lines: list[str], row: Document) -> None:
     _roots(lines, row, "contract assessment")
 
 
+def _reuse(lines: list[str], row: Document) -> None:
+    arms = row.get("arms")
+    if (
+        not isinstance(arms, list)
+        or not arms
+        or not all(
+            isinstance(a, dict)
+            and isinstance(a.get("holds"), list)
+            and all(isinstance(a.get(k, {}), dict) for k in ("bill", "estimate", "stress_estimate"))
+            for a in arms
+        )
+    ):
+        lines.append("Incomplete reuse assessment. Inspect the event in the JSON snapshot.")
+        return
+    _row(lines, "Recursive pilot", row, "panel supported streams jobs total_jobs violations")
+    _row(lines, "Value per job", row, "unit valuation")
+    _row(lines, "Terms", row, "price minimum_net alpha settings comparisons stress_intervals")
+    lines.append(
+        "Positive advantage favors learning. Setup is included in evaluations. Pilot bills are separate from this operation's usage."
+    )
+    for arm in arms:
+        _row(lines, "Option", arm, "name role violations zero_call_jobs")
+        _row(
+            lines,
+            "Counts and per-job bill",
+            arm.get("bill"),
+            "evaluations setup gross other_cost cost net stress_cost stress_net",
+        )
+        for entry, name in (
+            ("estimate", "Advantage"),
+            ("stress_estimate", "Advantage under stress"),
+        ):
+            _row(lines, name, arm.get(entry), "n method alpha mean lower upper wins ties losses")
+        if "stress_estimate" not in arm:
+            _row(lines, "Stress price screen", arm, "stress_mean")
+        _row(lines, "Fixed choices only", arm, "upper_if_free price_blocker")
+        if arm["holds"]:
+            lines.append("Held by  " + ", ".join(_value(reason) for reason in arm["holds"]))
+    lines.append(
+        "The price check gives learning all its costs back and charges each alternative the higher rate. No inference or permission follows."
+    )
+    _roots(lines, row, "evidence_root price_root ceiling_root")
+    lines.append("Recompute with verify_reuse and the retained inputs, plan and public labels.")
+
+
 def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
     """Use explicit workflow fields. Free-form metadata stays outside the text view."""
     row = item.get("evidence") or {}
@@ -872,6 +919,10 @@ def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
         and item["kind"] == "experiment"
     ):
         _paired(lines, row)
+    elif (
+        item.get("source") == PILOT and row.get("schema") == REUSE and item["kind"] == "experiment"
+    ):
+        _reuse(lines, row)
     elif (key == "network" and example) or (
         key == "network-verification" and run["mode"] == "live"
     ):
