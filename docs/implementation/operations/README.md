@@ -66,6 +66,11 @@ issuer changes and [M14](graph.html#M14) measured outcomes.
 [M17](graph.html#M17) follows realized decisions into learning. All development
 checks can proceed while independent owner decisions remain pending.
 
+[M18](graph.html#M18) asks what a new observation could change.
+[M19](graph.html#M19) separates the economics of receiving, sponsoring
+and contributing research. [M20](graph.html#M20) tests those forecasts
+and expenses under changing conditions on generated cases.
+
 ## Working in parallel
 
 Open [graph.html](graph.html) locally. The initial view follows

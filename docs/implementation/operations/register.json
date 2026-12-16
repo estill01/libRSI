@@ -2768,7 +2768,9 @@
         "L14",
         "M14",
         "M16",
-        "M17"
+        "M17",
+        "M18",
+        "M19"
       ],
       "capabilities": [
         "K43",
@@ -2789,7 +2791,8 @@
       "title": "Measure realized opportunity value at operating sites",
       "needs": [
         "M10",
-        "L15"
+        "L15",
+        "M20"
       ],
       "capabilities": [
         "K33",
@@ -2956,6 +2959,67 @@
         "tests/test_intelligence_demand_learning.py::test_more_useful_method_needs_approval_and_current_rights_then_monitoring_can_reverse_it",
         "tests/test_intelligence_demand_followup.py::test_pasting_a_menu_binding_onto_a_different_offer_cannot_create_a_training_label"
       ]
+    },
+    {
+      "id": "M18",
+      "title": "Value a possible answer before requesting it",
+      "needs": [
+        "M4",
+        "M5",
+        "M12",
+        "M16"
+      ],
+      "capabilities": [
+        "K33",
+        "K37",
+        "K46"
+      ],
+      "acceptance": "Price an imperfect measurement over the owner's complete scenarios and observable answers. Preserve strong direct choices, the alternative of stopping and uncertainty about unpriced effects.",
+      "verify": "Use exact weights and a common horizon. Check indistinguishable cases, an adverse observation, an unavailable estimate, resolution bounds, ordering and the price against direct action.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M19",
+      "title": "Compare the decisions of sponsors, contributors and recipients",
+      "needs": [
+        "M18",
+        "M15",
+        "M17"
+      ],
+      "capabilities": [
+        "K33",
+        "K43",
+        "K45",
+        "K46"
+      ],
+      "acceptance": "Let each participant price a specific research role under separate terms, private evidence and constraints without authorizing an order. Reuse the existing research and selection flows.",
+      "verify": "Vary the price, delay, access and strongest local alternative. Retain the distinction between a contribution, sponsorship, commission and license. Test changed grants and an unprofitable purchase.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M20",
+      "title": "Measure the cost of asking and acting under a change of conditions",
+      "needs": [
+        "M19",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "capabilities": [
+        "K33",
+        "K37",
+        "K46",
+        "K58"
+      ],
+      "acceptance": "Freeze and replay a synthetic comparison of buying, measuring, commissioning, local alternatives and stopping. Include a failed trial, a separately generated repeat measurement and unknown outcomes.",
+      "verify": "Verify the charge ledger, matched differences by family, calibration, later losses, missing labels and sensitivity against the best eligible control with separate arithmetic. Leave field value open.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
     }
   ]
 }

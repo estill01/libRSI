@@ -191,6 +191,14 @@ catalog, model or central scheduler. A shared service may operate its own
 investigations from separately admitted observations. It must not learn
 from a private lookup by default.
 
+An owner can also estimate whether asking a question will improve its
+decision. Group the possible situations by **what the answer reveals**
+before choosing a response. A party funding a measurement and one
+providing it have different costs, outside options and authority. Keep
+each comparison private. A beneficial result for one party establishes
+neither consent nor value for another. Compare realized benefit with the
+best feasible course of action without that measurement.
+
 ## Resume a change
 
 1. Check `git status --short` and `git log -5 --oneline`. Open the graph at
